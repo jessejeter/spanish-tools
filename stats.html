@@ -193,6 +193,7 @@ a.stat-card:active { opacity: 0.6; }
     <div class="stat-card">
       <div class="stat-value" id="s-total-time">—</div>
       <div class="stat-label">Total Time in App</div>
+      <div id="s-total-time-est" style="font-size:10px;color:var(--text-dim);opacity:0.7;margin-top:2px;"></div>
     </div>
     <div class="stat-card">
       <div class="stat-value good" id="s-total-added">—</div>
@@ -448,6 +449,16 @@ const DEFAULT_DAILY_RATE = 1.5;
 async function loadForecast() {
   try {
     const res = await fetchWithTimeout('forecast.json', { cache: 'no-store' });
+    if (res.ok) return await res.json();
+  } catch {}
+  return null;
+}
+
+// Estimated seconds for days the in-app timer didn't record (before it
+// started on 2026-05-15, plus a few missed days). Made by estimate_time.py.
+async function loadTimeEstimate() {
+  try {
+    const res = await fetchWithTimeout('time_estimate.json', { cache: 'no-store' });
     if (res.ok) return await res.json();
   } catch {}
   return null;
@@ -1031,12 +1042,13 @@ async function main() {
     if (typeof Chart === 'undefined') {
       throw new Error('Failed to load charting library. Check your connection and retry.');
     }
-    const [[s1, s2], srs, , forecast, srsOwners] = await Promise.all([
+    const [[s1, s2], srs, , forecast, srsOwners, timeEstimate] = await Promise.all([
       Promise.all([fetchSheet(SHEET1_URL), fetchSheet(SHEET2_URL)]),
       loadSRS(),
       loadSRSModel(),
       loadForecast(),
       loadSrsOwners(),
+      loadTimeEstimate(),
     ]);
 
     // Build s2Map (same logic as index.html)
@@ -1128,9 +1140,18 @@ async function main() {
         secsByDate[d] = Math.max(secsByDate[d] || 0, secs);
       }
     } catch {}
-    const totalSecs = Object.values(secsByDate).reduce((a, b) => a + b, 0);
-    const totalMins = Math.round(totalSecs / 60);
-    const totalTimeStr = totalMins >= 60 ? `${Math.floor(totalMins / 60)}h ${totalMins % 60}m` : `${totalMins}m`;
+    // Add estimates only for days with no measured time
+    const estSecsByDate = {};
+    for (const [d, secs] of Object.entries(timeEstimate?.days || {})) {
+      if (!(secsByDate[d] > 0)) estSecsByDate[d] = secs;
+    }
+    const estTotalSecs = Object.values(estSecsByDate).reduce((a, b) => a + b, 0);
+    const totalSecs = Object.values(secsByDate).reduce((a, b) => a + b, 0) + estTotalSecs;
+    const fmtHM = secs => {
+      const m = Math.round(secs / 60);
+      return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
+    };
+    const totalTimeStr = fmtHM(totalSecs);
 
     // ---- Render stats ----
     document.getElementById('s-total-added').textContent = totalCards + totalPending;
@@ -1144,6 +1165,9 @@ async function main() {
     loadUnsynced();  // slow (Apps Script fetches SpanishDict), so it fills in on its own
     document.getElementById('s-total-reviews').textContent = totalReviews.toLocaleString();
     document.getElementById('s-total-time').textContent = totalTimeStr;
+    if (estTotalSecs > 0) {
+      document.getElementById('s-total-time-est').textContent = `incl. ~${fmtHM(estTotalSecs)} est.`;
+    }
 
     document.getElementById('loading').style.display = 'none';
     document.getElementById('stats').style.display = 'block';
@@ -1356,10 +1380,19 @@ async function main() {
       try { timeHistory = JSON.parse(localStorage.getItem(DAY_TIMER_HISTORY_KEY)) || {}; } catch {}
     }
 
-    if (Object.keys(timeHistory).length > 0) {
-      const timeLabels = dateRange(globalStart, today);
-      const timeMinutes = timeLabels.map(d => timeHistory[d] ? timeHistory[d] / 60 : 0);
-      const timeMinutesByDate = {};
+    // Estimated minutes for days the timer has nothing for (drawn in a lighter color)
+    const estMinutesByDate = {};
+    for (const [d, secs] of Object.entries(timeEstimate?.days || {})) {
+      if (!(timeHistory[d] > 0)) estMinutesByDate[d] = secs / 60;
+    }
+
+    if (Object.keys(timeHistory).length > 0 || Object.keys(estMinutesByDate).length > 0) {
+      const estDates = Object.keys(estMinutesByDate).sort();
+      const timeStart = estDates[0] && estDates[0] < globalStart ? estDates[0] : globalStart;
+      const timeLabels = dateRange(timeStart, today);
+      const timeMinutes = timeLabels.map(d => timeHistory[d] ? timeHistory[d] / 60 : (estMinutesByDate[d] ? null : 0));
+      const estMinutes = timeLabels.map(d => estMinutesByDate[d] ?? null);
+      const timeMinutesByDate = { ...estMinutesByDate };
       for (const [d, s] of Object.entries(timeHistory)) timeMinutesByDate[d] = s / 60;
       const timeSmoothed = gaussianSmooth(timeLabels, timeMinutesByDate, 7);
 
@@ -1382,6 +1415,17 @@ async function main() {
               borderWidth: 1,
               borderRadius: 2,
               label: 'Time',
+              grouped: false,
+            },
+            {
+              type: 'bar',
+              data: estMinutes.slice(),
+              backgroundColor: 'rgba(160,160,200,0.25)',
+              borderColor: 'rgba(160,160,200,0.5)',
+              borderWidth: 1,
+              borderRadius: 2,
+              label: 'Estimated',
+              grouped: false,
             },
             {
               type: 'line',
@@ -1408,6 +1452,7 @@ async function main() {
                 title: items => items[0]?.label || '',
                 label: item => ` ${item.dataset.label}: ${fmtMinutes(item.raw)}`,
               },
+              filter: item => item.raw != null,
             },
           },
           scales: {
@@ -1420,7 +1465,8 @@ async function main() {
       attachZoomGestures(timeCanvas, makeZoomWindow(timeLabels.length, (start, end) => {
         timeChart.data.labels = timeLabels.slice(start, end);
         timeChart.data.datasets[0].data = timeMinutes.slice(start, end);
-        timeChart.data.datasets[1].data = timeSmoothed.slice(start, end);
+        timeChart.data.datasets[1].data = estMinutes.slice(start, end);
+        timeChart.data.datasets[2].data = timeSmoothed.slice(start, end);
         timeChart.update('none');
       }));
     } else {

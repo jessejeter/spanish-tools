@@ -1539,7 +1539,7 @@ async function main() {
       // re-slices the data.
       const frDotRadius = ctx => {
         const b = firstByDate[ctx.chart.data.labels[ctx.dataIndex]];
-        return b ? Math.min(1 + 1.6 * Math.log1p(b.n), 8) : 0;
+        return b ? Math.min(1 + 1.2 * Math.log1p(b.n), 6) : 0;
       };
       const frChart = new Chart(frCanvas, {
         type: 'line',

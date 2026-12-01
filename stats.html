@@ -1533,19 +1533,30 @@ async function main() {
         `7d: ${fmtRate(windowRate(7))} · 30d: ${fmtRate(windowRate(30))} · All-time: ${fmtRate(allRate)}`;
 
       const frCanvas = document.getElementById('chart-first-review');
+      // Dot area grows with that day's number of new cards, so 10/10 reads
+      // as much stronger evidence than 1/1. Looked up by label, so it stays
+      // right as the zoom window re-slices the data.
+      const frDotRadius = ctx => {
+        const b = firstByDate[ctx.chart.data.labels[ctx.dataIndex]];
+        return b ? Math.min(3 + 2.2 * Math.sqrt(b.n), 18) : 0;
+      };
       const frChart = new Chart(frCanvas, {
-        type: 'bar',
+        type: 'line',
         data: {
           labels: frLabels.slice(),
           datasets: [
             {
-              type: 'bar',
+              type: 'line',
               data: frPct.slice(),
-              backgroundColor: 'rgba(78,204,163,0.3)',
-              borderColor: 'rgba(78,204,163,0.55)',
-              borderWidth: 1,
-              borderRadius: 2,
-              label: 'Daily',
+              showLine: false,
+              clip: false, // don't cut off big dots sitting at 0% or 100%
+              backgroundColor: 'rgba(78,204,163,0.25)',
+              borderColor: 'rgba(78,204,163,0.6)',
+              pointBorderWidth: 1,
+              pointRadius: frDotRadius,
+              pointHoverRadius: ctx => frDotRadius(ctx) + 2,
+              pointHitRadius: frDotRadius,
+              label: 'Daily (size = # new cards)',
             },
             {
               type: 'line',

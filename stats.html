@@ -1600,12 +1600,13 @@ async function main() {
         `7d: ${fmtRate(windowRate(7))} · 30d: ${fmtRate(windowRate(30))} · All-time: ${fmtRate(allRate)}`;
 
       const frCanvas = document.getElementById('chart-first-review');
-      // Dot area grows with that day's number of new cards, so 10/10 reads
-      // as much stronger evidence than 1/1. Looked up by label, so it stays
-      // right as the zoom window re-slices the data.
+      // Dot radius grows with log(1+n) of that day's new cards, so 10/10 reads
+      // as stronger evidence than 1/1 without busy days swamping the chart on
+      // a phone. Looked up by label, so it stays right as the zoom window
+      // re-slices the data.
       const frDotRadius = ctx => {
         const b = firstByDate[ctx.chart.data.labels[ctx.dataIndex]];
-        return b ? Math.min(3 + 2.2 * Math.sqrt(b.n), 18) : 0;
+        return b ? Math.min(1 + 1.6 * Math.log1p(b.n), 8) : 0;
       };
       const frChart = new Chart(frCanvas, {
         type: 'line',
@@ -1617,8 +1618,9 @@ async function main() {
               data: frPct.slice(),
               showLine: false,
               clip: false, // don't cut off big dots sitting at 0% or 100%
-              backgroundColor: 'rgba(78,204,163,0.25)',
-              borderColor: 'rgba(78,204,163,0.6)',
+              backgroundColor: 'rgba(78,204,163,0.18)',
+              borderColor: 'rgba(78,204,163,0.5)',
+              order: 1, // drawn underneath the average line
               pointBorderWidth: 1,
               pointRadius: frDotRadius,
               pointHoverRadius: ctx => frDotRadius(ctx) + 2,
@@ -1630,10 +1632,11 @@ async function main() {
               data: frSmoothed.slice(),
               borderColor: '#e94560',
               backgroundColor: 'transparent',
-              borderWidth: 2,
+              borderWidth: 2.5,
               pointRadius: 0,
               tension: 0.4,
               spanGaps: true,
+              order: 0, // always on top of the dots
               label: `Gaussian avg (σ=${FR_SIGMA})`,
             },
           ],

@@ -314,6 +314,68 @@ body {
 
 .btn-retire:active { transform: scale(0.95); }
 
+/* Edit-display button inside card */
+.btn-edit-card {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-size: 15px;
+  cursor: pointer;
+  padding: 4px 6px;
+  opacity: 0.4;
+  line-height: 1;
+}
+.btn-edit-card:active { opacity: 0.8; }
+
+/* Edit-display dialog */
+#edit-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+#edit-modal.visible { display: flex; }
+.edit-box {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 18px;
+  width: 100%;
+  max-width: 420px;
+  user-select: text;
+}
+.edit-box h3 { font-size: 15px; margin-bottom: 4px; }
+.edit-note { font-size: 11px; color: var(--text-dim); opacity: 0.7; margin-bottom: 14px; line-height: 1.5; }
+.edit-box label { display: block; font-size: 11px; color: var(--text-dim); margin: 10px 0 4px; }
+.edit-box input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #444466;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+}
+.edit-orig { font-size: 11px; color: var(--text-dim); opacity: 0.6; margin-top: 3px; }
+.edit-actions { display: flex; gap: 8px; margin-top: 16px; }
+.edit-actions button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #444466;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+.edit-actions .edit-save { background: var(--green); border-color: var(--green); color: #10102a; font-weight: 600; }
+
 /* Flip-back button inside card */
 .btn-flip-back {
   position: absolute;
@@ -451,6 +513,7 @@ body {
         <div class="card-other" id="back-other"></div>
         <div class="card-analysis" id="back-analysis"></div>
         <button class="btn-flip-back" onclick="event.stopPropagation(); flipToFront();">↩</button>
+        <button class="btn-edit-card" title="Edit how this card is shown" onclick="event.stopPropagation(); openEditCard();">✎</button>
       </div>
     </div>
   </div>
@@ -464,6 +527,25 @@ body {
   </div>
   <div class="undo-row" id="undo-row">
     <button class="btn-undo" id="btn-undo" onclick="undoLast()">Undo last card</button>
+  </div>
+</div>
+
+<!-- Edit how a card is shown -->
+<div id="edit-modal" onclick="if (event.target === this) closeEditCard();">
+  <div class="edit-box">
+    <h3>Edit card</h3>
+    <div class="edit-note">Changes only how this card is shown in the app. The sheet and your review history stay as they are. Leave a field blank to show the original.</div>
+    <label for="edit-spanish">Spanish (back)</label>
+    <input id="edit-spanish" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="edit-orig" id="edit-spanish-orig"></div>
+    <label for="edit-english">English (front)</label>
+    <input id="edit-english" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="edit-orig" id="edit-english-orig"></div>
+    <div class="edit-actions">
+      <button onclick="closeEditCard()">Cancel</button>
+      <button onclick="resetEditCard()">Reset</button>
+      <button class="edit-save" onclick="saveEditCard()">Save</button>
+    </div>
   </div>
 </div>
 
@@ -485,6 +567,10 @@ const MODEL_CACHE_KEY = 'spanish-flashcards-model-cache';
 const DEVICE_ID_KEY = 'spanish-flashcards-device-id';
 const TIMER_REMOTE_KEY = 'spanish-flashcards-timer-remote';
 const TIMER_SYNC_KEY = '__timer_history__';
+// Display edits: how a card is shown, keyed by card id ("spanish: english").
+// Synced as one record in the SRS sheet; Sheet1, Sheet2 and history are untouched.
+const DISPLAY_KEY = 'spanish-flashcards-display';
+const DISPLAY_SYNC_KEY = '__display__';
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx30d0mWQenHRSmE3i0KTvG0rCg9cxbWiLuT_XlLxYAFk4hGHdXikoB1SGx-t5QPQsg/exec';
 
 let allCards = [];
@@ -559,6 +645,97 @@ function getDeviceId() {
     localStorage.setItem(DEVICE_ID_KEY, id);
   }
   return id;
+}
+
+// ---- Display edits ----
+// { [cardId]: { spanish, english, t } }; empty strings mean "show the original".
+// t (ms timestamp) decides which device's edit wins, per card.
+function getDisplayEdits() {
+  try { return JSON.parse(localStorage.getItem(DISPLAY_KEY)) || {}; } catch { return {}; }
+}
+
+function saveDisplayEdits(edits) {
+  localStorage.setItem(DISPLAY_KEY, JSON.stringify(edits));
+}
+
+function pushDisplayEdits() {
+  if (!remoteEnabled()) return;
+  const reviews = Object.entries(getDisplayEdits()).map(([id, e]) => ({ id, ...e }));
+  pushSRSRemote([{ word: DISPLAY_SYNC_KEY, reviews, lastReview: todayStr(), retired: false }]);
+}
+
+function mergeDisplayEdits(remoteReviews) {
+  const local = getDisplayEdits();
+  const remote = {};
+  for (const r of remoteReviews || []) {
+    if (r?.id) remote[r.id] = { spanish: r.spanish || '', english: r.english || '', t: r.t || 0 };
+  }
+  const merged = { ...remote };
+  let localAhead = false;
+  for (const [id, e] of Object.entries(local)) {
+    if (!merged[id] || (e.t || 0) > (merged[id].t || 0)) {
+      merged[id] = e;
+      localAhead = true;
+    }
+  }
+  saveDisplayEdits(merged);
+  if (localAhead) pushDisplayEdits();
+}
+
+function displaySpanish(card) {
+  return getDisplayEdits()[card.id]?.spanish || card.spanish;
+}
+
+function displayEnglish(card) {
+  return getDisplayEdits()[card.id]?.english || card.english;
+}
+
+function isEditOpen() {
+  return document.getElementById('edit-modal').classList.contains('visible');
+}
+
+function openEditCard() {
+  if (!currentCard) return;
+  const e = getDisplayEdits()[currentCard.id] || {};
+  document.getElementById('edit-spanish').value = e.spanish || currentCard.spanish;
+  document.getElementById('edit-english').value = e.english || currentCard.english;
+  document.getElementById('edit-spanish-orig').textContent = 'Original: ' + currentCard.spanish;
+  document.getElementById('edit-english-orig').textContent = 'Original: ' + currentCard.english;
+  document.getElementById('edit-modal').classList.add('visible');
+  document.getElementById('edit-spanish').focus();
+}
+
+function closeEditCard() {
+  document.getElementById('edit-modal').classList.remove('visible');
+}
+
+function setDisplayEdit(spanish, english) {
+  const edits = getDisplayEdits();
+  // Blank or unchanged fields fall back to the sheet's text
+  if (spanish === currentCard.spanish) spanish = '';
+  if (english === currentCard.english) english = '';
+  // Keep a blank entry (rather than deleting) so a reset syncs to other devices
+  if (spanish || english || edits[currentCard.id]) {
+    edits[currentCard.id] = { spanish, english, t: Date.now() };
+    saveDisplayEdits(edits);
+    pushDisplayEdits();
+  }
+  closeEditCard();
+  refreshCardText(currentCard);
+}
+
+function saveEditCard() {
+  setDisplayEdit(document.getElementById('edit-spanish').value.trim(),
+                 document.getElementById('edit-english').value.trim());
+}
+
+function resetEditCard() {
+  setDisplayEdit('', '');
+}
+
+function refreshCardText(card) {
+  document.getElementById('front-word').textContent = displayEnglish(card);
+  document.getElementById('back-word').textContent = displaySpanish(card);
 }
 
 function getTimerRemoteCache() {
@@ -1024,7 +1201,7 @@ async function syncRemoteSRS() {
           data.firstReview = data.reviews.length > 0 ? data.reviews[0].date : '';
         }
         merged[word] = data;
-        if (word !== TODAY_SYNC_KEY && word !== TIMER_SYNC_KEY) needsPush.push({ word, ...data });
+        if (word !== TODAY_SYNC_KEY && word !== TIMER_SYNC_KEY && word !== DISPLAY_SYNC_KEY) needsPush.push({ word, ...data });
       }
     }
 
@@ -1040,6 +1217,8 @@ async function syncRemoteSRS() {
 
     mergeTimerHistory(remote[TIMER_SYNC_KEY]?.reviews);
     pushTimerHistory();
+
+    mergeDisplayEdits(remote[DISPLAY_SYNC_KEY]?.reviews);
 
     if (needsPush.length > 0) pushSRSRemote(needsPush);
   } catch (e) {
@@ -1403,9 +1582,8 @@ function showCard(card) {
   document.getElementById('retire-row').classList.remove('visible');
 
   document.getElementById('front-label').textContent = 'English';
-  document.getElementById('front-word').textContent = card.english;
   document.getElementById('back-label').textContent = 'Spanish';
-  document.getElementById('back-word').textContent = card.spanish;
+  refreshCardText(card);
 
   const senseEl = document.getElementById('front-sense');
   if (card.sense) {
@@ -1542,6 +1720,11 @@ document.getElementById('card-container').addEventListener('click', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
+  if (isEditOpen()) {
+    if (e.key === 'Escape') closeEditCard();
+    else if (e.key === 'Enter') saveEditCard();
+    return;
+  }
   if (e.key === ' ' || e.key === 'Enter') {
     e.preventDefault();
     if (!isFlipped) flipCard();

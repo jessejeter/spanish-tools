@@ -477,36 +477,20 @@ def find_new_sheet1_rows(csv_rows, sheet1_rows):
       - the same date added (the same saved meaning, English edited in the sheet), or
       - the same part of speech, a date within a day (older rows were dated in
         UTC) and near-identical English ("work day" vs "working day").
-    It also counts as present when a Sheet1 row with the same date added has a
-    Spanish entry that contains the CSV word as a whole word: the word was
-    edited in the sheet to show its usage ("quisquilloso" -> "quisquilloso con").
     CSV columns: [Date Added, Spanish, English, Part of Speech, Popularity]
     """
-    import re
     from difflib import SequenceMatcher
 
     def norm(v):
         return (v or "").strip().lower()
 
     existing = {}  # spanish -> [(english, date, pos)]
-    by_date = {}   # date -> [spanish] for rows with a date
     for row in sheet1_rows[1:]:  # skip header
         row = row + [""] * (4 - len(row))
         if row[1].strip():
-            date = parse_date(row[0])
-            existing.setdefault(norm(row[1]), []).append((norm(row[2]), date, norm(row[3])))
-            if date != datetime.min:
-                by_date.setdefault(date, []).append(norm(row[1]))
-
-    def edited_in_sheet(spanish, date):
-        if date == datetime.min:
-            return False
-        pattern = re.compile(r"(?<!\w)" + re.escape(spanish) + r"(?!\w)")
-        return any(s != spanish and pattern.search(s) for s in by_date.get(date, []))
+            existing.setdefault(norm(row[1]), []).append((norm(row[2]), parse_date(row[0]), norm(row[3])))
 
     def present(spanish, english, date, pos):
-        if edited_in_sheet(spanish, date):
-            return True
         for e_eng, e_date, e_pos in existing.get(spanish, []):
             if english == e_eng or (date != datetime.min and date == e_date):
                 return True

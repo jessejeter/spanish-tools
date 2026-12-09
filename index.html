@@ -541,6 +541,9 @@ body {
     <label for="edit-english">English (front)</label>
     <input id="edit-english" autocomplete="off" autocapitalize="off" spellcheck="false">
     <div class="edit-orig" id="edit-english-orig"></div>
+    <label for="edit-sense">Note under English (smaller text)</label>
+    <input id="edit-sense" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="edit-orig" id="edit-sense-orig"></div>
     <div class="edit-actions">
       <button onclick="closeEditCard()">Cancel</button>
       <button onclick="resetEditCard()">Reset</button>
@@ -648,7 +651,7 @@ function getDeviceId() {
 }
 
 // ---- Display edits ----
-// { [cardId]: { spanish, english, t } }; empty strings mean "show the original".
+// { [cardId]: { spanish, english, sense, t } }; empty strings mean "show the original".
 // t (ms timestamp) decides which device's edit wins, per card.
 function getDisplayEdits() {
   try { return JSON.parse(localStorage.getItem(DISPLAY_KEY)) || {}; } catch { return {}; }
@@ -668,7 +671,7 @@ function mergeDisplayEdits(remoteReviews) {
   const local = getDisplayEdits();
   const remote = {};
   for (const r of remoteReviews || []) {
-    if (r?.id) remote[r.id] = { spanish: r.spanish || '', english: r.english || '', t: r.t || 0 };
+    if (r?.id) remote[r.id] = { spanish: r.spanish || '', english: r.english || '', sense: r.sense || '', t: r.t || 0 };
   }
   const merged = { ...remote };
   let localAhead = false;
@@ -690,6 +693,16 @@ function displayEnglish(card) {
   return getDisplayEdits()[card.id]?.english || card.english;
 }
 
+// The note under the English word: the sheet's sense, with its context in brackets
+function originalSense(card) {
+  if (!card.sense) return '';
+  return card.transCtx ? `${card.sense} (${card.transCtx})` : card.sense;
+}
+
+function displaySense(card) {
+  return getDisplayEdits()[card.id]?.sense || originalSense(card);
+}
+
 function isEditOpen() {
   return document.getElementById('edit-modal').classList.contains('visible');
 }
@@ -701,6 +714,8 @@ function openEditCard() {
   document.getElementById('edit-english').value = e.english || currentCard.english;
   document.getElementById('edit-spanish-orig').textContent = 'Original: ' + currentCard.spanish;
   document.getElementById('edit-english-orig').textContent = 'Original: ' + currentCard.english;
+  document.getElementById('edit-sense').value = e.sense || originalSense(currentCard);
+  document.getElementById('edit-sense-orig').textContent = 'Original: ' + (originalSense(currentCard) || '(none)');
   document.getElementById('edit-modal').classList.add('visible');
   document.getElementById('edit-spanish').focus();
 }
@@ -709,14 +724,15 @@ function closeEditCard() {
   document.getElementById('edit-modal').classList.remove('visible');
 }
 
-function setDisplayEdit(spanish, english) {
+function setDisplayEdit(spanish, english, sense) {
   const edits = getDisplayEdits();
   // Blank or unchanged fields fall back to the sheet's text
   if (spanish === currentCard.spanish) spanish = '';
   if (english === currentCard.english) english = '';
+  if (sense === originalSense(currentCard)) sense = '';
   // Keep a blank entry (rather than deleting) so a reset syncs to other devices
-  if (spanish || english || edits[currentCard.id]) {
-    edits[currentCard.id] = { spanish, english, t: Date.now() };
+  if (spanish || english || sense || edits[currentCard.id]) {
+    edits[currentCard.id] = { spanish, english, sense, t: Date.now() };
     saveDisplayEdits(edits);
     pushDisplayEdits();
   }
@@ -726,16 +742,21 @@ function setDisplayEdit(spanish, english) {
 
 function saveEditCard() {
   setDisplayEdit(document.getElementById('edit-spanish').value.trim(),
-                 document.getElementById('edit-english').value.trim());
+                 document.getElementById('edit-english').value.trim(),
+                 document.getElementById('edit-sense').value.trim());
 }
 
 function resetEditCard() {
-  setDisplayEdit('', '');
+  setDisplayEdit('', '', '');
 }
 
 function refreshCardText(card) {
   document.getElementById('front-word').textContent = displayEnglish(card);
   document.getElementById('back-word').textContent = displaySpanish(card);
+  const senseEl = document.getElementById('front-sense');
+  const sense = displaySense(card);
+  senseEl.textContent = sense;
+  senseEl.style.display = sense ? 'block' : 'none';
 }
 
 function getTimerRemoteCache() {
@@ -1584,14 +1605,6 @@ function showCard(card) {
   document.getElementById('front-label').textContent = 'English';
   document.getElementById('back-label').textContent = 'Spanish';
   refreshCardText(card);
-
-  const senseEl = document.getElementById('front-sense');
-  if (card.sense) {
-    senseEl.textContent = card.transCtx ? `${card.sense} (${card.transCtx})` : card.sense;
-    senseEl.style.display = 'block';
-  } else {
-    senseEl.style.display = 'none';
-  }
 
   document.getElementById('back-pos').textContent = card.pos;
 

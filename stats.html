@@ -104,7 +104,7 @@ body {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
-  padding: 12px 16px;
+  padding: 8px 16px 4px;
   max-width: 500px;
   margin: 0 auto;
 }
@@ -125,6 +125,27 @@ body {
 .stat-value.warn { color: var(--yellow); }
 .stat-value.good { color: var(--green); }
 .stat-value.dim  { color: var(--text-dim); }
+
+.stats-section-title {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 16px 16px 0;
+  font-size: 11px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+/* All-time totals: green on the usual card */
+.stats-alltime .stat-value { color: var(--green); }
+
+/* Today: plain white values on a slightly bluer card */
+.stats-today .stat-card { background: #1b2a4e; }
+.stats-today .stat-value { color: var(--text); }
+
+/* Cards still to review today stand out */
+.stats-today .stat-card.highlight { background: rgba(240, 192, 64, 0.12); box-shadow: inset 0 0 0 1px rgba(240, 192, 64, 0.35); }
+.stats-today .stat-card.highlight .stat-value { color: var(--yellow); }
 
 .stat-label {
   font-size: 11px;
@@ -185,7 +206,20 @@ a.stat-card:active { opacity: 0.6; }
     <h1>Vocab Stats</h1>
   </div>
 
-  <div class="stats-grid">
+  <div class="stats-section-title">All Time</div>
+  <div class="stats-grid stats-alltime">
+    <div class="stat-card">
+      <div class="stat-value" id="s-total-added">—</div>
+      <div class="stat-label">Total Cards</div>
+    </div>
+    <a href="search.html" class="stat-card">
+      <div class="stat-value" id="s-active">—</div>
+      <div class="stat-label">Active Cards</div>
+    </a>
+    <a href="search.html?filter=retired" class="stat-card">
+      <div class="stat-value" id="s-retired">—</div>
+      <div class="stat-label">Retired</div>
+    </a>
     <div class="stat-card">
       <div class="stat-value" id="s-total-reviews">—</div>
       <div class="stat-label">Total Reviews</div>
@@ -196,40 +230,36 @@ a.stat-card:active { opacity: 0.6; }
       <div id="s-total-time-est" style="font-size:10px;color:var(--text-dim);opacity:0.7;margin-top:2px;"></div>
     </div>
     <div class="stat-card">
-      <div class="stat-value good" id="s-total-added">—</div>
-      <div class="stat-label">Total Cards</div>
+      <div class="stat-value" id="s-avg7">—</div>
+      <div class="stat-label">Avg Reviews / Day (7d)</div>
     </div>
-    <a href="search.html" class="stat-card">
-      <div class="stat-value good" id="s-active">—</div>
-      <div class="stat-label">Active Cards</div>
-    </a>
-    <div class="stat-card">
-      <div class="stat-value dim" id="s-newly-added">…</div>
-      <div class="stat-label">Newly Added</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-value dim" id="s-pending">—</div>
-      <div class="stat-label">Pending Review</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-value dim" id="s-sheets-today">—</div>
-      <div class="stat-label">Sheets Today</div>
-    </div>
-    <a href="search.html?filter=new" class="stat-card">
-      <div class="stat-value dim" id="s-new">—</div>
-      <div class="stat-label">New in App</div>
-    </a>
-    <a href="search.html?filter=retired" class="stat-card">
-      <div class="stat-value dim" id="s-retired">—</div>
-      <div class="stat-label">Retired</div>
-    </a>
-    <a href="search.html?filter=low-recall" class="stat-card">
-      <div class="stat-value warn" id="s-low-recall">—</div>
+  </div>
+
+  <div class="stats-section-title">Today</div>
+  <div class="stats-grid stats-today">
+    <a href="search.html?filter=low-recall" class="stat-card highlight">
+      <div class="stat-value" id="s-low-recall">—</div>
       <div class="stat-label">P(recall) &lt; 90%</div>
     </a>
     <div class="stat-card">
-      <div class="stat-value" id="s-avg7">—</div>
-      <div class="stat-label">Avg Reviews / Day (7d)</div>
+      <div class="stat-value" id="s-time-today">—</div>
+      <div class="stat-label">Time Today</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="s-sheets-today">—</div>
+      <div class="stat-label">Sheets Today</div>
+    </div>
+    <a href="search.html?filter=new" class="stat-card">
+      <div class="stat-value" id="s-new">—</div>
+      <div class="stat-label">New in App</div>
+    </a>
+    <div class="stat-card">
+      <div class="stat-value" id="s-newly-added">…</div>
+      <div class="stat-label">Newly Added</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="s-pending">—</div>
+      <div class="stat-label">Pending Review</div>
     </div>
   </div>
 
@@ -1165,6 +1195,7 @@ async function main() {
     loadUnsynced();  // slow (Apps Script fetches SpanishDict), so it fills in on its own
     document.getElementById('s-total-reviews').textContent = totalReviews.toLocaleString();
     document.getElementById('s-total-time').textContent = totalTimeStr;
+    document.getElementById('s-time-today').textContent = fmtHM(secsByDate[today] || 0);
     if (estTotalSecs > 0) {
       document.getElementById('s-total-time-est').textContent = `incl. ~${fmtHM(estTotalSecs)} est.`;
     }

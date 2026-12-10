@@ -143,6 +143,9 @@ body {
 .stats-queue .stat-card { background: #1b2a4e; }
 .stats-queue .stat-value { color: var(--text); }
 
+/* Still to do in Sheets: same yellow as the cards due in the app */
+.stats-queue .stat-value.todo { color: var(--yellow); }
+
 /* Today: white values on the usual card */
 .stats-today .stat-value { color: var(--text); }
 
@@ -240,22 +243,22 @@ a.stat-card:active { opacity: 0.6; }
 
   <div class="stats-section-title">Queue</div>
   <div class="stats-grid stats-queue">
-    <div class="stat-card">
-      <div class="stat-value" id="s-newly-added">…</div>
-      <div class="stat-label">Added &amp; Awaiting Sync</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-value" id="s-pending">—</div>
-      <div class="stat-label">To Check in Sheets</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-value" id="s-sheets-today">—</div>
-      <div class="stat-label">Checked Today</div>
-    </div>
     <a href="search.html?filter=new" class="stat-card">
       <div class="stat-value" id="s-new">—</div>
       <div class="stat-label">New in App</div>
     </a>
+    <div class="stat-card">
+      <div class="stat-value" id="s-sheets-today">—</div>
+      <div class="stat-label">Reviewed Today</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value todo" id="s-pending">—</div>
+      <div class="stat-label">Awaiting Review</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="s-newly-added">…</div>
+      <div class="stat-label">Added &amp; Awaiting Sync</div>
+    </div>
   </div>
 
   <div class="stats-section-title">Today</div>

@@ -1195,7 +1195,11 @@ async function main() {
     loadUnsynced();  // slow (Apps Script fetches SpanishDict), so it fills in on its own
     document.getElementById('s-total-reviews').textContent = totalReviews.toLocaleString();
     document.getElementById('s-total-time').textContent = totalTimeStr;
-    document.getElementById('s-time-today').textContent = fmtHM(secsByDate[today] || 0);
+    const fmtHMS = secs => {
+      const t = Math.round(secs), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
+      return h ? `${h}h ${m}m ${sec}s` : `${m}m ${sec}s`;
+    };
+    document.getElementById('s-time-today').textContent = fmtHMS(secsByDate[today] || 0);
     if (estTotalSecs > 0) {
       document.getElementById('s-total-time-est').textContent = `incl. ~${fmtHM(estTotalSecs)} est.`;
     }

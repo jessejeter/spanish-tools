@@ -139,13 +139,16 @@ body {
 /* All-time totals: green on the usual card */
 .stats-alltime .stat-value { color: var(--green); }
 
-/* Today: plain white values on a slightly bluer card */
-.stats-today .stat-card { background: #1b2a4e; }
-.stats-today .stat-value { color: var(--text); }
+/* Queue: white values on a slightly bluer card */
+.stats-queue .stat-card { background: #1b2a4e; }
+.stats-queue .stat-value { color: var(--text); }
 
-/* Cards still to review today stand out */
-.stats-today .stat-card.highlight { background: rgba(240, 192, 64, 0.12); box-shadow: inset 0 0 0 1px rgba(240, 192, 64, 0.35); }
-.stats-today .stat-card.highlight .stat-value { color: var(--yellow); }
+/* Cards due for review stand out */
+.stats-queue .stat-card.highlight { background: rgba(240, 192, 64, 0.12); box-shadow: inset 0 0 0 1px rgba(240, 192, 64, 0.35); }
+.stats-queue .stat-card.highlight .stat-value { color: var(--yellow); }
+
+/* Today: white values on the usual card */
+.stats-today .stat-value { color: var(--text); }
 
 .stat-label {
   font-size: 11px;
@@ -235,31 +238,35 @@ a.stat-card:active { opacity: 0.6; }
     </div>
   </div>
 
-  <div class="stats-section-title">Today</div>
-  <div class="stats-grid stats-today">
+  <div class="stats-section-title">Queue</div>
+  <div class="stats-grid stats-queue">
     <a href="search.html?filter=low-recall" class="stat-card highlight">
       <div class="stat-value" id="s-low-recall">—</div>
       <div class="stat-label">P(recall) &lt; 90%</div>
     </a>
+    <div class="stat-card">
+      <div class="stat-value" id="s-newly-added">…</div>
+      <div class="stat-label">Added &amp; Awaiting Sync</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="s-pending">—</div>
+      <div class="stat-label">To Check in Sheets</div>
+    </div>
+    <a href="search.html?filter=new" class="stat-card">
+      <div class="stat-value" id="s-new">—</div>
+      <div class="stat-label">New in App</div>
+    </a>
+  </div>
+
+  <div class="stats-section-title">Today</div>
+  <div class="stats-grid stats-today">
     <div class="stat-card">
       <div class="stat-value" id="s-time-today">—</div>
       <div class="stat-label">Time Today</div>
     </div>
     <div class="stat-card">
       <div class="stat-value" id="s-sheets-today">—</div>
-      <div class="stat-label">Sheets Today</div>
-    </div>
-    <a href="search.html?filter=new" class="stat-card">
-      <div class="stat-value" id="s-new">—</div>
-      <div class="stat-label">New in App</div>
-    </a>
-    <div class="stat-card">
-      <div class="stat-value" id="s-newly-added">…</div>
-      <div class="stat-label">Newly Added</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-value" id="s-pending">—</div>
-      <div class="stat-label">Pending Review</div>
+      <div class="stat-label">Checked Today</div>
     </div>
   </div>
 

@@ -328,6 +328,12 @@ a.stat-card:active { opacity: 0.6; }
     <div class="chart-title">P(Recall) CDF</div>
     <div class="chart-wrap"><canvas id="chart-recall-cdf" height="180"></canvas></div>
   </div>
+
+  <div class="chart-section">
+    <div class="chart-title">Word Popularity by Date Added</div>
+    <div id="popularity-callout" style="font-size:11px;color:var(--text-dim);margin-bottom:8px;"></div>
+    <div class="chart-wrap"><canvas id="chart-popularity" height="200"></canvas></div>
+  </div>
 </div>
 
 <script>
@@ -1107,7 +1113,9 @@ async function main() {
       const english = (row[2] || '').trim();
       const sense    = (row[5] || '').trim();
       const transCtx = (row[6] || '').trim();
-      const dateAdded = (row[0] || '').trim();
+      const rawAdded = (row[0] || '').trim();
+      const dateAdded = /^Date\(/.test(rawAdded) ? parseMDY(rawAdded) : rawAdded;
+      const popularity = Number(row[4]);
       if (!spanish) continue;
 
       let lookupKey = sense ? `${spanish}: ${english} (${sense})` : `${spanish}: ${english}`;
@@ -1116,9 +1124,9 @@ async function main() {
       const isReviewed = (s2row[2] || '').toUpperCase() === 'TRUE';
 
       if (isReviewed) {
-        reviewed.push({ spanish, english, dateAdded, dateReviewed: parseMDY(s2row[3] || '') });
+        reviewed.push({ spanish, english, dateAdded, popularity, dateReviewed: parseMDY(s2row[3] || '') });
       } else {
-        pending.push({ spanish, dateAdded });
+        pending.push({ spanish, english, dateAdded, popularity });
       }
     }
 
@@ -1969,6 +1977,114 @@ async function main() {
       recallCdfChart.options.scales.x.max = xs[xs.length - 1];
       recallCdfChart.update('none');
     }));
+
+    // ---- Popularity (log10) vs date added ----
+    {
+      const DAY_MS = 86400000;
+      const dayNum = d => Math.round(Date.parse(d + 'T00:00:00Z') / DAY_MS);
+      const dayLabel = n => {
+        const dt = new Date(Math.round(n) * DAY_MS);
+        return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: '2-digit', timeZone: 'UTC' });
+      };
+      // Deterministic per-word jitter so same-day words don't stack on one vertical line
+      const jitter = str => {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+        return ((h >>> 0) / 4294967296 - 0.5) * 0.7;
+      };
+      const toPoint = c => ({
+        x: dayNum(c.dateAdded) + jitter(c.spanish + '|' + c.english),
+        y: Math.log10(c.popularity),
+        word: c.spanish, english: c.english, pop: c.popularity, date: c.dateAdded,
+      });
+      const usable = c => c.dateAdded && /^\d{4}-\d{2}-\d{2}$/.test(c.dateAdded)
+        && Number.isFinite(c.popularity) && c.popularity > 0;
+      const revPts = reviewed.filter(usable).map(toPoint);
+      const penPts = pending.filter(usable).map(toPoint);
+      const allPts = [...revPts, ...penPts];
+      const skipped = reviewed.length + pending.length - allPts.length;
+
+      // Gaussian-weighted trend of mean log popularity (sigma = 14 days)
+      const trend = [];
+      const xsAll = allPts.map(p => p.x);
+      const x0 = xsAll.length ? Math.floor(Math.min(...xsAll)) : 0;
+      const x1 = xsAll.length ? Math.ceil(Math.max(...xsAll)) : 1;
+      if (allPts.length) {
+        const sigma = 14;
+        for (let x = x0; x <= x1; x++) {
+          let w = 0, sum = 0;
+          for (const p of allPts) {
+            const d = (p.x - x) / sigma;
+            if (d > 3 || d < -3) continue;
+            const k = Math.exp(-0.5 * d * d);
+            w += k; sum += k * p.y;
+          }
+          if (w > 0.5) trend.push({ x, y: sum / w });
+        }
+      }
+
+      const median = arr => {
+        const a = arr.slice().sort((p, q) => p - q);
+        return a.length ? a[Math.floor(a.length / 2)] : NaN;
+      };
+      const medPop = median(allPts.map(p => p.pop));
+      document.getElementById('popularity-callout').textContent =
+        `${allPts.length} words · median popularity ${Number.isFinite(medPop) ? medPop.toLocaleString() : '—'}`
+        + (skipped ? ` · ${skipped} without popularity/date not shown` : '');
+
+      const fmtPow = v => {
+        const n = Math.pow(10, v);
+        if (n >= 1e6) return `${+(n / 1e6).toFixed(1)}M`;
+        if (n >= 1e3) return `${+(n / 1e3).toFixed(1)}k`;
+        return `${Math.round(n)}`;
+      };
+
+      const popCanvas = document.getElementById('chart-popularity');
+      new Chart(popCanvas, {
+        type: 'scatter',
+        data: {
+          datasets: [
+            { label: 'Reviewed', data: revPts, backgroundColor: 'rgba(78,204,163,0.45)', borderWidth: 0, pointRadius: 2, pointHoverRadius: 4, order: 2 },
+            { label: 'Awaiting review', data: penPts, backgroundColor: 'rgba(240,192,64,0.6)', borderWidth: 0, pointRadius: 2, pointHoverRadius: 4, order: 2 },
+            { label: 'Trend', type: 'line', data: trend, borderColor: 'rgba(228,228,228,0.85)', borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0, tension: 0.3, order: 1 },
+          ],
+        },
+        options: deepMerge(CHART_OPTS_BASE, {
+          interaction: { mode: 'nearest', intersect: true },
+          scales: {
+            x: {
+              type: 'linear',
+              min: x0,
+              max: x1,
+              ticks: { maxRotation: 0, maxTicksLimit: 6, callback: v => dayLabel(v) },
+            },
+            y: {
+              beginAtZero: false,
+              title: { display: true, text: 'Popularity (log scale)', color: '#8888aa', font: { size: 10 } },
+              ticks: { maxTicksLimit: 7, stepSize: 1, callback: v => Number.isInteger(v) ? fmtPow(v) : '' },
+            },
+          },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+              align: 'end',
+              labels: { boxWidth: 8, padding: 8, color: '#8888aa', font: { size: 10 } },
+            },
+            tooltip: {
+              filter: item => item.dataset.label !== 'Trend',
+              callbacks: {
+                title: items => items[0].raw.word,
+                label: item => {
+                  const r = item.raw;
+                  return [` ${r.english}`, ` Popularity ${r.pop.toLocaleString()}`, ` Added ${dayLabel(dayNum(r.date))}`];
+                },
+              },
+            },
+          },
+        }),
+      });
+    }
 
   } catch (err) {
     document.getElementById('loading').style.display = 'none';

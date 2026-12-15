@@ -1441,6 +1441,37 @@ function weightedRandom(cards, srs) {
   return cards[cards.length - 1];
 }
 
+// Focus drill: cards (by card id) shown more often for a while, on top of the
+// usual SRS order. 2026-12-15: verbs and phrases learned with "le" attached.
+const FOCUS_UNTIL = '2027-01-15';
+const FOCUS_CHANCE = 0.10;
+const FOCUS_IDS = new Set([
+  "tocar: to be someone's turn",
+  'hacer falta: to need',
+  'costar: to be hard',
+  'dar igual: to make no difference',
+  'dar asco: to disgust',
+  'dar ganas de: to feel like',
+  'antojarse: to have a craving for',
+  'sobrar: to not be needed',
+  'incumbir: to concern',
+  'urgir: to urge',
+  'servir: to be useful',
+  'quedar: to be left',
+  'salir bien: to go well',
+  'deparar: to bring',
+  "volar la cabeza: to blow one's mind",
+  'hacer caso de: to pay attention to',
+  'dar la vuelta: to turn over',
+  'restar importancia: to downplay',
+  'poner fin a: put an end to',
+  'rienda suelta: free rein',
+  'echar una mano: to lend a hand',
+  'dar de comer: to feed',
+  'guiñar el ojo: to wink',
+  'pitar: to honk at',
+]);
+
 function pickNextCard() {
   const srs = getSRS();
   const today = todayStr();
@@ -1458,6 +1489,13 @@ function pickNextCard() {
     return true;
   });
   if (!eligible.length) return null;
+
+  // 0. Focus drill: until FOCUS_UNTIL, a FOCUS_CHANCE share of picks comes from
+  //    FOCUS_IDS whatever their recall (the fail holdout above still applies)
+  if (today <= FOCUS_UNTIL && Math.random() < FOCUS_CHANCE) {
+    const focus = eligible.filter(c => FOCUS_IDS.has(c.id));
+    if (focus.length) return focus[Math.floor(Math.random() * focus.length)];
+  }
 
   // 1. New words first (never reviewed), in sheet order
   const unreviewed = eligible.filter(c => !srs[c.key]?.reviews?.length);

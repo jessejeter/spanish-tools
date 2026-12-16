@@ -661,13 +661,27 @@ function saveDisplayEdits(edits) {
   localStorage.setItem(DISPLAY_KEY, JSON.stringify(edits));
 }
 
-function pushDisplayEdits() {
+// The push replaces the whole remote record, so first take in any remote edits
+// made since this page loaded (e.g. by the nightly le check or another device).
+async function pushDisplayEdits() {
   if (!remoteEnabled()) return;
+  try {
+    const res = await fetchWithTimeout(APPS_SCRIPT_URL);
+    if (res.ok) absorbRemoteDisplayEdits((await res.json())[DISPLAY_SYNC_KEY]?.reviews);
+  } catch (e) {
+    console.warn('Display edits fetch before push failed:', e);
+  }
   const reviews = Object.entries(getDisplayEdits()).map(([id, e]) => ({ id, ...e }));
   pushSRSRemote([{ word: DISPLAY_SYNC_KEY, reviews, lastReview: todayStr(), retired: false }]);
 }
 
 function mergeDisplayEdits(remoteReviews) {
+  if (absorbRemoteDisplayEdits(remoteReviews)) pushDisplayEdits();
+}
+
+// Merge remote edits into local storage (newest t wins per card).
+// Returns true if local has edits the remote lacks.
+function absorbRemoteDisplayEdits(remoteReviews) {
   const local = getDisplayEdits();
   const remote = {};
   for (const r of remoteReviews || []) {
@@ -682,7 +696,7 @@ function mergeDisplayEdits(remoteReviews) {
     }
   }
   saveDisplayEdits(merged);
-  if (localAhead) pushDisplayEdits();
+  return localAhead;
 }
 
 function displaySpanish(card) {

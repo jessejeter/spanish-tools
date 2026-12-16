@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""
+Nightly "le" check
+
+For each new verb or phrase in Sheet1, asks Gemini whether it is better
+learned with "le" attached and, if so, adds a display edit (the same kind
+the app's ✎ button makes) so the card shows the le form.
+
+- Only cards not yet in le_checked.json are checked. Cards that were already
+  reviewed by hand were seeded into that file as "seeded".
+- A card that already has a display edit is never changed.
+- Edits can be undone in the app with Reset.
+
+le_checked.json records every checked card and what was done to it.
+"""
+
+import json
+import os
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+from analyze_vocab import (
+    EASTERN,
+    RATE_LIMIT_DELAY,
+    SPREADSHEET_ID,
+    call_gemini,
+    execute_with_retry,
+    get_sheets_service,
+    read_sheet,
+)
+
+CHECKED_FILE = Path(__file__).parent / "le_checked.json"
+DISPLAY_SYNC_KEY = "__display__"
+SRS_SHEET = "SRS"
+KINDS = {"gustar", "set_phrase", "optional", "feelings", "none"}
+GUSTAR_FLAG = " · like gustar"
+
+
+def card_id(spanish, english):
+    """Same id as index.html's cardId()."""
+    return f"{spanish.strip()}: {english.strip()}".lower()
+
+
+def original_sense(sense, trans_ctx):
+    """Same text as index.html's originalSense()."""
+    if not sense:
+        return ""
+    return f"{sense} ({trans_ctx})" if trans_ctx else sense
+
+
+def is_candidate(pos):
+    """Only verbs and phrases can take le; skip nouns, adjectives, etc."""
+    pos = (pos or "").lower()
+    return "verb" in pos or pos.startswith("phrase")
+
+
+def make_le_prompt(spanish, english, pos, sense):
+    return f"""You are helping an English-speaking learner of (mostly Mexican) Spanish label flashcards.
+
+Card:
+- Spanish: {spanish}
+- English: {english}
+- Part of speech: {pos or "unknown"}
+- Note: {sense or "none"}
+
+Judge ONLY the meaning given by the English. If the word takes "le" in some
+other meaning but not this one, answer "none" (e.g. fastidiar "to spoil" is
+none, even though fastidiar "to annoy" is gustar-type).
+
+Classify into exactly one kind:
+- "gustar": the thing is the subject and the person is an indirect object (le
+  is required). Examples: tocar "to be someone's turn", hacer falta, costar
+  "to be hard", dar igual, antojarse, sobrar, servir "to be useful", quedar
+  "to be left".
+- "set_phrase": a fixed expression normally said with le, where you do the
+  action and le points to a person or thing. Examples: poner fin a, dar la
+  vuelta, hacer caso de, echar una mano, restar importancia, guiñar el ojo.
+- "optional": the verb takes something and a person it goes to or is taken
+  from; le is common but not required. Examples: quitar, agradecer, recordar
+  "to remind", contagiar.
+- "feelings": a verb causing a feeling (asustar, agobiar, deprimir), where
+  both le and lo/la are correct.
+- "none": anything else. Most verbs are none. When unsure, answer none.
+
+Then give the card text in these exact formats:
+- gustar: Spanish is the infinitive with le attached (accent added if needed)
+  plus " (a alguien)"; English adds "(someone)" where it fits.
+    tocar / to be someone's turn -> "tocarle (a alguien)" / "to be (someone's) turn"
+    antojarse / to have a craving for -> "antojársele (a alguien)" / "to have a craving for"
+    costar / to be hard -> "costarle (a alguien)" / "to be hard (for someone)"
+- set_phrase: le attached to the verb, with "(a alguien)" or "(a algo)".
+    poner fin a / put an end to -> "ponerle fin (a algo)" / "to put an end to (something)"
+    echar una mano / to lend a hand -> "echarle una mano (a alguien)" / "to lend (someone) a hand"
+- optional: "(le)" after the verb, then "algo (a alguien)".
+    quitar / to take away -> "quitar(le) algo (a alguien)" / "to take something away (from someone)"
+    recordar / to remind -> "recordar(le) algo (a alguien)" / "to remind (someone) of something"
+- feelings and none: leave spanish and english empty.
+
+Reply with JSON only:
+{{"kind": "...", "spanish": "...", "english": "..."}}"""
+
+
+def check_card(spanish, english, pos, sense, api_key):
+    """Return (kind, spanish_display, english_display) or raise."""
+    raw = call_gemini(make_le_prompt(spanish, english, pos, sense), api_key, json_output=True)
+    data = json.loads(raw)
+    if isinstance(data, list):
+        data = data[0]
+    kind = str(data.get("kind", "")).strip()
+    if kind not in KINDS:
+        raise ValueError(f"unknown kind {kind!r}")
+    sp = str(data.get("spanish", "")).strip()
+    en = str(data.get("english", "")).strip()
+    if kind in ("gustar", "set_phrase", "optional"):
+        if "le" not in sp.lower() or not sp:
+            raise ValueError(f"{kind} answer without a le form: {sp!r}")
+        if kind == "gustar" and not sp.endswith(GUSTAR_FLAG):
+            sp += GUSTAR_FLAG
+    else:
+        sp, en = "", ""
+    return kind, sp, en
+
+
+def read_display_record(service):
+    """Return (sheet_row, record_dict) for the __display__ row of the SRS sheet."""
+    rows = read_sheet(service, f"{SRS_SHEET}!A:B")
+    for i, row in enumerate(rows):
+        if row and row[0] == DISPLAY_SYNC_KEY:
+            try:
+                record = json.loads(row[1]) if len(row) > 1 and row[1] else {}
+            except json.JSONDecodeError:
+                raise SystemExit("The __display__ record is not valid JSON; not touching it")
+            if isinstance(record, list):  # very old format: a bare reviews list
+                record = {"reviews": record}
+            record.setdefault("reviews", [])
+            return i + 1, record
+    return None, {"reviews": [], "right": 0, "wrong": 0, "firstReview": ""}
+
+
+def write_display_record(service, sheet_row, record):
+    value = json.dumps(record, ensure_ascii=False)
+    today = datetime.now(EASTERN).strftime("%Y-%m-%d")
+    if sheet_row:
+        execute_with_retry(
+            service.spreadsheets().values().update(
+                spreadsheetId=SPREADSHEET_ID,
+                range=f"{SRS_SHEET}!B{sheet_row}:C{sheet_row}",
+                valueInputOption="RAW",
+                body={"values": [[value, today]]},
+            )
+        )
+    else:
+        execute_with_retry(
+            service.spreadsheets().values().append(
+                spreadsheetId=SPREADSHEET_ID,
+                range=f"{SRS_SHEET}!A1",
+                valueInputOption="RAW",
+                insertDataOption="INSERT_ROWS",
+                body={"values": [[DISPLAY_SYNC_KEY, value, today, False]]},
+            )
+        )
+
+
+def main():
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        print("Error: GEMINI_API_KEY environment variable not set")
+        sys.exit(1)
+
+    checked = json.loads(CHECKED_FILE.read_text(encoding="utf-8")) if CHECKED_FILE.exists() else {}
+
+    service = get_sheets_service()
+    rows = read_sheet(service, "Sheet1!A:G")[1:]  # skip header
+
+    todo = []
+    for row in rows:
+        row = row + [""] * (7 - len(row))
+        _, spanish, english, pos, _, sense, trans_ctx = row[:7]
+        if not spanish.strip() or not english.strip() or not is_candidate(pos):
+            continue
+        cid = card_id(spanish, english)
+        if cid in checked or any(t["id"] == cid for t in todo):
+            continue
+        todo.append({"id": cid, "spanish": spanish.strip(), "english": english.strip(),
+                     "pos": pos, "sense": sense, "trans_ctx": trans_ctx})
+
+    print(f"{len(todo)} new verbs/phrases to check for le")
+    if not todo:
+        return
+
+    today = datetime.now(EASTERN).strftime("%Y-%m-%d")
+    results = {}
+    for i, card in enumerate(todo):
+        try:
+            kind, sp, en = check_card(card["spanish"], card["english"], card["pos"], card["sense"], api_key)
+        except Exception as e:  # leave it unchecked so tomorrow's run tries again
+            print(f"  [{i + 1}/{len(todo)}] {card['id']}: check failed ({e})")
+            time.sleep(RATE_LIMIT_DELAY)
+            continue
+        results[card["id"]] = (card, kind, sp, en)
+        print(f"  [{i + 1}/{len(todo)}] {card['id']}: {kind}" + (f" -> {sp} / {en}" if sp else ""))
+        time.sleep(RATE_LIMIT_DELAY)
+
+    # Read the display record as late as possible, then add only to cards with no edit
+    sheet_row, record = read_display_record(service)
+    edited = {r.get("id") for r in record["reviews"]}
+    now_ms = int(time.time() * 1000)
+    added = 0
+    for cid, (card, kind, sp, en) in results.items():
+        entry = {"kind": kind, "date": today}
+        if kind != "none":
+            if cid in edited:
+                entry["result"] = "skipped: card already had an edit"
+            else:
+                if en == card["english"]:
+                    en = ""
+                sense = ""
+                if kind == "feelings":
+                    orig = original_sense(card["sense"], card["trans_ctx"])
+                    sense = f"{orig} · le or lo/la" if orig else "le or lo/la"
+                record["reviews"].append({"id": cid, "spanish": sp, "english": en, "sense": sense, "t": now_ms})
+                added += 1
+                entry.update({k: v for k, v in (("spanish", sp), ("english", en), ("sense", sense)) if v})
+        checked[cid] = entry
+
+    if added:
+        write_display_record(service, sheet_row, record)
+    CHECKED_FILE.write_text(json.dumps(checked, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"Checked {len(results)} cards; added {added} le edits")
+
+
+if __name__ == "__main__":
+    main()

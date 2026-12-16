@@ -81,3 +81,26 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
         run: python -u analyze_vocab.py
+
+      # Flags new verbs/phrases better learned with "le" and edits how their
+      # cards are shown. Never blocks the sync: a failure is retried tomorrow.
+      - name: Check new words for le
+        id: le_check
+        if: steps.guard.outputs.skip != 'true'
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
+        run: python -u le_check.py
+
+      - name: Commit le check record
+        if: steps.guard.outputs.skip != 'true'
+        continue-on-error: true
+        run: |
+          git diff --quiet le_checked.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add le_checked.json
+          git commit -m "Update le check record"
+          git pull --rebase origin main
+          git push

@@ -131,6 +131,10 @@
  "aflojar: to loosen": {
   "kind": "seeded"
  },
+ "agacharse: to bend over": {
+  "date": "2026-12-17",
+  "kind": "none"
+ },
  "agendar: to schedule": {
   "kind": "seeded"
  },
@@ -218,6 +222,10 @@
  "alojarse: to stay": {
   "kind": "seeded"
  },
+ "alta gama: high-end": {
+  "date": "2026-12-17",
+  "kind": "none"
+ },
  "altamente: highly": {
   "kind": "seeded"
  },
@@ -226,6 +234,10 @@
  },
  "alzar la voz: to speak up": {
   "kind": "seeded"
+ },
+ "alzar(se): to lift or raise (oneself)": {
+  "date": "2026-12-17",
+  "kind": "none"
  },
  "amarrar: to tie": {
   "kind": "seeded"
@@ -244,6 +256,10 @@
  },
  "antojarse: to have a craving for": {
   "kind": "seeded"
+ },
+ "anular: to cancel": {
+  "date": "2026-12-17",
+  "kind": "none"
  },
  "apagar: to turn off": {
   "kind": "seeded"
@@ -278,6 +294,10 @@
  "aplazar: to postpone": {
   "kind": "seeded"
  },
+ "aplazar: to postpone (formal)": {
+  "date": "2026-12-17",
+  "kind": "none"
+ },
  "apoderarse de: to seize": {
   "kind": "seeded"
  },
@@ -295,6 +315,10 @@
  },
  "apuntar: to write down": {
   "kind": "seeded"
+ },
+ "apuntarse (a algo): to be down (for something)": {
+  "date": "2026-12-17",
+  "kind": "none"
  },
  "apuntarse: to be up for it": {
   "kind": "seeded"
@@ -325,6 +349,17 @@
  },
  "arrinconar: to corner": {
   "kind": "seeded"
+ },
+ "arrojar luz sobre (algo): to shed light on (something)": {
+  "date": "2026-12-17",
+  "kind": "set_phrase",
+  "spanish": "arrojarle luz sobre (algo)"
+ },
+ "arrojar luz: to shed light": {
+  "date": "2026-12-17",
+  "english": "to shed light (on something)",
+  "kind": "set_phrase",
+  "spanish": "arrojarle luz (a algo)"
  },
  "arrullar: to lull to sleep": {
   "kind": "seeded"
@@ -410,6 +445,10 @@
  "barrer: to sweep": {
   "kind": "seeded"
  },
+ "batir un récord: to break a record": {
+  "date": "2026-12-17",
+  "kind": "none"
+ },
  "bendecir: to bless": {
   "kind": "seeded"
  },
@@ -454,6 +493,10 @@
  },
  "cagar: to shit": {
   "kind": "seeded"
+ },
+ "cagarla: to fuck (something) up": {
+  "date": "2026-12-17",
+  "kind": "none"
  },
  "calar: to catch on": {
   "kind": "seeded"
@@ -599,6 +642,12 @@
  "coser: to sew": {
   "kind": "seeded"
  },
+ "costar [a alguien] [infinitivo / sustantivo]: to find difficult; to struggle with": {
+  "date": "2026-12-17",
+  "english": "to find difficult (for someone); to struggle with (for someone)",
+  "kind": "gustar",
+  "spanish": "costarle (a alguien) · like gustar"
+ },
  "costar: to be hard": {
   "kind": "seeded"
  },
@@ -656,6 +705,11 @@
  "dar un paseo: to go for a walk": {
   "kind": "seeded"
  },
+ "dar un plantón a alguien: to stand (someone) up": {
+  "date": "2026-12-17",
+  "kind": "set_phrase",
+  "result": "skipped: card already had an edit"
+ },
  "dar una vuelta: to go for a drive": {
   "kind": "seeded"
  },
@@ -667,6 +721,10 @@
  },
  "darse un atracón: to binge": {
   "kind": "seeded"
+ },
+ "darse un chapuzón: to take a dip": {
+  "date": "2026-12-17",
+  "kind": "none"
  },
  "darse: to happen": {
   "kind": "seeded"
@@ -1031,6 +1089,10 @@
  "entorpecer: to hinder": {
   "kind": "seeded"
  },
+ "entre la espada y la pared: between a rock and a hard place": {
+  "date": "2026-12-17",
+  "kind": "none"
+ },
  "entre sí: among themselves": {
   "kind": "seeded"
  },
@@ -1048,6 +1110,10 @@
  },
  "envidiar: to envy": {
   "kind": "seeded"
+ },
+ "equivocarse: to make a mistake": {
+  "date": "2026-12-17",
+  "kind": "none"
  },
  "es lo que es: it is what it is": {
   "kind": "seeded"
@@ -1114,6 +1180,10 @@
  },
  "estar hecho: to be done": {
   "kind": "seeded"
+ },
+ "estar metido(a) en algo: to be involved in something": {
+  "date": "2026-12-17",
+  "kind": "none"
  },
  "estar parado: to be standing": {
   "kind": "seeded"
@@ -1265,6 +1335,10 @@
  "hacerse cargo de: to take charge of": {
   "kind": "seeded"
  },
+ "hacerse pis encima: to pee oneself": {
+  "date": "2026-12-17",
+  "kind": "none"
+ },
  "harto: extremely": {
   "kind": "seeded"
  },
@@ -1315,6 +1389,10 @@
  },
  "indagar: to investigate": {
   "kind": "seeded"
+ },
+ "independientemente de si: regardless of whether": {
+  "date": "2026-12-17",
+  "kind": "none"
  },
  "independizarse: to become independent": {
   "kind": "seeded"
@@ -1373,6 +1451,10 @@
  "lamer: to lick": {
   "kind": "seeded"
  },
+ "largarse (de un lugar): to clear out (of a place, often meaning 'here')": {
+  "date": "2026-12-17",
+  "kind": "none"
+ },
  "lastimar: to hurt": {
   "kind": "seeded"
  },
@@ -1394,6 +1476,10 @@
  "limar: to smooth over": {
   "kind": "seeded"
  },
+ "llamada de atención: wake-up call": {
+  "date": "2026-12-17",
+  "kind": "none"
+ },
  "llevar a cabo: to carry out": {
   "kind": "seeded"
  },
@@ -1411,6 +1497,10 @@
  },
  "lo antes posible: asap": {
   "kind": "seeded"
+ },
+ "lo bueno tarda: good things take time": {
+  "date": "2026-12-17",
+  "kind": "none"
  },
  "lo de: the business about": {
   "kind": "seeded"
@@ -1529,6 +1619,14 @@
  "no mames: no fucking way": {
   "kind": "seeded"
  },
+ "no tener pelos en la lengua: to speak one's mind": {
+  "date": "2026-12-17",
+  "kind": "none"
+ },
+ "no ver la hora (de algo): to be unable to wait": {
+  "date": "2026-12-17",
+  "kind": "none"
+ },
  "obligar: to force": {
   "kind": "seeded"
  },
@@ -1558,6 +1656,10 @@
  },
  "parte baja: lower part": {
   "kind": "seeded"
+ },
+ "partes interesadas: stakeholders": {
+  "date": "2026-12-17",
+  "kind": "none"
  },
  "partir de: to start from": {
   "kind": "seeded"
@@ -1868,6 +1970,12 @@
  "reforzar: to reinforce": {
   "kind": "seeded"
  },
+ "refregarle (algo a alguien): to rub it in": {
+  "date": "2026-12-17",
+  "english": "to rub something in (someone's) face",
+  "kind": "set_phrase",
+  "spanish": "refregarle algo (a alguien)"
+ },
  "regañar: to scold": {
   "kind": "seeded"
  },
@@ -2033,6 +2141,10 @@
  "sepultar: to bury": {
   "kind": "seeded"
  },
+ "ser un montaje: to be staged": {
+  "date": "2026-12-17",
+  "kind": "none"
+ },
  "servir: to be useful": {
   "kind": "seeded"
  },
@@ -2081,6 +2193,10 @@
  "someter: to subject": {
   "kind": "seeded"
  },
+ "sonarse (la nariz): to blow one's nose": {
+  "date": "2026-12-17",
+  "kind": "none"
+ },
  "soplar: to blow": {
   "kind": "seeded"
  },
@@ -2095,6 +2211,10 @@
  },
  "sumamente: extremely": {
   "kind": "seeded"
+ },
+ "sumarse a (algo/alguien): to join in": {
+  "date": "2026-12-17",
+  "kind": "none"
  },
  "sumir: to plunge": {
   "kind": "seeded"
@@ -2162,8 +2282,16 @@
  "tener sueño: to be sleepy": {
   "kind": "seeded"
  },
+ "tenerlos bien puestos: to have what it takes": {
+  "date": "2026-12-17",
+  "kind": "none"
+ },
  "tentar: to tempt": {
   "kind": "seeded"
+ },
+ "tergiversar: to distort (to misrepresent)": {
+  "date": "2026-12-17",
+  "kind": "none"
  },
  "tiempo completo: full time": {
   "kind": "seeded"
@@ -2176,6 +2304,10 @@
  },
  "todo lo posible: everything possible": {
   "kind": "seeded"
+ },
+ "tomar con pinzas: to take with a grain of salt": {
+  "date": "2026-12-17",
+  "kind": "none"
  },
  "tomar en cuenta: to keep in mind": {
   "kind": "seeded"
@@ -2192,6 +2324,10 @@
  "toser: to cough": {
   "kind": "seeded"
  },
+ "trabajar como voluntario: to volunteer": {
+  "date": "2026-12-17",
+  "kind": "none"
+ },
  "trabarse: to get tangled up": {
   "kind": "seeded"
  },
@@ -2206,6 +2342,10 @@
  },
  "tranquilizarse: to calm down": {
   "kind": "seeded"
+ },
+ "transcurrir: to go by (time)": {
+  "date": "2026-12-17",
+  "kind": "none"
  },
  "trasladar: to transfer": {
   "kind": "seeded"

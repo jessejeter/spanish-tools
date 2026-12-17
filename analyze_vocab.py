@@ -1053,6 +1053,43 @@ def regenerate_synonyms():
     main()
 
 
+def regenerate_analysis(word):
+    """Rewrite the AI analysis (Sheet2 col B) of one word, matched on Sheet1's
+    Spanish column (case-insensitive). Doesn't sort or touch anything else."""
+    gemini_key = os.environ.get("GEMINI_API_KEY")
+    if not gemini_key:
+        print("Error: GEMINI_API_KEY environment variable not set")
+        sys.exit(1)
+    service = get_sheets_service()
+    sheet1_rows = read_sheet(service, "Sheet1!A:G")
+    sheet2_rows = read_sheet(service, "Sheet2!A:A")
+    target = word.strip().lower()
+    matches = [i for i in range(1, len(sheet1_rows))
+               if len(sheet1_rows[i]) > 1 and sheet1_rows[i][1].strip().lower() == target]
+    if not matches:
+        print(f"No Sheet1 row has Spanish = {word!r}")
+        sys.exit(1)
+    for i in matches:
+        row = sheet1_rows[i] + [""] * (7 - len(sheet1_rows[i]))
+        spanish, english, sense = row[1], row[2], row[5]
+        # Sheet2 row i+1 pairs with Sheet1 row i+1; its col A label starts with the word
+        label = sheet2_rows[i][0] if i < len(sheet2_rows) and sheet2_rows[i] else ""
+        if not label.lower().startswith(spanish.strip().lower()):
+            print(f"Sheet2 row {i + 1} is {label[:60]!r}, not {spanish!r}; not writing")
+            sys.exit(1)
+        print(f"Regenerating analysis for {spanish} ({english}), Sheet2 row {i + 1}...")
+        result = call_gemini(make_analysis_prompt(spanish, english, sense), gemini_key)
+        execute_with_retry(
+            service.spreadsheets().values().update(
+                spreadsheetId=SPREADSHEET_ID,
+                range=f"Sheet2!B{i + 1}",
+                valueInputOption="RAW",
+                body={"values": [[result]]},
+            )
+        )
+        print(result)
+
+
 def full_regenerate():
     """Clear all Sheet2 col B (analysis) and col E (other translations) and regenerate from scratch.
 
@@ -1124,6 +1161,8 @@ if __name__ == "__main__":
             backfill_trans_context(get_sheets_service())
         elif sys.argv[1] == "--regenerate-synonyms":
             regenerate_synonyms()
+        elif sys.argv[1] == "--regenerate-analysis" and len(sys.argv) > 2:
+            regenerate_analysis(sys.argv[2])
         else:
             print(f"Unknown argument: {sys.argv[1]}")
             sys.exit(1)

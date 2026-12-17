@@ -1,0 +1,30 @@
+name: Regenerate One Analysis
+
+# Rewrites the AI analysis (Sheet2 col B) of one word with the current prompt.
+on:
+  workflow_dispatch:
+    inputs:
+      word:
+        description: "Spanish word exactly as in Sheet1 (case-insensitive)"
+        required: true
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install google-auth google-api-python-client requests
+
+      - name: Regenerate analysis
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
+          WORD: ${{ inputs.word }}
+        run: python -u analyze_vocab.py --regenerate-analysis "$WORD"

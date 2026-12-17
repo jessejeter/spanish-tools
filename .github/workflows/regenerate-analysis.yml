@@ -12,6 +12,10 @@ on:
         description: "Only print the new analysis; don't write it to the sheet"
         type: boolean
         default: false
+      model:
+        description: "Gemini model to use (blank = the usual one)"
+        required: false
+        default: ""
 
 jobs:
   regenerate:
@@ -33,4 +37,5 @@ jobs:
           GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
           WORD: ${{ inputs.word }}
           PREVIEW: ${{ inputs.preview && '--preview' || '' }}
-        run: python -u analyze_vocab.py --regenerate-analysis "$WORD" $PREVIEW
+          MODEL: ${{ inputs.model }}
+        run: python -u analyze_vocab.py --regenerate-analysis "$WORD" $PREVIEW "--model=$MODEL"

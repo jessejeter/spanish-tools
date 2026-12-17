@@ -396,7 +396,9 @@ REDUNDANT_LE_INSTRUCTIONS = (
     "(apagar la luz, podar el árbol), when the person is the direct object (urgir a "
     "alguien a actuar, castigar a alguien), when the note says no specific person is "
     "meant, and whenever you are unsure. Never write 'none'. When included, it says how "
-    "often le is used when that person is also named with 'a + person'. Write exactly "
+    "often le is used when that person is also named with 'a + person'. Test: with a "
+    "pronoun for the person, would you say le or lo/la? Only le gets this section "
+    "(le presté el libro: yes; lo traicionó, la regañó, lo sobornó: no). Write exactly "
     "one of these, word for word:\n"
     "'Redundant le: required.' when le can't be left out: gustar-type verbs (A Juan le "
     "gusta el café) and taking something from a person (Le quitaron la cartera a Juan).\n"
@@ -416,13 +418,21 @@ REDUNDANT_LE_INSTRUCTIONS = (
 
 
 def clean_analysis(text):
-    """Drop a "Redundant le:" line that isn't one of the allowed answers."""
+    """Keep a "Redundant le:" line only as one of the allowed answers: tidy one
+    that matches an answer apart from repeats or punctuation, drop any other."""
+    answers = {a.split(":", 1)[1].strip(" .").lower(): a for a in REDUNDANT_LE_ANSWERS}
     out = []
     for para in text.split("\n\n"):
         stripped = para.strip()
-        if stripped.lower().startswith("redundant le") and stripped not in REDUNDANT_LE_ANSWERS:
-            print(f"  Dropped unexpected line: {stripped[:80]!r}")
-            continue
+        if stripped.lower().startswith("redundant le"):
+            body = stripped
+            while body.lower().startswith("redundant le"):
+                body = body.split(":", 1)[1].strip() if ":" in body else ""
+            answer = answers.get(body.strip(" .'\"").lower())
+            if not answer:
+                print(f"  Dropped unexpected line: {stripped[:80]!r}")
+                continue
+            para = answer
         out.append(para)
     return "\n\n".join(out)
 
@@ -449,8 +459,9 @@ def make_analysis_prompt(spanish_word, english=None, sense=None):
         "Never list things that don't apply. The word as given may already show its "
         "structure (an attached pronoun such as -le, a preposition, or a parenthetical "
         "such as \"(algo a alguien)\"); do not restate what it already shows — flag what "
-        "it hides. Notable conjugation irregularities (such as an e→ie stem change) come "
-        "first. "
+        "it hides. Mention a stem change or other conjugation irregularity only if you "
+        "are certain of it; most verbs are regular, and spelling changes (c→qu, g→gu, "
+        "z→c) are not irregularities. "
         "Things worth flagging: unexpected or meaning-changing gender (e.g. el problema, "
         "el/la capital); irregular plural; invariable adjective; gustar-type structure; "
         "preposition(s) the word takes; notable conjugation irregularities (not spelling "
@@ -1098,7 +1109,7 @@ def regenerate_synonyms():
     main()
 
 
-def regenerate_analysis(words, preview=False):
+def regenerate_analysis(words, preview=False, model=None):
     """Rewrite the AI analysis (Sheet2 col B) of one or more words (";"-separated),
     matched on Sheet1's Spanish column (case-insensitive). Doesn't sort or touch
     anything else. With preview, prints the new analysis without writing it."""
@@ -1127,7 +1138,7 @@ def regenerate_analysis(words, preview=False):
             print(f"Sheet2 row {i + 1} is {label[:60]!r}, not {spanish!r}; not writing")
             sys.exit(1)
         print(f"\n===== {spanish} ({english}){' [preview]' if preview else ''}, Sheet2 row {i + 1}")
-        result = clean_analysis(call_gemini(make_analysis_prompt(spanish, english, sense), gemini_key))
+        result = clean_analysis(call_gemini(make_analysis_prompt(spanish, english, sense), gemini_key, model=model))
         if preview:
             print(result)
             time.sleep(RATE_LIMIT_DELAY)
@@ -1215,7 +1226,8 @@ if __name__ == "__main__":
         elif sys.argv[1] == "--regenerate-synonyms":
             regenerate_synonyms()
         elif sys.argv[1] == "--regenerate-analysis" and len(sys.argv) > 2:
-            regenerate_analysis(sys.argv[2], preview="--preview" in sys.argv[3:])
+            model = next((a.split("=", 1)[1] for a in sys.argv[3:] if a.startswith("--model=")), None)
+            regenerate_analysis(sys.argv[2], preview="--preview" in sys.argv[3:], model=model or None)
         else:
             print(f"Unknown argument: {sys.argv[1]}")
             sys.exit(1)

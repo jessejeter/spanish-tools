@@ -381,6 +381,48 @@ def needs_generation(value):
     return v in ("#ERROR!", "#VALUE!", "#REF!", "#N/A", "#NAME?", "LOADING...")
 
 
+# The "Redundant le:" line of the AI analysis: only these answers are kept
+REDUNDANT_LE_ANSWERS = (
+    "Redundant le: required.",
+    "Redundant le: almost always in speech.",
+    "Redundant le: optional.",
+)
+
+REDUNDANT_LE_INSTRUCTIONS = (
+    "Redundant le: Include this section only if, in this sense, the word normally "
+    "takes a PERSON as an indirect object: the person something is given to, told to, "
+    "taken from, done for, or who experiences it. Otherwise leave the section out "
+    "entirely (never write 'none'). It says how often le is used when that person is "
+    "also named with 'a + person'. Write exactly one of these, word for word:\n"
+    "'Redundant le: required.' when le can't be left out: gustar-type verbs (A Juan le "
+    "gusta el café) and taking something from a person (Le quitaron la cartera a Juan).\n"
+    "'Redundant le: almost always in speech.' for giving, telling, showing, promising "
+    "and similar verbs (Le dije la verdad a María), which formal writing sometimes "
+    "leaves without le.\n"
+    "'Redundant le: optional.' when le is common but often left out, especially in "
+    "formal writing (Otorgaron el premio al ganador).\n"
+    "This section is only about how often le appears. It does not make a verb "
+    "gustar-type: in Grammatical context, call a verb gustar-type only when the thing "
+    "is the grammatical subject and the person is the one affected (me gusta el café, "
+    "me cuesta, te toca). A verb where someone does something to or for a person (dar, "
+    "decir, quitar, prestar, refregar) is not gustar-type. A person who is the direct "
+    "object (arrullar al bebé, castigar a alguien: lo/la, not le) gets no Redundant le "
+    "section.\n\n"
+)
+
+
+def clean_analysis(text):
+    """Drop a "Redundant le:" line that isn't one of the allowed answers."""
+    out = []
+    for para in text.split("\n\n"):
+        stripped = para.strip()
+        if stripped.lower().startswith("redundant le") and stripped not in REDUNDANT_LE_ANSWERS:
+            print(f"  Dropped unexpected line: {stripped[:80]!r}")
+            continue
+        out.append(para)
+    return "\n\n".join(out)
+
+
 def make_analysis_prompt(spanish_word, english=None, sense=None):
     """Build the Gemini prompt for AI Analysis (Sheet2 col B)."""
     if sense:
@@ -413,6 +455,7 @@ def make_analysis_prompt(spanish_word, english=None, sense=None):
         "imperfect meaning shift; reflexive vs. non-reflexive meaning split when -se "
         "creates a meaningfully different sense; notably colloquial, formal, literary, or "
         "vulgar register; primarily Spain or Latin America usage.\n\n"
+        + REDUNDANT_LE_INSTRUCTIONS +
         "Sample sentence: One Spanish sentence only — no English translation.\n\n"
         "Root origin: Etymology.\n\n"
         "Related English words: Closest etymologically related English words (one to "
@@ -423,6 +466,7 @@ def make_analysis_prompt(spanish_word, english=None, sense=None):
         "IMPORTANT formatting rules: Write in plain text only. No markdown — no bold, "
         "no headers, no bullet points, no numbered lists. Write in flowing prose. "
         "Be concise. Use section labels: \"Definition:\", \"Grammatical context:\", "
+        "\"Redundant le:\" (only when it applies), "
         "\"Sample sentence:\", \"Root origin:\", \"Related English words:\", "
         "\"Related Spanish words:\". Separate each "
         "section with a blank line. For the sample sentence, write only the Spanish "
@@ -841,7 +885,7 @@ def main():
 
         if word["need_analysis"]:
             try:
-                result = call_gemini(make_analysis_prompt(spanish, english, sense), gemini_key)
+                result = clean_analysis(call_gemini(make_analysis_prompt(spanish, english, sense), gemini_key))
                 pending_updates.append({"range": f"Sheet2!B{s2_row}", "values": [[result]]})
                 print(f"  Analysis generated ({len(result)} chars)")
             except Exception as e:
@@ -1050,9 +1094,10 @@ def regenerate_synonyms():
     main()
 
 
-def regenerate_analysis(word):
-    """Rewrite the AI analysis (Sheet2 col B) of one word, matched on Sheet1's
-    Spanish column (case-insensitive). Doesn't sort or touch anything else."""
+def regenerate_analysis(words, preview=False):
+    """Rewrite the AI analysis (Sheet2 col B) of one or more words (";"-separated),
+    matched on Sheet1's Spanish column (case-insensitive). Doesn't sort or touch
+    anything else. With preview, prints the new analysis without writing it."""
     gemini_key = os.environ.get("GEMINI_API_KEY")
     if not gemini_key:
         print("Error: GEMINI_API_KEY environment variable not set")
@@ -1060,11 +1105,14 @@ def regenerate_analysis(word):
     service = get_sheets_service()
     sheet1_rows = read_sheet(service, "Sheet1!A:G")
     sheet2_rows = read_sheet(service, "Sheet2!A:A")
-    target = word.strip().lower()
+    targets = [w.strip().lower() for w in words.split(";") if w.strip()]
     matches = [i for i in range(1, len(sheet1_rows))
-               if len(sheet1_rows[i]) > 1 and sheet1_rows[i][1].strip().lower() == target]
+               if len(sheet1_rows[i]) > 1 and sheet1_rows[i][1].strip().lower() in targets]
+    found = {sheet1_rows[i][1].strip().lower() for i in matches}
+    for t in targets:
+        if t not in found:
+            print(f"No Sheet1 row has Spanish = {t!r}")
     if not matches:
-        print(f"No Sheet1 row has Spanish = {word!r}")
         sys.exit(1)
     for i in matches:
         row = sheet1_rows[i] + [""] * (7 - len(sheet1_rows[i]))
@@ -1074,8 +1122,12 @@ def regenerate_analysis(word):
         if not label.lower().startswith(spanish.strip().lower()):
             print(f"Sheet2 row {i + 1} is {label[:60]!r}, not {spanish!r}; not writing")
             sys.exit(1)
-        print(f"Regenerating analysis for {spanish} ({english}), Sheet2 row {i + 1}...")
-        result = call_gemini(make_analysis_prompt(spanish, english, sense), gemini_key)
+        print(f"\n===== {spanish} ({english}){' [preview]' if preview else ''}, Sheet2 row {i + 1}")
+        result = clean_analysis(call_gemini(make_analysis_prompt(spanish, english, sense), gemini_key))
+        if preview:
+            print(result)
+            time.sleep(RATE_LIMIT_DELAY)
+            continue
         execute_with_retry(
             service.spreadsheets().values().update(
                 spreadsheetId=SPREADSHEET_ID,
@@ -1159,7 +1211,7 @@ if __name__ == "__main__":
         elif sys.argv[1] == "--regenerate-synonyms":
             regenerate_synonyms()
         elif sys.argv[1] == "--regenerate-analysis" and len(sys.argv) > 2:
-            regenerate_analysis(sys.argv[2])
+            regenerate_analysis(sys.argv[2], preview="--preview" in sys.argv[3:])
         else:
             print(f"Unknown argument: {sys.argv[1]}")
             sys.exit(1)

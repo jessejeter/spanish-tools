@@ -1,48 +1,51 @@
-﻿Status,Spanish,English,Kind,Example,Original card
-Updated,tocarle (a alguien),to be (someone's) turn,gustar-type,Te toca a ti.,tocar: to be someone's turn
-Updated,hacerle falta (a alguien),to need,gustar-type,Le hace falta dormir.,hacer falta: to need
-Updated,costarle (a alguien),to be hard (for someone),gustar-type,Le cuesta madrugar.,costar: to be hard
-Updated,darle igual (a alguien),to make no difference (to someone),gustar-type,Me da igual.,dar igual: to make no difference
-Updated,darle asco (a alguien),to disgust (someone),gustar-type,Le da asco el hígado.,dar asco: to disgust
-Updated,darle ganas de (a alguien),to make (someone) feel like,gustar-type,Me dan ganas de llorar.,dar ganas de: to feel like
-Updated,antojársele (a alguien),to have a craving for,gustar-type,Se me antoja un taco.,antojarse: to have a craving for
-Updated,sobrarle (a alguien),to have more than enough,gustar-type,Le sobra tiempo.,sobrar: to not be needed
-Updated,incumbirle (a alguien),to concern (someone),gustar-type,No te incumbe.,incumbir: to concern
-Updated,urgirle (a alguien),to be urgent (for someone),gustar-type,Me urge hablar contigo.,urgir: to urge
-Updated,servirle (a alguien),to be useful (to someone),gustar-type,¿Te sirve?,servir: to be useful
-Updated,quedarle (a alguien),to have (something) left,gustar-type,Me quedan diez pesos.,quedar: to be left
-Updated,salirle bien (a alguien),to go well (for someone),gustar-type,Le salió bien el examen.,salir bien: to go well
-Updated,depararle (a alguien),to have in store (for someone),gustar-type,¿Qué nos depara el futuro?,deparar: to bring
-Updated,volarle la cabeza (a alguien),to blow (someone's) mind,gustar-type,Me voló la cabeza.,volar la cabeza: to blow one's mind
-Updated,hacerle caso (a alguien),to pay attention to (someone),set phrase,Nunca me hace caso.,hacer caso de: to pay attention to
-Updated,darle la vuelta (a algo),to turn (something) over,set phrase,Dale la vuelta a la tortilla.,dar la vuelta: to turn over
-Updated,restarle importancia (a algo),to downplay (something),set phrase,Le restó importancia al problema.,restar importancia: to downplay
-Updated,ponerle fin (a algo),to put an end to (something),set phrase,Hay que ponerle fin a esto.,poner fin a: put an end to
-Updated,darle rienda suelta (a algo),to give free rein (to something),set phrase,Le dio rienda suelta a su imaginación.,rienda suelta: free rein
-Updated,echarle una mano (a alguien),to lend (someone) a hand,set phrase,¿Me echas una mano?,echar una mano: to lend a hand
-Updated,darle de comer (a alguien),to feed (someone),set phrase,Dale de comer al perro.,dar de comer: to feed
-Updated,guiñarle el ojo (a alguien),to wink (at someone),set phrase,Me guiñó el ojo.,guiñar el ojo: to wink
-Updated,pitarle (a alguien),to honk at (someone),set phrase,El taxista nos pitó.,pitar: to honk at
-Recommended,encantarle (a alguien),to love (something),gustar-type,Me encantan los tacos.,
-Recommended,importarle (a alguien),to matter (to someone),gustar-type,No me importa.,
-Recommended,molestarle (a alguien),to bother (someone),gustar-type,Le molesta el ruido.,
-Recommended,dolerle (a alguien),to hurt,gustar-type,Me duele la cabeza.,
-Recommended,faltarle (a alguien),to be missing / to lack,gustar-type,Le falta sal.,
-Recommended,interesarle (a alguien),to interest (someone),gustar-type,Me interesa la historia.,
-Recommended,preocuparle (a alguien),to worry (someone),gustar-type,Me preocupa el examen.,
-Recommended,apetecerle (a alguien),to feel like (Spain),gustar-type,¿Te apetece un café?,
-Recommended,caerle bien / mal (a alguien),to like / dislike (a person),gustar-type,Tu hermano me cae bien.,
-Recommended,darle pena (a alguien),to make (someone) sad,gustar-type,Me da pena verlo así.,
-Recommended,darle vergüenza (a alguien),to embarrass (someone),gustar-type,Me da vergüenza bailar.,
-Recommended,darle miedo (a alguien),to scare (someone),gustar-type,Le dan miedo las arañas.,
-Recommended,darle flojera (a alguien),to not feel like doing it (Mexico),gustar-type,Me da flojera cocinar.,
-Recommended,olvidársele (a alguien),to slip (someone's) mind,accidental se (gustar-type),Se me olvidó tu cumpleaños.,
-Recommended,caérsele (a alguien),to drop (accidentally),accidental se (gustar-type),Se me cayó el vaso.,
-Recommended,ocurrírsele (a alguien),to occur to (someone),accidental se (gustar-type),Se me ocurrió una idea.,
-Recommended,quedarle bien (a alguien),to suit / fit (someone),gustar-type,Esa falda te queda bien.,
-Recommended,sentarle bien / mal (a alguien),to agree / disagree with (someone),gustar-type,El café me sienta mal.,
-Recommended,hacerle gracia (a alguien),to find (something) funny,gustar-type,No me hace gracia.,
-Recommended,echarle ganas,to give it your all (Mexico),set phrase,¡Échale ganas!,
-Recommended,darle vueltas (a algo),to overthink (something),set phrase,Deja de darle vueltas.,
-Recommended,echarle la culpa (a alguien),to blame (someone),set phrase,Siempre me echa la culpa.,
-Recommended,tomarle el pelo (a alguien),to pull (someone's) leg,set phrase,Me estás tomando el pelo.,
+﻿Status,Spanish,English,Kind,Example,Original card,Note
+Updated,tocarle (a alguien),to be (someone's) turn,gustar-type,Te toca a ti.,tocar: to be someone's turn,
+Updated,hacerle falta (a alguien),to need,gustar-type,Le hace falta dormir.,hacer falta: to need,
+Updated,costarle (a alguien),to be hard (for someone),gustar-type,Le cuesta madrugar.,costar: to be hard,
+Updated,darle asco (a alguien),to disgust (someone),gustar-type,Le da asco el hígado.,dar asco: to disgust,
+Updated,darle ganas de (a alguien),to make (someone) feel like,gustar-type,Me dan ganas de llorar.,dar ganas de: to feel like,
+Updated,antojársele (a alguien),to have a craving for,gustar-type,Se me antoja un taco.,antojarse: to have a craving for,
+Updated,sobrarle (a alguien),to have more than enough,gustar-type,Le sobra tiempo.,sobrar: to not be needed,
+Updated,incumbirle (a alguien),to concern (someone),gustar-type,No te incumbe.,incumbir: to concern,
+Updated,servirle (a alguien),to be useful (to someone),gustar-type,¿Te sirve?,servir: to be useful,
+Updated,quedarle (a alguien),to have (something) left,gustar-type,Me quedan diez pesos.,quedar: to be left,
+Updated,salirle bien (a alguien),to go well (for someone),gustar-type,Le salió bien el examen.,salir bien: to go well,
+Updated,deparar(le) algo (a alguien),to bring something (to someone),optional le,¿Qué nos depara el futuro?,deparar: to bring,
+Updated,volarle la cabeza (a alguien),to blow (someone's) mind,gustar-type,Me voló la cabeza.,volar la cabeza: to blow one's mind,
+Updated,darle la vuelta (a algo),to turn (something) over,set phrase,Dale la vuelta a la tortilla.,dar la vuelta: to turn over,
+Updated,restarle importancia (a algo),to downplay (something),set phrase,Le restó importancia al problema.,restar importancia: to downplay,
+Updated,ponerle fin (a algo),to put an end to (something),set phrase,Hay que ponerle fin a esto.,poner fin a: put an end to,
+Updated,darle rienda suelta (a algo),to give free rein (to something),set phrase,Le dio rienda suelta a su imaginación.,rienda suelta: free rein,
+Updated,echarle una mano (a alguien),to lend (someone) a hand,set phrase,¿Me echas una mano?,echar una mano: to lend a hand,
+Updated,darle de comer (a alguien),to feed (someone),set phrase,Dale de comer al perro.,dar de comer: to feed,
+Updated,guiñarle el ojo (a alguien),to wink (at someone),set phrase,Me guiñó el ojo.,guiñar el ojo: to wink,
+Updated,pitarle (a alguien),to honk at (someone),set phrase,El taxista nos pitó.,pitar: to honk at,
+Updated,quitar(le) algo (a alguien),to take something away (from someone),optional le,Le quitaron la cartera.,quitar: to take away,
+Updated,agradecer(le) algo (a alguien),to thank (someone) for something,optional le,Le agradecí la ayuda.,agradecer: to thank,
+Updated,recordar(le) algo (a alguien),to remind (someone) of something,optional le,Recuérdale la cita.,recordar: to remind,
+Updated,contagiar(le) algo (a alguien),to pass something on (to someone),optional le,Me contagió la gripe.,contagiar: to pass on,
+Updated,consentir (a alguien),to spoil (someone),optional le,Le consiente todo a su hijo.,consentir: to spoil,to pamper · consentirle todo = to give them everything
+Updated,darle un plantón (a alguien),to stand (someone) up,set phrase,Me dio un plantón.,dar un plantón a alguien: to stand (someone) up (your edit: dar un plantón (a alguien)),
+Recommended,encantarle (a alguien),to love (something),gustar-type,Me encantan los tacos.,,
+Recommended,importarle (a alguien),to matter (to someone),gustar-type,No me importa.,,
+Recommended,molestarle (a alguien),to bother (someone),gustar-type,Le molesta el ruido.,,
+Recommended,dolerle (a alguien),to hurt,gustar-type,Me duele la cabeza.,,
+Recommended,faltarle (a alguien),to be missing / to lack,gustar-type,Le falta sal.,,
+Recommended,interesarle (a alguien),to interest (someone),gustar-type,Me interesa la historia.,,
+Recommended,preocuparle (a alguien),to worry (someone),gustar-type,Me preocupa el examen.,,
+Recommended,apetecerle (a alguien),to feel like (Spain),gustar-type,¿Te apetece un café?,,
+Recommended,caerle bien / mal (a alguien),to like / dislike (a person),gustar-type,Tu hermano me cae bien.,,
+Recommended,darle pena (a alguien),to make (someone) sad,gustar-type,Me da pena verlo así.,,
+Recommended,darle vergüenza (a alguien),to embarrass (someone),gustar-type,Me da vergüenza bailar.,,
+Recommended,darle miedo (a alguien),to scare (someone),gustar-type,Le dan miedo las arañas.,,
+Recommended,darle flojera (a alguien),to not feel like doing it (Mexico),gustar-type,Me da flojera cocinar.,,
+Recommended,olvidársele (a alguien),to slip (someone's) mind,accidental se (gustar-type),Se me olvidó tu cumpleaños.,,
+Recommended,caérsele (a alguien),to drop (accidentally),accidental se (gustar-type),Se me cayó el vaso.,,
+Recommended,ocurrírsele (a alguien),to occur to (someone),accidental se (gustar-type),Se me ocurrió una idea.,,
+Recommended,quedarle bien (a alguien),to suit / fit (someone),gustar-type,Esa falda te queda bien.,,
+Recommended,sentarle bien / mal (a alguien),to agree / disagree with (someone),gustar-type,El café me sienta mal.,,
+Recommended,hacerle gracia (a alguien),to find (something) funny,gustar-type,No me hace gracia.,,
+Recommended,echarle ganas,to give it your all (Mexico),set phrase,¡Échale ganas!,,
+Recommended,darle vueltas (a algo),to overthink (something),set phrase,Deja de darle vueltas.,,
+Recommended,echarle la culpa (a alguien),to blame (someone),set phrase,Siempre me echa la culpa.,,
+Recommended,tomarle el pelo (a alguien),to pull (someone's) leg,set phrase,Me estás tomando el pelo.,,

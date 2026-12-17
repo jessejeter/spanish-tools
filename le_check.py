@@ -65,21 +65,30 @@ Card:
 - Part of speech: {pos or "unknown"}
 - Note: {sense or "none"}
 
-Judge ONLY the meaning given by the English. If the word takes "le" in some
-other meaning but not this one, answer "none" (e.g. fastidiar "to spoil" is
-none, even though fastidiar "to annoy" is gustar-type).
+Judge ONLY the meaning given by the English together with the note: the note
+narrows the meaning, so read it carefully. If the word takes "le" in some
+other meaning but not this one, answer "none". Examples:
+- fastidiar "to spoil" is none, even though fastidiar "to annoy" is gustar-type.
+- urgir "to urge" (note: to push for) is none: it means pushing someone to
+  act, not "le urge" (it's urgent for someone).
+- dar igual with the note "not mentioning a specific person" is none.
+- hacer caso de "to pay attention to" (heeding something, like advice) is
+  none: hacerle caso a alguien is a different expression.
+Never turn the card into a different expression or a different meaning: if
+the le version means something else or is built differently, answer none.
 
 Classify into exactly one kind:
 - "gustar": the thing is the subject and the person is an indirect object (le
   is required). Examples: tocar "to be someone's turn", hacer falta, costar
-  "to be hard", dar igual, antojarse, sobrar, servir "to be useful", quedar
-  "to be left".
+  "to be hard", antojarse, sobrar, servir "to be useful", quedar "to be left".
+  Not gustar-type: verbs where something gives or brings a thing to a person
+  (deparar "to bring": el futuro nos depara algo) are "optional".
 - "set_phrase": a fixed expression normally said with le, where you do the
   action and le points to a person or thing. Examples: poner fin a, dar la
-  vuelta, hacer caso de, echar una mano, restar importancia, guiñar el ojo.
+  vuelta, echar una mano, restar importancia, guiñar el ojo.
 - "optional": the verb takes something and a person it goes to or is taken
   from; le is common but not required. Examples: quitar, agradecer, recordar
-  "to remind", contagiar.
+  "to remind", contagiar, deparar "to bring".
 - "feelings": a verb causing a feeling (asustar, agobiar, deprimir), where
   both le and lo/la are correct.
 - "none": anything else. Most verbs are none. When unsure, answer none.

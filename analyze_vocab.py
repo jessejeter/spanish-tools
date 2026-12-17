@@ -1117,6 +1117,14 @@ def regenerate_analysis(words, preview=False, model=None):
     if not gemini_key:
         print("Error: GEMINI_API_KEY environment variable not set")
         sys.exit(1)
+    if model == "list":  # print the models this key can use, then stop
+        res = requests.get("https://generativelanguage.googleapis.com/v1beta/models",
+                           params={"key": gemini_key, "pageSize": 1000}, timeout=60)
+        res.raise_for_status()
+        for m in res.json().get("models", []):
+            if "generateContent" in m.get("supportedGenerationMethods", []):
+                print(m["name"].removeprefix("models/"))
+        return
     service = get_sheets_service()
     sheet1_rows = read_sheet(service, "Sheet1!A:G")
     sheet2_rows = read_sheet(service, "Sheet2!A:A")

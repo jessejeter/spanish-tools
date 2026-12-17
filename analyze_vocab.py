@@ -389,11 +389,15 @@ REDUNDANT_LE_ANSWERS = (
 )
 
 REDUNDANT_LE_INSTRUCTIONS = (
-    "Redundant le: Include this section only if, in this sense, the word normally "
-    "takes a PERSON as an indirect object: the person something is given to, told to, "
-    "taken from, done for, or who experiences it. Otherwise leave the section out "
-    "entirely (never write 'none'). It says how often le is used when that person is "
-    "also named with 'a + person'. Write exactly one of these, word for word:\n"
+    "Redundant le: Most words get no Redundant le section. Include it only if, in "
+    "this sense (read the English and the note), a PERSON normally appears as an "
+    "indirect object: the person something is given to, told to, shown to, taken "
+    "from, or who experiences it. Leave it out when the action is done to a thing "
+    "(apagar la luz, podar el árbol), when the person is the direct object (urgir a "
+    "alguien a actuar, castigar a alguien), when the note says no specific person is "
+    "meant, and whenever you are unsure. Never write 'none'. When included, it says how "
+    "often le is used when that person is also named with 'a + person'. Write exactly "
+    "one of these, word for word:\n"
     "'Redundant le: required.' when le can't be left out: gustar-type verbs (A Juan le "
     "gusta el café) and taking something from a person (Le quitaron la cartera a Juan).\n"
     "'Redundant le: almost always in speech.' for giving, telling, showing, promising "
@@ -405,9 +409,9 @@ REDUNDANT_LE_INSTRUCTIONS = (
     "gustar-type: in Grammatical context, call a verb gustar-type only when the thing "
     "is the grammatical subject and the person is the one affected (me gusta el café, "
     "me cuesta, te toca). A verb where someone does something to or for a person (dar, "
-    "decir, quitar, prestar, refregar) is not gustar-type. A person who is the direct "
-    "object (arrullar al bebé, castigar a alguien: lo/la, not le) gets no Redundant le "
-    "section.\n\n"
+    "decir, quitar, prestar, refregar) is not gustar-type, and neither is urgir in the "
+    "sense of urging someone to act. A person who is the direct object (arrullar al "
+    "bebé, castigar a alguien: lo/la, not le) gets no Redundant le section.\n\n"
 )
 
 

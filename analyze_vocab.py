@@ -26,7 +26,9 @@ CSV_FILE = Path(__file__).parent / "spanishdict_vocab.csv"
 EASTERN = ZoneInfo("America/New_York")
 SPREADSHEET_ID = "14oqOzF2MXMDvhp8XbZo1fa3yFHTW3anVgfFrHvK4tNc"
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
-GEMINI_MODEL = "gemini-2.5-flash"
+# "latest" alias: fixed names get retired (gemini-2.5-pro stopped working), and the
+# Pro model was clearly more accurate than Flash in testing (2026-12-17)
+GEMINI_MODEL = "gemini-pro-latest"
 GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
 RATE_LIMIT_DELAY = 0.5  # seconds between Gemini calls (paid tier has ~1000 RPM)
 MAX_RETRIES = 5  # retry on rate limit errors
@@ -152,7 +154,7 @@ def call_gemini(prompt, api_key, json_output=False, model=None):
             url,
             params={"key": api_key},
             json=body,
-            timeout=60,
+            timeout=180,  # Pro thinks before answering, so allow longer
         )
         if response.status_code in (429, 503):
             wait = RATE_LIMIT_DELAY * (2 ** attempt)  # 5, 10, 20, 40, 80s

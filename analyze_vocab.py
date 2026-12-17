@@ -135,6 +135,12 @@ def read_sheet(service, range_name):
     return result.get("values", [])
 
 
+def log_usage(model, usage):
+    """Print one line of token usage per Gemini call (thinking is billed as output)."""
+    print(f"  [usage] model={model} in={usage.get('promptTokenCount', 0)} "
+          f"out={usage.get('candidatesTokenCount', 0)} thinking={usage.get('thoughtsTokenCount', 0)}")
+
+
 def call_gemini(prompt, api_key, json_output=False, model=None):
     """Call Gemini API with retry and exponential backoff on rate limits."""
     body = {"contents": [{"parts": [{"text": prompt}]}]}
@@ -156,6 +162,7 @@ def call_gemini(prompt, api_key, json_output=False, model=None):
             continue
         response.raise_for_status()
         data = response.json()
+        log_usage(model or GEMINI_MODEL, data.get("usageMetadata", {}))
         return data["candidates"][0]["content"]["parts"][0]["text"]
     raise Exception("Rate limited after all retries")
 

@@ -76,6 +76,13 @@ other meaning but not this one, answer "none". Examples:
   none: hacerle caso a alguien is a different expression.
 Never turn the card into a different expression or a different meaning: if
 the le version means something else or is built differently, answer none.
+- No le when the object follows a preposition other than "a" (sobre, en, con,
+  de): arrojar luz sobre algo is none, never "arrojarle luz".
+- Keep everything already in the card's Spanish (brackets, parentheses,
+  prepositions) and only add the le form to it:
+    costar [a alguien] [infinitivo / sustantivo] -> "costarle (a alguien) [infinitivo / sustantivo]"
+- Don't add "(someone)" to English whose subject is already the person:
+  "to find difficult" stays as it is (leave english empty).
 
 Classify into exactly one kind:
 - "gustar": the thing is the subject and the person is an indirect object (le

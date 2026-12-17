@@ -221,12 +221,87 @@ body {
   background: var(--surface);
   border-radius: 10px;
   padding: 12px 14px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-dim);
   line-height: 1.6;
   margin-bottom: 16px;
   user-select: text;
+  white-space: pre-wrap;
 }
+
+/* Other translations: same look as the back of a flashcard */
+.detail-other {
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--green);
+  margin-bottom: 12px;
+  user-select: text;
+  white-space: pre-wrap;
+}
+
+.detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.btn-edit-detail {
+  background: transparent;
+  border: 1px solid #444466;
+  border-radius: 8px;
+  color: var(--text-dim);
+  font-size: 13px;
+  padding: 6px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  margin-top: 6px;
+}
+.btn-edit-detail:active { opacity: 0.6; }
+.detail-orig { font-size: 11px; color: var(--text-dim); opacity: 0.5; margin-bottom: 8px; }
+
+/* Edit-display dialog (same as index.html) */
+#edit-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+#edit-modal.visible { display: flex; }
+.edit-box {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 18px;
+  width: 100%;
+  max-width: 420px;
+  user-select: text;
+}
+.edit-box h3 { font-size: 15px; margin-bottom: 4px; }
+.edit-note { font-size: 11px; color: var(--text-dim); opacity: 0.7; margin-bottom: 14px; line-height: 1.5; }
+.edit-box label { display: block; font-size: 11px; color: var(--text-dim); margin: 10px 0 4px; }
+.edit-box input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #444466;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+}
+.edit-orig { font-size: 11px; color: var(--text-dim); opacity: 0.6; margin-top: 3px; }
+.edit-actions { display: flex; gap: 8px; margin-top: 16px; }
+.edit-actions button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #444466;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+.edit-actions .edit-save { background: var(--green); border-color: var(--green); color: #10102a; font-weight: 600; }
 
 .btn-retire-detail {
   background: transparent;
@@ -294,8 +369,12 @@ body {
 
   <div id="detail">
     <div class="detail-back" onclick="showResults()">← Back</div>
-    <div class="detail-word"  id="d-word"></div>
+    <div class="detail-head">
+      <div class="detail-word"  id="d-word"></div>
+      <button class="btn-edit-detail" onclick="openEditCard()">✎ Edit card</button>
+    </div>
     <div class="detail-english" id="d-english"></div>
+    <div class="detail-orig" id="d-orig" style="display:none;"></div>
     <div class="detail-pos"   id="d-pos"></div>
     <div class="detail-prob"  id="d-prob"></div>
     <div id="d-stats" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;margin-top:-2px;"></div>
@@ -305,9 +384,38 @@ body {
     <div class="section-title">Review History</div>
     <div id="d-timeline" style="width:100%;margin-bottom:2px;"></div>
     <div id="d-timeline-stats" style="font-size:11px;color:var(--text-dim);opacity:0.6;text-align:right;margin-bottom:20px;"></div>
-    <div id="d-analysis" class="detail-analysis" style="display:none;"></div>
+    <div id="d-other-wrap" style="display:none;">
+      <div class="section-title">Other Translations</div>
+      <div id="d-other" class="detail-other"></div>
+    </div>
+    <div id="d-analysis-wrap" style="display:none;">
+      <div class="section-title">Analysis</div>
+      <div id="d-analysis" class="detail-analysis"></div>
+    </div>
     <div style="text-align:center;margin-top:16px;padding-bottom:24px;">
       <button id="btn-retire-detail" class="btn-retire-detail" onclick="toggleRetire()"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit how a card is shown (same as the flashcard page) -->
+<div id="edit-modal" onclick="if (event.target === this) closeEditCard();">
+  <div class="edit-box">
+    <h3>Edit card</h3>
+    <div class="edit-note">Changes only how this card is shown in the app. The sheet and your review history stay as they are. Leave a field blank to show the original.</div>
+    <label for="edit-spanish">Spanish (back)</label>
+    <input id="edit-spanish" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="edit-orig" id="edit-spanish-orig"></div>
+    <label for="edit-english">English (front)</label>
+    <input id="edit-english" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="edit-orig" id="edit-english-orig"></div>
+    <label for="edit-sense">Note under English (smaller text)</label>
+    <input id="edit-sense" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="edit-orig" id="edit-sense-orig"></div>
+    <div class="edit-actions">
+      <button onclick="closeEditCard()">Cancel</button>
+      <button onclick="resetEditCard()">Reset</button>
+      <button class="edit-save" onclick="saveEditCard()">Save</button>
     </div>
   </div>
 </div>
@@ -324,6 +432,114 @@ let srs = {};
 let srsModel = null;
 let probChart = null;
 let detailCard = null;
+
+// ---- Display edits (shared with index.html: same storage key and sync record) ----
+// { [cardId]: { spanish, english, sense, t } }; empty strings mean "show the original".
+const DISPLAY_KEY = 'spanish-flashcards-display';
+const DISPLAY_SYNC_KEY = '__display__';
+
+function getDisplayEdits() {
+  try { return JSON.parse(localStorage.getItem(DISPLAY_KEY)) || {}; } catch { return {}; }
+}
+
+function saveDisplayEdits(edits) {
+  localStorage.setItem(DISPLAY_KEY, JSON.stringify(edits));
+}
+
+// Merge remote edits into local storage (newest t wins per card).
+// Returns true if local has edits the remote lacks.
+function absorbRemoteDisplayEdits(remoteReviews) {
+  const local = getDisplayEdits();
+  const merged = {};
+  for (const r of remoteReviews || []) {
+    if (r?.id) merged[r.id] = { spanish: r.spanish || '', english: r.english || '', sense: r.sense || '', t: r.t || 0 };
+  }
+  let localAhead = false;
+  for (const [id, e] of Object.entries(local)) {
+    if (!merged[id] || (e.t || 0) > (merged[id].t || 0)) {
+      merged[id] = e;
+      localAhead = true;
+    }
+  }
+  saveDisplayEdits(merged);
+  return localAhead;
+}
+
+// The push replaces the whole remote record, so first take in remote edits made since load
+async function pushDisplayEdits() {
+  try {
+    const res = await fetch(APPS_SCRIPT_URL);
+    if (res.ok) absorbRemoteDisplayEdits((await res.json())[DISPLAY_SYNC_KEY]?.reviews);
+  } catch (e) {
+    console.warn('Display edits fetch before push failed:', e);
+  }
+  const reviews = Object.entries(getDisplayEdits()).map(([id, e]) => ({ id, ...e }));
+  const d = new Date();
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    body: JSON.stringify([{ word: DISPLAY_SYNC_KEY, reviews, lastReview: today, retired: false }]),
+  }).catch(e => console.warn('Display edits save failed:', e));
+}
+
+function originalSense(card) {
+  if (!card.sense) return '';
+  return card.transCtx ? `${card.sense} (${card.transCtx})` : card.sense;
+}
+function displaySpanish(card) { return getDisplayEdits()[card.id]?.spanish || card.spanish; }
+function displayEnglish(card) { return getDisplayEdits()[card.id]?.english || card.english; }
+function displaySense(card)   { return getDisplayEdits()[card.id]?.sense || originalSense(card); }
+
+function openEditCard() {
+  if (!detailCard) return;
+  const e = getDisplayEdits()[detailCard.id] || {};
+  document.getElementById('edit-spanish').value = e.spanish || detailCard.spanish;
+  document.getElementById('edit-english').value = e.english || detailCard.english;
+  document.getElementById('edit-sense').value = e.sense || originalSense(detailCard);
+  document.getElementById('edit-spanish-orig').textContent = 'Original: ' + detailCard.spanish;
+  document.getElementById('edit-english-orig').textContent = 'Original: ' + detailCard.english;
+  document.getElementById('edit-sense-orig').textContent = 'Original: ' + (originalSense(detailCard) || '(none)');
+  document.getElementById('edit-modal').classList.add('visible');
+  document.getElementById('edit-spanish').focus();
+}
+
+function closeEditCard() {
+  document.getElementById('edit-modal').classList.remove('visible');
+}
+
+function setDisplayEdit(spanish, english, sense) {
+  const card = detailCard;
+  const edits = getDisplayEdits();
+  // Blank or unchanged fields fall back to the sheet's text
+  if (spanish === card.spanish) spanish = '';
+  if (english === card.english) english = '';
+  if (sense === originalSense(card)) sense = '';
+  // Keep a blank entry (rather than deleting) so a reset syncs to other devices
+  if (spanish || english || sense || edits[card.id]) {
+    edits[card.id] = { spanish, english, sense, t: Date.now() };
+    saveDisplayEdits(edits);
+    pushDisplayEdits();
+  }
+  closeEditCard();
+  renderDetailText(card);
+  renderResults(document.getElementById('search-input').value);
+}
+
+function saveEditCard() {
+  setDisplayEdit(document.getElementById('edit-spanish').value.trim(),
+                 document.getElementById('edit-english').value.trim(),
+                 document.getElementById('edit-sense').value.trim());
+}
+
+function resetEditCard() {
+  setDisplayEdit('', '', '');
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('edit-modal').classList.contains('visible')) return;
+  if (e.key === 'Escape') closeEditCard();
+  else if (e.key === 'Enter') saveEditCard();
+});
 
 // ---- Timeline tooltip ----
 function tlTipShow(e, el) {
@@ -511,6 +727,7 @@ async function loadData() {
 
   srs = srsLoaded;
   srsModel = model;
+  if (absorbRemoteDisplayEdits(srs[DISPLAY_SYNC_KEY]?.reviews)) pushDisplayEdits();
 
   const s2Map = {};
   for (const row of s2) {
@@ -595,7 +812,8 @@ function clearFilter() {
 function filterCards(query) {
   const q = query.toLowerCase().trim();
   const base = q
-    ? allCards.filter(c => c.spanish.toLowerCase().includes(q) || c.english.toLowerCase().includes(q))
+    ? allCards.filter(c => [c.spanish, c.english, displaySpanish(c), displayEnglish(c)]
+        .some(t => t.toLowerCase().includes(q)))
     : allCards;
   const filtered = applyFilter(base);
   // Only cap at 50 when no query and no filter
@@ -632,8 +850,8 @@ function renderResults(query) {
     el.className = 'result-item';
     el.innerHTML = `
       <div>
-        <div class="result-spanish">${card.spanish}</div>
-        <div class="result-english">${card.english}${card.sense ? ` <span style="opacity:0.55">(${card.sense})</span>` : ''}</div>
+        <div class="result-spanish">${escapeHtml(displaySpanish(card))}</div>
+        <div class="result-english">${escapeHtml(displayEnglish(card))}${displaySense(card) ? ` <span style="opacity:0.55">(${escapeHtml(displaySense(card))})</span>` : ''}</div>
       </div>
       <div class="result-p" style="color:${pColor(p)}">${pStr}</div>
     `;
@@ -730,6 +948,22 @@ function toggleRetire() {
   updateRetireButton(nowRetired);
 }
 
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
+// Word, English and note as the flashcard shows them (with any edit), plus the
+// original when it differs
+function renderDetailText(card) {
+  const sense = displaySense(card);
+  document.getElementById('d-word').textContent    = displaySpanish(card);
+  document.getElementById('d-english').textContent = displayEnglish(card) + (sense ? ` (${sense})` : '');
+  const edited = displaySpanish(card) !== card.spanish || displayEnglish(card) !== card.english;
+  const origEl = document.getElementById('d-orig');
+  origEl.textContent = edited ? `Original: ${card.spanish} / ${card.english}` : '';
+  origEl.style.display = edited ? 'block' : 'none';
+}
+
 // ---- Results / Detail toggle ----
 function showResults() {
   document.getElementById('detail').style.display = 'none';
@@ -749,8 +983,7 @@ function showDetail(card) {
   const p = reviews.length ? computeP(reviews, Date.now()) : null;
   const now = Date.now();
 
-  document.getElementById('d-word').textContent    = card.spanish;
-  document.getElementById('d-english').textContent = card.english + (card.sense ? ` (${card.sense})` : '');
+  renderDetailText(card);
   document.getElementById('d-pos').textContent     = card.pos;
 
   const probEl = document.getElementById('d-prob');
@@ -793,13 +1026,13 @@ function showDetail(card) {
   if (reviews.length)  metaParts.push(`${reviews.length} review${reviews.length !== 1 ? 's' : ''}`);
   document.getElementById('d-meta').textContent = metaParts.join('   ·   ');
 
-  const analysisEl = document.getElementById('d-analysis');
-  if (card.analysis) {
-    analysisEl.textContent  = card.analysis;
-    analysisEl.style.display = 'block';
-  } else {
-    analysisEl.style.display = 'none';
-  }
+  // Other translations and analysis, laid out like the back of a flashcard
+  const other = (card.otherTranslations || '').trim()
+    .split('\n').map(l => l.trim()).filter(l => l).join('\n\n');
+  document.getElementById('d-other').textContent = other;
+  document.getElementById('d-other-wrap').style.display = other ? 'block' : 'none';
+  document.getElementById('d-analysis').textContent = card.analysis;
+  document.getElementById('d-analysis-wrap').style.display = card.analysis ? 'block' : 'none';
 
   // Timeline
   const tl = renderTimeline(data);

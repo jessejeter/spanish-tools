@@ -1374,7 +1374,7 @@ def regenerate_analysis(words, preview=False, model=None):
     if not matches:
         sys.exit(1)
     start_budget(service, "regenerate analysis" + (" (preview)" if preview else ""))
-    if not preflight(len(matches), f"Regenerating {len(matches)} analyses", model):
+    if not preflight(len(matches), f"Regenerating {len(matches)} " + ("analysis" if len(matches) == 1 else "analyses"), model):
         sys.exit(1)
     for i in matches:
         row = sheet1_rows[i] + [""] * (7 - len(sheet1_rows[i]))

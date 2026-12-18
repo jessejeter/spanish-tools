@@ -34,13 +34,14 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 12px;
   min-height: 0;
+  padding-bottom: 8px;
 }
 
 .deck {
   position: relative;
-  width: min(62vw, 240px);
+  width: min(62vw, 240px, 28dvh);
   aspect-ratio: 3 / 2;
   margin-bottom: 14px;
 }
@@ -80,9 +81,9 @@ body {
 @media (prefers-reduced-motion: reduce) { .fc.front { animation: none; } }
 
 h1 {
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 700;
-  letter-spacing: 0.5px;
+  letter-spacing: 3px;
 }
 
 .status { display: flex; flex-direction: column; align-items: center; gap: 2px; }
@@ -108,10 +109,11 @@ h1 {
     "costs  stats"
     "search vocab";
   gap: 12px;
-  height: min(46dvh, 380px);
+  height: min(42dvh, 350px);
+  /* lift the tiles off the bottom edge so the thumb doesn't reach down */
   width: 100%;
   max-width: 480px;
-  margin: 0 auto;
+  margin: 0 auto 9dvh;
 }
 
 .btn {
@@ -146,7 +148,7 @@ h1 {
     <div class="fc back1"></div>
     <div class="fc front"><span class="dot"></span><div class="line l1"></div><div class="line l2"></div><div class="line l3"></div></div>
   </div>
-  <h1>Spanish Practice</h1>
+  <h1>SFA</h1>
   <div class="status">
     <p class="updated" id="updated" data-stale-hours="168">Updated …</p>
     <p class="updated" id="model-updated" data-stale-hours="48">Model trained …</p>
@@ -172,7 +174,7 @@ h1 {
   </a>
   <a href="index.html" class="btn btn-vocab">
     <div class="btn-icon">📚</div>
-    <div class="btn-title">Vocabulary</div>
+    <div class="btn-title">Vocab</div>
     <div class="btn-sub">Spanish ↔ English flashcards</div>
   </a>
 </nav>

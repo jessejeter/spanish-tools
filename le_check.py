@@ -22,6 +22,9 @@ from datetime import datetime
 from pathlib import Path
 
 from analyze_vocab import (
+    BudgetExceeded,
+    preflight,
+    start_budget,
     EASTERN,
     RATE_LIMIT_DELAY,
     SPREADSHEET_ID,
@@ -188,6 +191,7 @@ def main():
     checked = json.loads(CHECKED_FILE.read_text(encoding="utf-8")) if CHECKED_FILE.exists() else {}
 
     service = get_sheets_service()
+    start_budget(service, "le check")
     rows = read_sheet(service, "Sheet1!A:G")[1:]  # skip header
 
     todo = []
@@ -205,12 +209,17 @@ def main():
     print(f"{len(todo)} new verbs/phrases to check for le")
     if not todo:
         return
+    if not preflight(len(todo), f"The le check of {len(todo)} words"):
+        return
 
     today = datetime.now(EASTERN).strftime("%Y-%m-%d")
     results = {}
     for i, card in enumerate(todo):
         try:
             kind, sp, en = check_card(card["spanish"], card["english"], card["pos"], card["sense"], api_key)
+        except BudgetExceeded as e:  # the rest waits for tomorrow
+            print(f"  Stopping: {e}")
+            break
         except Exception as e:  # leave it unchecked so tomorrow's run tries again
             print(f"  [{i + 1}/{len(todo)}] {card['id']}: check failed ({e})")
             time.sleep(RATE_LIMIT_DELAY)

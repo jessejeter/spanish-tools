@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SFA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a2e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<title>Gemini Costs</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="cost_alerts.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #1a1a2e; --surface: #16213e; --card: #0f3460; --text: #e4e4e4;
+  --text-dim: #8888aa; --accent: #e94560; --green: #4ecca3; --yellow: #f0c040;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg); color: var(--text); min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent; padding-bottom: 32px;
+}
+.wrap { max-width: 500px; margin: 0 auto; }
+.page-header { display: flex; align-items: center; gap: 12px; padding: 20px 16px 8px; }
+.page-header a { color: var(--text-dim); text-decoration: none; font-size: 18px; line-height: 1; opacity: 0.6; }
+.page-header h1 { font-size: 20px; font-weight: 700; flex: 1; }
+.section-title { padding: 16px 16px 0; font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.8px; }
+.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 8px 16px 4px; }
+.stat-card { background: var(--surface); border-radius: 12px; padding: 14px 16px; }
+.stat-value { font-size: 28px; font-weight: 700; line-height: 1; }
+.stat-label { font-size: 11px; color: var(--text-dim); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.8px; }
+.stat-sub { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
+.meter { height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+.meter > div { height: 100%; border-radius: 3px; background: var(--green); }
+.meter > div.warn { background: var(--yellow); }
+.meter > div.over { background: var(--accent); }
+.chart-section { padding: 20px 16px 0; }
+.chart-title { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; }
+.chart-wrap { background: var(--surface); border-radius: 12px; padding: 16px 12px 12px; position: relative; height: 220px; }
+.note { font-size: 12px; color: var(--text-dim); padding: 8px 16px 0; line-height: 1.45; }
+.alerts { padding: 8px 16px 0; display: flex; flex-direction: column; gap: 8px; }
+.alert-row { background: var(--surface); border-radius: 10px; padding: 12px 14px; border-left: 4px solid var(--yellow); font-size: 13px; line-height: 1.4; }
+.alert-row.critical { border-left-color: var(--accent); }
+.alert-row b { display: block; margin-bottom: 2px; }
+.alert-row a { color: var(--yellow); }
+.alert-none { font-size: 13px; color: var(--text-dim); padding: 4px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.table-wrap { background: var(--surface); border-radius: 12px; padding: 6px 10px; margin: 8px 16px 0; overflow-x: auto; }
+th { text-align: left; color: var(--text-dim); font-weight: 600; padding: 6px 4px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; }
+td { padding: 6px 4px; border-top: 1px solid rgba(255,255,255,0.05); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.flag { color: var(--yellow); }
+td.flag.critical { color: var(--accent); }
+#loading, #error { text-align: center; padding: 80px 24px; color: var(--text-dim); }
+#error button { margin-top: 12px; background: var(--accent); color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-size: 15px; }
+#content { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-header">
+    <a href="home.html">⌂</a>
+    <h1>Gemini Costs</h1>
+  </div>
+
+  <div id="loading">Loading…</div>
+  <div id="error" style="display:none"><p id="error-msg">Couldn't load the Usage tab.</p><button onclick="location.reload()">Retry</button></div>
+
+  <div id="content">
+    <div class="section-title">Alerts</div>
+    <div class="alerts" id="alerts"></div>
+
+    <div class="section-title">Spending (estimated)</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="s-today">—</div>
+        <div class="stat-label">Today</div>
+        <div class="meter"><div id="s-today-meter" style="width:0"></div></div>
+        <div class="stat-sub" id="s-today-sub"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="s-month">—</div>
+        <div class="stat-label">This month</div>
+        <div class="stat-sub" id="s-month-sub"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="s-7d">—</div>
+        <div class="stat-label">Last 7 days</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="s-total">—</div>
+        <div class="stat-label">Since tracking began</div>
+        <div class="stat-sub" id="s-total-sub"></div>
+      </div>
+    </div>
+
+    <div class="chart-section">
+      <div class="chart-title">Daily cost · last 60 days</div>
+      <div class="chart-wrap"><canvas id="chart-daily"></canvas></div>
+    </div>
+
+    <div class="chart-section">
+      <div class="chart-title">Cost by job · last 30 days</div>
+      <div class="chart-wrap" id="jobs-wrap"><canvas id="chart-jobs"></canvas></div>
+    </div>
+
+    <div class="chart-section">
+      <div class="chart-title">Monthly cost</div>
+      <div class="chart-wrap"><canvas id="chart-monthly"></canvas></div>
+    </div>
+
+    <div class="section-title">Recent runs</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>When (ET)</th><th>Job</th><th class="num">Calls</th><th class="num">Cost</th></tr></thead>
+        <tbody id="runs"></tbody>
+      </table>
+    </div>
+
+    <p class="note">These are estimates from token counts, priced on the high side, not Google's bill.
+      Daily limit: $<span id="limit"></span>. A run that would pass it asks for approval on GitHub first.</p>
+  </div>
+</div>
+
+<script>
+const BAR = 'rgba(233,69,96,0.55)', BAR_EDGE = 'rgba(233,69,96,0.85)';
+const TOOLTIP = { backgroundColor: '#0f3460', titleColor: '#8888aa', bodyColor: '#e4e4e4',
+                  borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1 };
+Chart.defaults.color = '#8888aa';
+Chart.defaults.font.size = 10;
+const GRID = { color: 'rgba(255,255,255,0.04)' };
+
+function fmtCost(v) { return v === 0 ? '$0' : v < 0.01 ? '<$0.01' : '$' + v.toFixed(2); }
+
+function barChart(canvas, labels, data, { horizontal = false, tickLabel } = {}) {
+  return new Chart(canvas, {
+    type: 'bar',
+    data: { labels, datasets: [{ data, backgroundColor: BAR, borderColor: BAR_EDGE, borderWidth: 1,
+                                 borderRadius: 4, borderSkipped: 'start', minBarLength: 0 }] },
+    options: {
+      indexAxis: horizontal ? 'y' : 'x', responsive: true, maintainAspectRatio: false, animation: false,
+      interaction: { mode: 'index', intersect: false, axis: horizontal ? 'y' : 'x' },
+      plugins: { legend: { display: false },
+                 tooltip: { ...TOOLTIP, callbacks: { label: i => ' ' + fmtCost(i.raw) } } },
+      scales: {
+        [horizontal ? 'y' : 'x']: { grid: { drawOnChartArea: false },
+          ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: horizontal ? 20 : 7,
+                   ...(tickLabel ? { callback(v) { return tickLabel(this.getLabelForValue(v)); } } : {}) } },
+        [horizontal ? 'x' : 'y']: { grid: GRID, beginAtZero: true, ticks: { maxTicksLimit: 5, callback: v => '$' + (+v).toFixed(v < 1 ? 2 : 0) } },
+      },
+    },
+  });
+}
+
+function renderAlerts(alerts) {
+  const box = document.getElementById('alerts');
+  box.innerHTML = '';
+  if (!alerts.length) { box.innerHTML = '<div class="alert-none">✓ Nothing needs attention.</div>'; return; }
+  for (const a of alerts) {
+    const d = document.createElement('div');
+    d.className = 'alert-row ' + a.level;
+    const b = document.createElement('b');
+    b.textContent = (a.level === 'critical' ? '⛔ ' : '⚠️ ') + a.title;
+    d.append(b, a.body);
+    if (a.link) {
+      const l = document.createElement('a');
+      l.href = a.link; l.target = '_blank'; l.rel = 'noopener'; l.textContent = ' ' + a.linkText + ' →';
+      d.append(l);
+    }
+    box.append(d);
+  }
+}
+
+async function load() {
+  let rows;
+  try { rows = await fetchUsage(); }
+  catch (e) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('error').style.display = 'block';
+    document.getElementById('error-msg').textContent = "Couldn't load the Usage tab: " + e.message;
+    return;
+  }
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('content').style.display = 'block';
+  document.getElementById('limit').textContent = COST_DAILY_LIMIT;
+
+  const daily = dailyTotals(rows);
+  const today = etDateStr();
+  const sumSince = from => Object.entries(daily).filter(([d]) => d >= from).reduce((s, [, v]) => s + v, 0);
+
+  // Tiles
+  const todayCost = daily[today] || 0;
+  document.getElementById('s-today').textContent = fmtCost(todayCost);
+  const pct = Math.min(100, todayCost / COST_DAILY_LIMIT * 100);
+  const meter = document.getElementById('s-today-meter');
+  meter.style.width = pct + '%';
+  meter.className = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : '';
+  document.getElementById('s-today-sub').textContent = `${Math.round(pct)}% of $${COST_DAILY_LIMIT} limit`;
+
+  const month = today.slice(0, 7);
+  const monthCost = sumSince(month + '-01');
+  document.getElementById('s-month').textContent = fmtCost(monthCost);
+  const dayOfMonth = Number(today.slice(8));
+  const daysInMonth = new Date(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 0).getDate();
+  const firstDay = Object.keys(daily).sort()[0] || today;
+  const trackedDays = Math.max(1, Math.min(dayOfMonth, Math.round((Date.parse(today) - Date.parse(firstDay)) / 864e5) + 1));
+  document.getElementById('s-month-sub').textContent =
+    `on pace for ~${fmtCost(monthCost / trackedDays * daysInMonth)}`;
+  document.getElementById('s-7d').textContent = fmtCost(sumSince(shiftDate(today, -6)));
+  const total = Object.values(daily).reduce((s, v) => s + v, 0);
+  document.getElementById('s-total').textContent = fmtCost(total);
+  document.getElementById('s-total-sub').textContent = `since ${firstDay}`;
+
+  // Daily chart: every day in the window, zero where nothing ran
+  const start = shiftDate(today, -59);
+  const days = [];
+  for (let d = start; d <= today; d = shiftDate(d, 1)) days.push(d);
+  barChart(document.getElementById('chart-daily'), days, days.map(d => +(daily[d] || 0).toFixed(4)),
+           { tickLabel: l => l.slice(5) });
+
+  // By job, last 30 days (preview runs grouped with their job)
+  const byJob = {};
+  for (const r of rows) {
+    if (r.date < shiftDate(today, -29) || !r.cost) continue;
+    const job = r.job.replace(/ \(preview\)$/, '') || 'other';
+    byJob[job] = (byJob[job] || 0) + r.cost;
+  }
+  const jobs = Object.entries(byJob).sort((a, b) => b[1] - a[1]);
+  document.getElementById('jobs-wrap').style.height = Math.max(90, 40 + jobs.length * 34) + 'px';
+  barChart(document.getElementById('chart-jobs'), jobs.map(j => j[0]), jobs.map(j => +j[1].toFixed(4)), { horizontal: true });
+
+  // Monthly
+  const byMonth = {};
+  for (const [d, v] of Object.entries(daily)) byMonth[d.slice(0, 7)] = (byMonth[d.slice(0, 7)] || 0) + v;
+  const months = Object.keys(byMonth).sort();
+  barChart(document.getElementById('chart-monthly'), months, months.map(m => +byMonth[m].toFixed(4)));
+
+  // Recent runs (also the table view of the data)
+  const tbody = document.getElementById('runs');
+  for (const r of rows.slice(-15).reverse()) {
+    const tr = document.createElement('tr');
+    const cells = [r.time.slice(5), r.job + (r.note ? ' · ' + r.note : ''), r.calls, fmtCost(r.cost)];
+    cells.forEach((c, i) => {
+      const td = document.createElement('td');
+      td.textContent = c;
+      if (i >= 2) td.className = 'num';
+      if (i === 1 && r.note) td.className = 'flag' + (/^(blocked|stopped)/.test(r.note) ? ' critical' : '');
+      tr.append(td);
+    });
+    tbody.append(tr);
+  }
+
+  renderAlerts(computeCostAlerts(rows));
+}
+
+load();
+showCostAlerts();
+</script>
+</body>
+</html>

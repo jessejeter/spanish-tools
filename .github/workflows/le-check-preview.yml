@@ -1,0 +1,38 @@
+name: Preview le / shape check
+
+# Runs the nightly le and full-shape checks on chosen Sheet1 words and prints the
+# result without writing anything (to test prompt changes).
+on:
+  workflow_dispatch:
+    inputs:
+      words:
+        description: "Spanish words exactly as in Sheet1, separated by ;"
+        required: true
+      allow_over_budget:
+        description: "Allow over budget: run even if it takes today's estimated Gemini spend past the daily limit"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write # Gemini budget: ask for approval
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install google-auth google-api-python-client requests
+      - name: Preview
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ALLOW_OVER_BUDGET: ${{ inputs.allow_over_budget }}
+          GEMINI_DAILY_BUDGET_USD: ${{ vars.GEMINI_DAILY_BUDGET_USD }}
+          GITHUB_TOKEN: ${{ github.token }} # to open an issue asking for approval
+          GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
+          WORDS: ${{ inputs.words }}
+        run: python -u le_check.py --preview "$WORDS"

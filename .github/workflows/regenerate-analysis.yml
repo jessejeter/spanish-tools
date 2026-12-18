@@ -43,6 +43,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ALLOW_OVER_BUDGET: ${{ inputs.allow_over_budget }}
+          GEMINI_DAILY_BUDGET_USD: ${{ vars.GEMINI_DAILY_BUDGET_USD }}
           GITHUB_TOKEN: ${{ github.token }} # to open an issue asking for approval
           GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
           WORD: ${{ inputs.word }}

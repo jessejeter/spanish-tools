@@ -40,7 +40,9 @@ MAX_RETRIES = 5  # retry on rate limit errors
 # DAILY_BUDGET_USD for today (ET). Over the limit, the run stops Gemini work and
 # opens a GitHub issue asking for approval; approve by re-running the workflow
 # from the Actions tab with "Allow over budget" ticked (ALLOW_OVER_BUDGET=true).
-DAILY_BUDGET_USD = 5.00
+# Change it in GitHub: Settings > Secrets and variables > Actions > Variables,
+# GEMINI_DAILY_BUDGET_USD (blank = $5)
+DAILY_BUDGET_USD = float(os.environ.get("GEMINI_DAILY_BUDGET_USD") or 5.00)
 USAGE_SHEET = "Usage"
 USAGE_HEADER = ["Time (ET)", "Date (ET)", "Job", "Model", "Calls", "Input tokens",
                 "Output tokens", "Thinking tokens", "Est. cost (USD)", "Note"]

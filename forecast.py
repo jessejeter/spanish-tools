@@ -169,6 +169,10 @@ def p_recall(model, t, last, first, nc, nw) -> np.ndarray:
             np.log1p(ns),
             np.log1p(np.maximum(tt - first[seen], 0.01)),
         ])
+        # Newer models also take "changed since last review"; the forecast assumes no edits
+        n_feat = model.get("n_features", X.shape[1])
+        if n_feat > X.shape[1]:
+            X = np.column_stack([X, np.zeros((X.shape[0], n_feat - X.shape[1]))])
         out[seen] = nn_forward(X, model)
     return out
 

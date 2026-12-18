@@ -1,4 +1,4 @@
-const CACHE = 'spanish-flashcards-73d35bb';
+const CACHE = 'spanish-flashcards-0e9bf48';
 const STATIC = ['/', '/index.html', '/manifest.json', '/icon-180.png', '/icon-512.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

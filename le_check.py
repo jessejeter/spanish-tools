@@ -53,13 +53,6 @@ def card_id(spanish, english):
     return f"{spanish.strip()}: {english.strip()}".lower()
 
 
-def original_sense(sense, trans_ctx):
-    """Same text as index.html's originalSense()."""
-    if not sense:
-        return ""
-    return f"{sense} ({trans_ctx})" if trans_ctx else sense
-
-
 def is_candidate(pos):
     """Only verbs and phrases can take le; skip nouns, adjectives, etc."""
     pos = (pos or "").lower()
@@ -336,16 +329,14 @@ def main(preview=None):
     added = 0
     for cid, (card, kind, sp, en) in results.items():
         entry = {"kind": kind, "date": today}
-        if kind != "none":
+        # Feelings verbs (asustar, agobiar) take le or lo/la; by choice they get no note
+        if kind not in ("none", "feelings"):
             if cid in edited:
                 entry["result"] = "skipped: card already had an edit"
             else:
                 if en == card["english"]:
                     en = ""
                 sense = ""
-                if kind == "feelings":
-                    orig = original_sense(card["sense"], card["trans_ctx"])
-                    sense = f"{orig} · le or lo/la" if orig else "le or lo/la"
                 record["reviews"].append({"id": cid, "spanish": sp, "english": en, "sense": sense, "t": now_ms})
                 added += 1
                 entry.update({k: v for k, v in (("spanish", sp), ("english", en), ("sense", sense)) if v})

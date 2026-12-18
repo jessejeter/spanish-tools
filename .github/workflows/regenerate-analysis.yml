@@ -16,6 +16,14 @@ on:
         description: "Gemini model to use (blank = the usual one)"
         required: false
         default: ""
+      allow_over_budget:
+        description: "Allow over budget: run even if it takes today's estimated Gemini spend past the daily limit"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write # Gemini budget: ask for approval
 
 jobs:
   regenerate:
@@ -34,6 +42,9 @@ jobs:
       - name: Regenerate analysis
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ALLOW_OVER_BUDGET: ${{ inputs.allow_over_budget }}
+          GEMINI_DAILY_BUDGET_USD: "0.01"
+          GITHUB_TOKEN: ${{ github.token }} # to open an issue asking for approval
           GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
           WORD: ${{ inputs.word }}
           PREVIEW: ${{ inputs.preview && '--preview' || '' }}

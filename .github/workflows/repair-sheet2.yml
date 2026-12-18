@@ -2,6 +2,15 @@ name: Full Regenerate Sheet2
 
 on:
   workflow_dispatch: # Manual trigger only
+    inputs:
+      allow_over_budget:
+        description: "Allow over budget: run even if it takes today's estimated Gemini spend past the daily limit"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write # Gemini budget: ask for approval
 
 jobs:
   regenerate:
@@ -20,5 +29,8 @@ jobs:
       - name: Clear Sheet2 col B & E and regenerate all AI analysis
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ALLOW_OVER_BUDGET: ${{ inputs.allow_over_budget }}
+          GEMINI_DAILY_BUDGET_USD: ${{ vars.GEMINI_DAILY_BUDGET_USD }}
+          GITHUB_TOKEN: ${{ github.token }} # to open an issue asking for approval
           GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
         run: python -u analyze_vocab.py --full-regenerate

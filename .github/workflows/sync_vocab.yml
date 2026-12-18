@@ -11,6 +11,11 @@ on:
     # also dispatches this workflow at 3 AM ET (see apps-script.js).
     - cron: "43 5-10 * * *"
   workflow_dispatch: # Manual runs and the Apps Script nightly trigger
+    inputs:
+      allow_over_budget:
+        description: "Allow over budget: run even if it takes today's estimated Gemini spend past the daily limit"
+        type: boolean
+        default: false
 
 # Overlapping slots queue behind each other instead of re-sorting the sheet twice at once
 concurrency:
@@ -19,6 +24,7 @@ concurrency:
 permissions:
   contents: write # push spanishdict_vocab.csv
   actions: read   # guard step: look up today's earlier runs
+  issues: write   # Gemini budget: ask for approval
 
 jobs:
   sync:
@@ -79,6 +85,9 @@ jobs:
         if: steps.guard.outputs.skip != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ALLOW_OVER_BUDGET: ${{ inputs.allow_over_budget }}
+          GEMINI_DAILY_BUDGET_USD: ${{ vars.GEMINI_DAILY_BUDGET_USD }}
+          GITHUB_TOKEN: ${{ github.token }} # to open an issue asking for approval
           GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
         run: python -u analyze_vocab.py
 
@@ -90,6 +99,9 @@ jobs:
         continue-on-error: true
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ALLOW_OVER_BUDGET: ${{ inputs.allow_over_budget }}
+          GEMINI_DAILY_BUDGET_USD: ${{ vars.GEMINI_DAILY_BUDGET_USD }}
+          GITHUB_TOKEN: ${{ github.token }} # to open an issue asking for approval
           GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
         run: python -u le_check.py
 

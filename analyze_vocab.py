@@ -6,6 +6,7 @@ Reads vocabulary from Google Sheet (Sheet1), generates AI analysis
 using Gemini API, and writes results to Sheet2.
 """
 
+import atexit
 import csv
 import json
 import re
@@ -32,6 +33,205 @@ GEMINI_MODEL = "gemini-pro-latest"
 GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
 RATE_LIMIT_DELAY = 0.5  # seconds between Gemini calls (paid tier has ~1000 RPM)
 MAX_RETRIES = 5  # retry on rate limit errors
+
+# ---- Gemini spending: daily cap, "ask first" approval, and the Usage tab ----
+# Every run appends its token counts and an estimated cost to the Usage tab.
+# Before a run starts (and before each call) the estimate is checked against
+# DAILY_BUDGET_USD for today (ET). Over the limit, the run stops Gemini work and
+# opens a GitHub issue asking for approval; approve by re-running the workflow
+# from the Actions tab with "Allow over budget" ticked (ALLOW_OVER_BUDGET=true).
+# Change it in GitHub: Settings > Secrets and variables > Actions > Variables,
+# GEMINI_DAILY_BUDGET_USD (blank = $5)
+DAILY_BUDGET_USD = float(os.environ.get("GEMINI_DAILY_BUDGET_USD") or 5.00)
+USAGE_SHEET = "Usage"
+USAGE_HEADER = ["Time (ET)", "Date (ET)", "Job", "Model", "Calls", "Input tokens",
+                "Output tokens", "Thinking tokens", "Est. cost (USD)", "Note"]
+# USD per 1M tokens (input, output; thinking is billed as output). Estimates only:
+# Pro is priced on the high side because the "latest" alias can move to a pricier
+# model. Unknown models are charged at the most expensive rate listed.
+GEMINI_PRICES = {
+    "gemini-pro-latest": (4.00, 20.00),
+    "gemini-3.8-flash": (0.75, 3.75),
+    "gemini-2.5-flash": (0.30, 2.50),
+}
+EST_TOKENS_PER_CALL = (1200, 2500)  # (input, output+thinking), measured ~1000 / ~1600 with Pro
+
+
+class BudgetExceeded(Exception):
+    """Raised before a Gemini call that would take today's estimated spend over budget."""
+
+
+_budget = {"service": None, "job": "", "spent_before": None, "usage": {}, "notified": False,
+           "note": "", "registered": False}
+
+
+def price_for(model):
+    return GEMINI_PRICES.get(model, max(GEMINI_PRICES.values(), key=lambda p: p[1]))
+
+
+def call_cost(model, tokens_in, tokens_out):
+    p_in, p_out = price_for(model)
+    return (tokens_in * p_in + tokens_out * p_out) / 1_000_000
+
+
+def over_budget_allowed():
+    return os.environ.get("ALLOW_OVER_BUDGET", "").strip().lower() in ("true", "1", "yes")
+
+
+def start_budget(service, job):
+    """Name this run for the Usage tab and make sure its row is written at exit."""
+    _budget["service"] = service
+    _budget["job"] = job
+    if not _budget["registered"]:
+        atexit.register(flush_usage)
+        _budget["registered"] = True
+
+
+def ensure_usage_sheet(service):
+    meta = execute_with_retry(service.spreadsheets().get(spreadsheetId=SPREADSHEET_ID, fields="sheets.properties.title"))
+    if any(sh["properties"]["title"] == USAGE_SHEET for sh in meta.get("sheets", [])):
+        return
+    print(f"Creating {USAGE_SHEET} sheet...")
+    execute_with_retry(service.spreadsheets().batchUpdate(
+        spreadsheetId=SPREADSHEET_ID,
+        body={"requests": [{"addSheet": {"properties": {"title": USAGE_SHEET}}}]},
+    ))
+    execute_with_retry(service.spreadsheets().values().update(
+        spreadsheetId=SPREADSHEET_ID, range=f"{USAGE_SHEET}!A1:J1",
+        valueInputOption="RAW", body={"values": [USAGE_HEADER]},
+    ))
+
+
+def read_spent_today(service):
+    """Sum the Usage tab's estimated cost for today (ET). Unreadable counts as 0."""
+    today = datetime.now(EASTERN).strftime("%Y-%m-%d")
+    try:
+        ensure_usage_sheet(service)
+        rows = read_sheet(service, f"{USAGE_SHEET}!A:I")
+    except Exception as e:
+        print(f"  Warning: couldn't read the {USAGE_SHEET} tab ({e}); assuming nothing spent today")
+        return 0.0
+    total = 0.0
+    for row in rows[1:]:
+        if len(row) > 8 and row[1] == today:
+            try:
+                total += float(str(row[8]).replace("$", "").replace(",", ""))
+            except ValueError:
+                pass
+    return total
+
+
+def spent_this_run():
+    return sum(call_cost(m, u["in"], u["out"] + u["thinking"]) for m, u in _budget["usage"].items())
+
+
+def spent_today():
+    if _budget["spent_before"] is None:
+        service = _budget["service"]
+        _budget["spent_before"] = read_spent_today(service) if service else 0.0
+    return _budget["spent_before"] + spent_this_run()
+
+
+def estimate_calls(n_calls, model=None):
+    return n_calls * call_cost(model or GEMINI_MODEL, *EST_TOKENS_PER_CALL)
+
+
+def notify_budget(title, body):
+    """Ask for approval through a GitHub issue (one open issue; later blocks comment on it)."""
+    if _budget["notified"]:
+        return
+    _budget["notified"] = True
+    token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not token or not repo:
+        print(f"  (no GitHub token here, so no issue was opened) {title}")
+        return
+    api = f"https://api.github.com/repos/{repo}/issues"
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+    try:
+        res = requests.get(api, headers=headers, params={"state": "open", "per_page": 100}, timeout=30)
+        res.raise_for_status()
+        existing = next((i for i in res.json()
+                         if i["title"].startswith("Gemini budget") and "pull_request" not in i), None)
+        if existing:
+            requests.post(f"{api}/{existing['number']}/comments", headers=headers,
+                          json={"body": f"**{title}**\n\n{body}"}, timeout=30).raise_for_status()
+        else:
+            requests.post(api, headers=headers, json={"title": f"Gemini budget: {title}", "body": body},
+                          timeout=30).raise_for_status()
+        print("  Opened/updated a GitHub issue asking for approval")
+    except Exception as e:
+        print(f"  Couldn't open a GitHub issue ({e})")
+
+
+def budget_message(what, estimate):
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    workflow = os.environ.get("GITHUB_WORKFLOW_REF", "").split("@")[0].rsplit("/", 1)[-1]
+    link = f"https://github.com/{repo}/actions/workflows/{workflow}" if repo and workflow else "the Actions tab"
+    return (f"{what} was stopped before using Gemini.\n\n"
+            f"- Already spent today (ET, estimated): ${spent_today():.2f}\n"
+            f"- This would add about: ${estimate:.2f}\n"
+            f"- Daily limit: ${DAILY_BUDGET_USD:.2f}\n\n"
+            f"To approve, open {link}, click **Run workflow**, tick **Allow over budget**, and run it. "
+            f"Otherwise nothing is lost: the work waits and is retried tomorrow, when the limit resets. "
+            f"Close this issue once it's handled.")
+
+
+def preflight(n_calls, what, model=None):
+    """Before a run: True if its estimated cost fits today's budget (or overspend is allowed).
+    Otherwise records the block, asks for approval, and returns False."""
+    estimate = estimate_calls(n_calls, model)
+    already = spent_today()
+    print(f"Budget: about ${estimate:.2f} for {n_calls} Gemini calls; ${already:.2f} spent today "
+          f"(limit ${DAILY_BUDGET_USD:.2f})")
+    if n_calls == 0 or already + estimate <= DAILY_BUDGET_USD:
+        return True
+    if over_budget_allowed():
+        print("  Over the daily limit, but this run was approved (Allow over budget)")
+        _budget["note"] = "approved over budget"
+        return True
+    print(f"  Over the daily limit: not running. {what} needs approval.")
+    _budget["note"] = f"blocked: {what}, ~${estimate:.2f} for {n_calls} calls"
+    notify_budget(f"approval needed for {what}", budget_message(what, estimate))
+    return False
+
+
+def check_budget(model):
+    """Before each Gemini call: stop the run if one more call would cross the limit."""
+    if over_budget_allowed():
+        return
+    estimate = estimate_calls(1, model)
+    if spent_today() + estimate > DAILY_BUDGET_USD:
+        what = _budget["job"] or "A Gemini run"
+        _budget["note"] = "stopped at the daily limit"
+        notify_budget("daily limit reached mid-run", budget_message(what, estimate))
+        raise BudgetExceeded(f"today's estimated Gemini spend would pass ${DAILY_BUDGET_USD:.2f}")
+
+
+def flush_usage():
+    """Append one Usage row per model this run used (or one row for a blocked run)."""
+    service = _budget["service"]
+    if service is None or (not _budget["usage"] and not _budget["note"]):
+        return
+    now = datetime.now(EASTERN)
+    rows = []
+    for model, u in _budget["usage"].items():
+        cost = call_cost(model, u["in"], u["out"] + u["thinking"])
+        rows.append([now.strftime("%Y-%m-%d %H:%M"), now.strftime("%Y-%m-%d"), _budget["job"], model,
+                     u["calls"], u["in"], u["out"], u["thinking"], round(cost, 4), _budget["note"]])
+    if not rows:
+        rows.append([now.strftime("%Y-%m-%d %H:%M"), now.strftime("%Y-%m-%d"), _budget["job"], "",
+                     0, 0, 0, 0, 0, _budget["note"]])
+    try:
+        ensure_usage_sheet(service)
+        execute_with_retry(service.spreadsheets().values().append(
+            spreadsheetId=SPREADSHEET_ID, range=f"{USAGE_SHEET}!A:J",
+            valueInputOption="RAW", insertDataOption="INSERT_ROWS", body={"values": rows},
+        ))
+        print(f"Usage: est. ${spent_this_run():.4f} this run, logged to the {USAGE_SHEET} tab")
+        _budget["spent_before"] = spent_today()
+        _budget["usage"], _budget["note"] = {}, ""  # don't log the same calls twice
+    except Exception as e:
+        print(f"  Couldn't write to the {USAGE_SHEET} tab ({e})")
 
 
 def normalize_date(date_str):
@@ -138,9 +338,16 @@ def read_sheet(service, range_name):
 
 
 def log_usage(model, usage):
-    """Print one line of token usage per Gemini call (thinking is billed as output)."""
-    print(f"  [usage] model={model} in={usage.get('promptTokenCount', 0)} "
-          f"out={usage.get('candidatesTokenCount', 0)} thinking={usage.get('thoughtsTokenCount', 0)}")
+    """Print and record one Gemini call's token usage (thinking is billed as output)."""
+    t_in = usage.get("promptTokenCount", 0)
+    t_out = usage.get("candidatesTokenCount", 0)
+    t_think = usage.get("thoughtsTokenCount", 0)
+    print(f"  [usage] model={model} in={t_in} out={t_out} thinking={t_think}")
+    u = _budget["usage"].setdefault(model, {"calls": 0, "in": 0, "out": 0, "thinking": 0})
+    u["calls"] += 1
+    u["in"] += t_in
+    u["out"] += t_out
+    u["thinking"] += t_think
 
 
 def call_gemini(prompt, api_key, json_output=False, model=None):
@@ -149,6 +356,7 @@ def call_gemini(prompt, api_key, json_output=False, model=None):
     if json_output:
         body["generationConfig"] = {"responseMimeType": "application/json"}
     url = GEMINI_URL if model is None else GEMINI_URL.replace(GEMINI_MODEL, model)
+    check_budget(model or GEMINI_MODEL)
     for attempt in range(MAX_RETRIES):
         response = requests.post(
             url,
@@ -714,6 +922,9 @@ def process_inbox(service, api_key, dry_run=False, notes=None):
     for sheet_row, note in pending:
         try:
             e = interpret_inbox_note(note, api_key)
+        except BudgetExceeded as ex:  # leave the rest for tomorrow
+            print(f"  Stopping inbox: {ex}")
+            break
         except Exception as ex:
             print(f"  could not interpret {note!r}: {ex}")
             if sheet_row:
@@ -820,6 +1031,8 @@ def main():
 
     print("Authenticating with Google Sheets API...")
     service = get_sheets_service()
+    if not _budget["job"]:
+        start_budget(service, "nightly sync")
 
     ensure_sheet_capacity(service, ["Sheet1", "Sheet2"])
 
@@ -893,51 +1106,62 @@ def main():
         print("Nothing to do!")
         return
 
+    n_calls = sum(w["need_analysis"] + w["need_other"] for w in words_to_process)
+    if not preflight(n_calls, f"Analysis of {len(words_to_process)} words"):
+        return
+
     # Process each word, writing in batches to preserve progress
     BATCH_SIZE = 10
     pending_updates = []
     total_written = 0
 
-    for idx, word in enumerate(words_to_process):
-        s2_row    = word["sheet2_row"]
-        spanish   = word["spanish"]
-        english   = word["english"]
-        sense     = word["sense"]
-        trans_ctx = word.get("trans_ctx", "")
+    try:
+        for idx, word in enumerate(words_to_process):
+            s2_row    = word["sheet2_row"]
+            spanish   = word["spanish"]
+            english   = word["english"]
+            sense     = word["sense"]
+            trans_ctx = word.get("trans_ctx", "")
 
-        print(f"[{idx + 1}/{len(words_to_process)}] Processing: {spanish} ({english})")
+            print(f"[{idx + 1}/{len(words_to_process)}] Processing: {spanish} ({english})")
 
-        if word["need_analysis"]:
-            try:
-                result = clean_analysis(call_gemini(make_analysis_prompt(spanish, english, sense), gemini_key))
-                pending_updates.append({"range": f"Sheet2!B{s2_row}", "values": [[result]]})
-                print(f"  Analysis generated ({len(result)} chars)")
-            except Exception as e:
-                print(f"  Analysis failed: {e}")
-            time.sleep(RATE_LIMIT_DELAY)
+            if word["need_analysis"]:
+                try:
+                    result = clean_analysis(call_gemini(make_analysis_prompt(spanish, english, sense), gemini_key))
+                    pending_updates.append({"range": f"Sheet2!B{s2_row}", "values": [[result]]})
+                    print(f"  Analysis generated ({len(result)} chars)")
+                except BudgetExceeded:
+                    raise
+                except Exception as e:
+                    print(f"  Analysis failed: {e}")
+                time.sleep(RATE_LIMIT_DELAY)
 
-        if word["need_other"]:
-            try:
-                result = call_gemini(
-                    make_other_translations_prompt(spanish, english, sense, trans_ctx), gemini_key
+            if word["need_other"]:
+                try:
+                    result = call_gemini(
+                        make_other_translations_prompt(spanish, english, sense, trans_ctx), gemini_key
+                    )
+                    pending_updates.append({"range": f"Sheet2!E{s2_row}", "values": [[result]]})
+                    print(f"  Other translations generated ({len(result)} chars)")
+                except BudgetExceeded:
+                    raise
+                except Exception as e:
+                    print(f"  Other translations failed: {e}")
+                time.sleep(RATE_LIMIT_DELAY)
+
+            # Write first word immediately, then batch the rest
+            if idx == 0 or len(pending_updates) >= BATCH_SIZE:
+                print(f"  Writing batch of {len(pending_updates)} updates...")
+                execute_with_retry(
+                    service.spreadsheets().values().batchUpdate(
+                        spreadsheetId=SPREADSHEET_ID,
+                        body={"valueInputOption": "RAW", "data": pending_updates},
+                    )
                 )
-                pending_updates.append({"range": f"Sheet2!E{s2_row}", "values": [[result]]})
-                print(f"  Other translations generated ({len(result)} chars)")
-            except Exception as e:
-                print(f"  Other translations failed: {e}")
-            time.sleep(RATE_LIMIT_DELAY)
-
-        # Write first word immediately, then batch the rest
-        if idx == 0 or len(pending_updates) >= BATCH_SIZE:
-            print(f"  Writing batch of {len(pending_updates)} updates...")
-            execute_with_retry(
-                service.spreadsheets().values().batchUpdate(
-                    spreadsheetId=SPREADSHEET_ID,
-                    body={"valueInputOption": "RAW", "data": pending_updates},
-                )
-            )
-            total_written += len(pending_updates)
-            pending_updates = []
+                total_written += len(pending_updates)
+                pending_updates = []
+    except BudgetExceeded as e:
+        print(f"Stopping: {e}. The rest waits for tomorrow.")
 
     # Write any remaining updates
     if pending_updates:
@@ -1106,6 +1330,9 @@ def sort_only():
 def regenerate_synonyms():
     """Clear Sheet2 col E (synonyms) and regenerate with the improved prompt."""
     service = get_sheets_service()
+    start_budget(service, "regenerate other translations")
+    if not preflight(max(len(read_sheet(service, "Sheet1!B:B")) - 1, 0), "Regenerating all other translations"):
+        sys.exit(1)
     print("Clearing Sheet2 col E (synonyms)...")
     execute_with_retry(
         service.spreadsheets().values().clear(
@@ -1146,6 +1373,9 @@ def regenerate_analysis(words, preview=False, model=None):
             print(f"No Sheet1 row has Spanish = {t!r}")
     if not matches:
         sys.exit(1)
+    start_budget(service, "regenerate analysis" + (" (preview)" if preview else ""))
+    if not preflight(len(matches), f"Regenerating {len(matches)} analyses", model):
+        sys.exit(1)
     for i in matches:
         row = sheet1_rows[i] + [""] * (7 - len(sheet1_rows[i]))
         spanish, english, sense = row[1], row[2], row[5]
@@ -1178,6 +1408,9 @@ def full_regenerate():
     regenerate everything correctly aligned.
     """
     service = get_sheets_service()
+    start_budget(service, "full regenerate")
+    if not preflight(2 * max(len(read_sheet(service, "Sheet1!B:B")) - 1, 0), "Regenerating every analysis"):
+        sys.exit(1)
     print("Clearing Sheet2 col B (AI analysis) and col E (other translations)...")
     execute_with_retry(
         service.spreadsheets().values().batchClear(

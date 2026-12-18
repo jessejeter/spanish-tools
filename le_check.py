@@ -11,11 +11,18 @@ the app's ✎ button makes) so the card shows the le form.
 - A card that already has a display edit is never changed.
 - Edits can be undone in the app with Reset.
 
+Cards that need no le get a second check, for their "full shape": a required
+preposition, "(a alguien)" when the object is a person, or "(algo)" where the
+English hides the object (shape_card below).
+
 le_checked.json records every checked card and what was done to it.
+
+Preview without writing anything:  python le_check.py --preview "anular;castigar"
 """
 
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime
@@ -142,6 +149,83 @@ def check_card(spanish, english, pos, sense, api_key):
     return kind, sp, en
 
 
+def make_shape_prompt(spanish, english, pos, sense):
+    return f"""You are helping an English-speaking learner of (mostly Mexican) Spanish label flashcards.
+The goal: each verb card shows the verb's full shape, so the learner also learns which
+preposition it needs and whether its object is a person.
+
+Card:
+- Spanish: {spanish}
+- English: {english}
+- Part of speech: {pos or "unknown"}
+- Note: {sense or "none"}
+
+Judge only the meaning given by the English together with the note.
+
+Change the card only in these three cases:
+1. A preposition the verb needs for its object in this meaning is missing. Add it with its
+   object in parentheses, and add the matching English. Put the whole preposition phrase in
+   parentheses when the verb also works without it.
+     aferrarse / to cling to -> "aferrarse a (algo)" / "to cling to (something)"
+     enterarse / to find out -> "enterarse (de algo)" / "to find out (about something)"
+     coquetear / to flirt -> "coquetear (con alguien)" / "to flirt (with someone)"
+     atreverse / to dare -> "atreverse a (+ infinitivo)" / "to dare (to do something)"
+     tardar / to take (time) -> "tardar (tiempo) en (+ infinitivo)" / "to take (time) to (do something)"
+2. The object is normally a person, as a direct object (it becomes lo/la, never le). Add
+   "(a alguien)", and "(someone)" in the English.
+     castigar / to punish -> "castigar (a alguien)" / "to punish (someone)"
+     atropellar / to run over -> "atropellar (a alguien)" / "to run (someone) over"
+     obligar / to force -> "obligar (a alguien) a (+ infinitivo)" / "to force (someone) to (do something)"
+     privar de / to deprive of -> "privar (a alguien) de (algo)" / "to deprive (someone) of (something)"
+3. The object's position is hidden by the English or by the expression's word order.
+     dar por sentado / to take for granted -> "dar (algo) por sentado" / "to take (something) for granted"
+     tomar en cuenta / to keep in mind -> "tomar (algo) en cuenta" / "to take (something) into account"
+
+Do NOT change the card (answer change false) when:
+- It already shows its preposition (lidiar con, hablar de, acordarse de) or its object.
+- The object is as often a thing as a person (echar de menos, perjudicar, espantar).
+- The verb is used without an object (bostezar, sangrar, fallecer), or it is a plain
+  transitive verb whose object is a thing (apagar, barrer, colgar, planchar).
+- It is not a verb: adverbs, fixed expressions, sayings (a fin de cuentas, ya voy).
+- The only change would be a personal "a" or le. Never add "le" or "(le)".
+- You would have to change the meaning, the words already on the card, or swap in a
+  different expression. Keep every word of the card in the same order and only add.
+- You are unsure. Most cards need no change.
+
+Reply with JSON only:
+{{"change": true or false, "spanish": "...", "english": "..."}}
+(spanish and english empty when change is false)"""
+
+
+def _words(text):
+    return re.findall(r"[\wáéíóúüñ]+", text.lower())
+
+
+def _keeps_order(old, new):
+    """Every word of old appears in new, in the same order (new only adds words)."""
+    it = iter(_words(new))
+    return all(w in it for w in _words(old))
+
+
+def shape_card(spanish, english, pos, sense, api_key):
+    """Return (spanish_display, english_display), both "" when the card should stay as is."""
+    raw = call_gemini(make_shape_prompt(spanish, english, pos, sense), api_key, json_output=True)
+    data = json.loads(raw)
+    if isinstance(data, list):
+        data = data[0]
+    if not data.get("change"):
+        return "", ""
+    sp = str(data.get("spanish", "")).strip()
+    en = str(data.get("english", "")).strip() or english
+    if not sp or sp == spanish:
+        return "", ""
+    if not _keeps_order(spanish, sp) or not _keeps_order(english, en):
+        raise ValueError(f"shape answer changes the card's words: {sp!r} / {en!r}")
+    if "le" in set(_words(sp)) - set(_words(spanish)) or "(le)" in sp:
+        raise ValueError(f"shape answer adds le: {sp!r}")
+    return sp, en
+
+
 def read_display_record(service):
     """Return (sheet_row, record_dict) for the __display__ row of the SRS sheet."""
     rows = read_sheet(service, f"{SRS_SHEET}!A:B")
@@ -182,7 +266,7 @@ def write_display_record(service, sheet_row, record):
         )
 
 
-def main():
+def main(preview=None):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         print("Error: GEMINI_API_KEY environment variable not set")
@@ -201,7 +285,10 @@ def main():
         if not spanish.strip() or not english.strip() or not is_candidate(pos):
             continue
         cid = card_id(spanish, english)
-        if cid in checked or any(t["id"] == cid for t in todo):
+        if preview is not None:
+            if spanish.strip().lower() not in preview or any(t["id"] == cid for t in todo):
+                continue
+        elif cid in checked or any(t["id"] == cid for t in todo):
             continue
         todo.append({"id": cid, "spanish": spanish.strip(), "english": english.strip(),
                      "pos": pos, "sense": sense, "trans_ctx": trans_ctx})
@@ -209,7 +296,7 @@ def main():
     print(f"{len(todo)} new verbs/phrases to check for le")
     if not todo:
         return
-    if not preflight(len(todo), f"The le check of {len(todo)} words"):
+    if not preflight(2 * len(todo), f"The le check of {len(todo)} words"):
         return
 
     today = datetime.now(EASTERN).strftime("%Y-%m-%d")
@@ -224,9 +311,23 @@ def main():
             print(f"  [{i + 1}/{len(todo)}] {card['id']}: check failed ({e})")
             time.sleep(RATE_LIMIT_DELAY)
             continue
+        if kind == "none":
+            try:
+                sp, en = shape_card(card["spanish"], card["english"], card["pos"], card["sense"], api_key)
+                if sp:
+                    kind = "shape"
+            except BudgetExceeded as e:
+                print(f"  Stopping: {e}")
+                break
+            except Exception as e:  # keep the le result; the card just keeps its shape
+                print(f"  [{i + 1}/{len(todo)}] {card['id']}: shape check failed ({e})")
         results[card["id"]] = (card, kind, sp, en)
         print(f"  [{i + 1}/{len(todo)}] {card['id']}: {kind}" + (f" -> {sp} / {en}" if sp else ""))
         time.sleep(RATE_LIMIT_DELAY)
+
+    if preview is not None:
+        print("Preview only: nothing written")
+        return
 
     # Read the display record as late as possible, then add only to cards with no edit
     sheet_row, record = read_display_record(service)
@@ -257,4 +358,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 2 and sys.argv[1] == "--preview":
+        main(preview={w.strip().lower() for w in sys.argv[2].split(";") if w.strip()})
+    else:
+        main()

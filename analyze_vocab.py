@@ -886,6 +886,26 @@ def ensure_inbox_sheet(service):
     ))
 
 
+def add_inbox_notes(notes):
+    """Append notes (";"-separated) to the Inbox tab; the nightly sync turns them into cards."""
+    notes = [n.strip() for n in notes.split(";") if n.strip()]
+    if not notes:
+        print("No notes given")
+        sys.exit(1)
+    service = get_sheets_service()
+    ensure_inbox_sheet(service)
+    existing = {(r[0].strip().lower() if r else "") for r in read_sheet(service, f"{INBOX_SHEET}!A:A")[1:]}
+    new = [n for n in notes if n.lower() not in existing]
+    for n in notes:
+        print(("Adding: " if n in new else "Already in the Inbox: ") + n)
+    if new:
+        execute_with_retry(service.spreadsheets().values().append(
+            spreadsheetId=SPREADSHEET_ID, range=f"{INBOX_SHEET}!A:A", valueInputOption="RAW",
+            insertDataOption="INSERT_ROWS", body={"values": [[n] for n in new]},
+        ))
+    print(f"Added {len(new)} notes; they become cards on the next nightly sync.")
+
+
 def process_inbox(service, api_key, dry_run=False, notes=None):
     """
     Turn new Inbox notes into Sheet1 rows. With dry_run, print the entries
@@ -1475,6 +1495,8 @@ if __name__ == "__main__":
             backfill_trans_context(get_sheets_service())
         elif sys.argv[1] == "--regenerate-synonyms":
             regenerate_synonyms()
+        elif sys.argv[1] == "--add-inbox" and len(sys.argv) > 2:
+            add_inbox_notes(sys.argv[2])
         elif sys.argv[1] == "--regenerate-analysis" and len(sys.argv) > 2:
             model = next((a.split("=", 1)[1] for a in sys.argv[3:] if a.startswith("--model=")), None)
             regenerate_analysis(sys.argv[2], preview="--preview" in sys.argv[3:], model=model or None)

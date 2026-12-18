@@ -1,0 +1,29 @@
+name: Add to Inbox
+
+# Appends notes to the sheet's Inbox tab. The nightly sync turns each into a card
+# (with Gemini), exactly as if it had been typed into the Inbox tab by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: "Notes to add, separated by ; (e.g. darle pena (a alguien) = to make someone sad)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install google-auth google-api-python-client requests
+      - name: Add notes
+        env:
+          GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
+          NOTES: ${{ inputs.notes }}
+        run: python -u analyze_vocab.py --add-inbox "$NOTES"

@@ -79,16 +79,42 @@ def fetch_srs(url: str, retries: int = 3, timeout: int = 60) -> dict:
 #   3: accuracy_so_far                 — n_correct / n_total
 #   4: log1p(n_reviews_so_far)         — total exposure (log-scaled)
 #   5: log1p(days_since_first_review)  — how long the word has been studied
+#   6: changed_since_last_review       — 1 if the card's text was edited after
+#                                        the previous review (a card being relearned)
 # ---------------------------------------------------------------------------
 
-N_FEATURES = 6
+N_FEATURES = 7
 
 
-def build_dataset(srs: dict) -> list[tuple[list[float], int]]:
+def card_edit_times(all_srs: dict) -> dict:
+    """{srs key: [edit time (ms), ...]} from the app's display edits (the __display__ record).
+    Edits are stored per card id ("spanish: english"); the meaning that owns a legacy
+    Spanish-only review record (srs_keys.json) is keyed by its Spanish word."""
+    try:
+        owners = json.loads((OUTPUT_DIR / "srs_keys.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        owners = {}
+    key_for_id = {card_id: spanish for spanish, card_id in owners.items()}
+    edits = {}
+    for e in (all_srs.get("__display__") or {}).get("reviews") or []:
+        if isinstance(e, dict) and e.get("id") and e.get("t"):
+            edits.setdefault(key_for_id.get(e["id"], e["id"]), []).append(int(e["t"]))
+    return edits
+
+
+def changed_between(edit_times: list, start: datetime, end: datetime) -> float:
+    """1.0 if any edit falls after start and at or before end."""
+    s, e = start.timestamp() * 1000, end.timestamp() * 1000
+    return 1.0 if any(s < t <= e for t in edit_times) else 0.0
+
+
+def build_dataset(srs: dict, edits: dict | None = None) -> list[tuple[list[float], int]]:
+    edits = edits or {}
     rows = []
     for word, data in srs.items():
         if data.get("retired"):
             continue
+        edit_times = edits.get(word, [])
         reviews = data.get("reviews", [])
         if len(reviews) < 2:
             continue
@@ -118,6 +144,7 @@ def build_dataset(srs: dict) -> list[tuple[list[float], int]]:
                 accuracy,
                 math.log1p(n_total),
                 math.log1p(days_since_first),
+                changed_between(edit_times, prev_date, curr_date),
             ]
             label = 1 if curr.get("passed") else 0
             rows.append((features, label))
@@ -176,6 +203,7 @@ def train(rows: list, name: str) -> dict:
             "accuracy",
             "log1p_n_reviews",
             "log1p_days_since_first",
+            "changed_since_last_review",
         ],
         # Top level holds the first member so older cached pages still work;
         # current pages average everything in "ensemble".
@@ -203,6 +231,8 @@ def main():
         sys.exit(1)
 
     vocab_srs = {k: v for k, v in all_srs.items() if not k.startswith("frame:") and not k.startswith("__")}
+    edits = card_edit_times(all_srs)
+    print(f"  cards with display edits: {len(edits)}")
     print(f"  vocab: {len(vocab_srs)}")
 
     jobs = [
@@ -214,8 +244,9 @@ def main():
     for name, srs, output_path in jobs:
         print(f"\n--- {name} ---")
 
-        rows = build_dataset(srs)
-        print(f"  built {len(rows)} training rows")
+        rows = build_dataset(srs, edits)
+        print(f"  built {len(rows)} training rows "
+              f"({sum(1 for r in rows if r[0][6])} right after a card change)")
 
         if len(rows) < MIN_SAMPLES:
             print(f"  too few samples (need {MIN_SAMPLES}), skipping")

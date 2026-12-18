@@ -614,11 +614,12 @@ function compileNN(model) {
   const nIns = members[0].layers.map(L => L.nIn), nOuts = members[0].layers.map(L => L.nOut);
   return features => {
     let sum = 0;
-    const nF = features.length;
+    // The model's own feature count: a missing feature (an older page, a newer model) counts as 0
+    const nF = means[0].length;
     for (let e = 0; e < K; e++) {
       let a = bufA, z = bufB;
       const mean = means[e], std = stds[e];
-      for (let i = 0; i < nF; i++) a[i] = (features[i] - mean[i]) / std[i];
+      for (let i = 0; i < nF; i++) a[i] = ((features[i] ?? 0) - mean[i]) / std[i];
       for (let l = 0; l < nLayers; l++) {
         const W = Ws[e][l], b = bs[e][l], nIn = nIns[l], nOut = nOuts[l];
         const last = l === nLayers - 1;

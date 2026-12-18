@@ -110,10 +110,18 @@ h1 {
   <div class="btn-sub">Look up words &amp; view history</div>
 </a>
 
+<a href="costs.html" class="btn btn-search">
+  <div class="btn-title">Costs</div>
+  <div class="btn-sub">Gemini spending &amp; alerts</div>
+</a>
+
 <p class="updated" id="updated" data-stale-hours="168">Updated …</p>
 <p class="updated" id="model-updated" data-stale-hours="48">Model trained …</p>
 <button onclick="hardRefresh()" style="background:none;border:none;color:#e4e4e4;opacity:0.5;font-size:12px;cursor:pointer;padding:4px;">↺ force refresh</button>
+<script src="cost_alerts.js"></script>
 <script>
+showCostAlerts();
+
 function showTimestamp(el, text, isoString) {
   el.textContent = text;
   const ageHours = (Date.now() - new Date(isoString).getTime()) / 3600000;

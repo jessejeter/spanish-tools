@@ -531,6 +531,11 @@
  "cautivar: to captivate": {
   "kind": "seeded"
  },
+ "caérsele (algo a alguien): to drop (accidentally)": {
+  "date": "2026-12-19",
+  "kind": "gustar",
+  "spanish": "caérsele (algo a alguien) · like gustar"
+ },
  "ceder: to give in": {
   "kind": "seeded"
  },
@@ -684,6 +689,11 @@
  "dar de comer: to feed": {
   "kind": "seeded"
  },
+ "dar flojera (a alguien): to not feel like doing something (out of laziness)": {
+  "date": "2026-12-19",
+  "kind": "gustar",
+  "spanish": "darle flojera (a alguien) · like gustar"
+ },
  "dar ganas de: to feel like": {
   "kind": "seeded"
  },
@@ -695,6 +705,16 @@
  },
  "dar lugar a: to give rise to": {
   "kind": "seeded"
+ },
+ "dar miedo (a alguien): to scare (someone)": {
+  "date": "2026-12-19",
+  "kind": "gustar",
+  "spanish": "darle miedo (a alguien) · like gustar"
+ },
+ "dar pena (a alguien): to make (someone) sad": {
+  "date": "2026-12-19",
+  "kind": "gustar",
+  "spanish": "darle pena (a alguien) · like gustar"
  },
  "dar por hecho: to take for granted": {
   "kind": "seeded"
@@ -713,8 +733,18 @@
  "dar una vuelta: to go for a drive": {
   "kind": "seeded"
  },
+ "dar vergüenza (a alguien): to embarrass (someone)": {
+  "date": "2026-12-19",
+  "kind": "gustar",
+  "spanish": "darle vergüenza (a alguien) · like gustar"
+ },
  "dar vuelta en: to turn into": {
   "kind": "seeded"
+ },
+ "darle vueltas (a algo): to overthink (something)": {
+  "date": "2026-12-19",
+  "kind": "set_phrase",
+  "spanish": "darle vueltas (a algo)"
  },
  "darse prisa: to hurry up": {
   "kind": "seeded"
@@ -986,6 +1016,16 @@
  },
  "echar una mano: to lend a hand": {
   "kind": "seeded"
+ },
+ "echarle ganas: to give it your all": {
+  "date": "2026-12-19",
+  "kind": "set_phrase",
+  "spanish": "echarle ganas (a algo)"
+ },
+ "echarle la culpa (a alguien): to blame (someone)": {
+  "date": "2026-12-19",
+  "kind": "set_phrase",
+  "spanish": "echarle la culpa (a alguien)"
  },
  "echarle un vistazo a: to take a look at": {
   "kind": "seeded"
@@ -1332,6 +1372,11 @@
  "hacer quedar mal: to make someone look bad": {
   "kind": "seeded"
  },
+ "hacerle gracia (a alguien): to find (something) funny": {
+  "date": "2026-12-19",
+  "kind": "gustar",
+  "spanish": "hacerle gracia (a alguien) · like gustar"
+ },
  "hacerse cargo de: to take charge of": {
   "kind": "seeded"
  },
@@ -1523,6 +1568,11 @@
  "mal de muchos, consuelo de tontos.: that's no consolation.": {
   "kind": "seeded"
  },
+ "mamarle (algo a alguien): to be really into (something)": {
+  "date": "2026-12-19",
+  "kind": "gustar",
+  "spanish": "mamarle (algo a alguien) · like gustar"
+ },
  "manchar: to stain": {
   "kind": "seeded"
  },
@@ -1630,6 +1680,11 @@
  "obligar: to force": {
   "kind": "seeded"
  },
+ "ocurrírsele (algo a alguien): to occur to (someone)": {
+  "date": "2026-12-19",
+  "kind": "gustar",
+  "spanish": "ocurrírsele (algo a alguien) · like gustar"
+ },
  "opacar: to detract from": {
   "kind": "seeded"
  },
@@ -1687,6 +1742,11 @@
  },
  "patrocinar: to sponsor": {
   "kind": "seeded"
+ },
+ "pedir algo (a alguien): to ask (someone) for something": {
+  "date": "2026-12-19",
+  "kind": "optional",
+  "spanish": "pedir(le) algo (a alguien)"
  },
  "pellizcar: to pinch": {
   "kind": "seeded"
@@ -1814,6 +1874,11 @@
  "postularse: to run for": {
   "kind": "seeded"
  },
+ "preguntar (algo) (a alguien): to ask (someone) a question": {
+  "date": "2026-12-19",
+  "kind": "optional",
+  "spanish": "preguntar(le) (algo) (a alguien)"
+ },
  "prepararse: to get ready": {
   "kind": "seeded"
  },
@@ -1861,6 +1926,11 @@
  },
  "quedar: to be left": {
   "kind": "seeded"
+ },
+ "quedarle bien (a alguien): to fit (someone) well, to suit (someone)": {
+  "date": "2026-12-19",
+  "kind": "gustar",
+  "spanish": "quedarle bien (a alguien) · like gustar"
  },
  "quedarse dormido: to fall asleep": {
   "kind": "seeded"

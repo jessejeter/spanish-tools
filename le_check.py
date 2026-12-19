@@ -83,7 +83,7 @@ the le version means something else or is built differently, answer none.
   de): arrojar luz sobre algo is none, never "arrojarle luz".
 - Keep everything already in the card's Spanish (brackets, parentheses,
   prepositions) and only add the le form to it:
-    costar [a alguien] [infinitivo / sustantivo] -> "costarle (a alguien) [infinitivo / sustantivo]"
+    costar [a alguien] [infinitivo / sustantivo] -> "(a alguien) costarle [infinitivo / sustantivo]"
 - Don't add "(someone)" to English whose subject is already the person:
   "to find difficult" stays as it is (leave english empty).
 
@@ -104,11 +104,14 @@ Classify into exactly one kind:
 - "none": anything else. Most verbs are none. When unsure, answer none.
 
 Then give the card text in these exact formats:
-- gustar: Spanish is the infinitive with le attached (accent added if needed)
-  plus " (a alguien)"; English adds "(someone)" where it fits.
-    tocar / to be someone's turn -> "tocarle (a alguien)" / "to be (someone's) turn"
-    antojarse / to have a craving for -> "antojársele (a alguien)" / "to have a craving for"
-    costar / to be hard -> "costarle (a alguien)" / "to be hard (for someone)"
+- gustar: "(a alguien) " first (the person comes first, as in "a Juan le cuesta"),
+  then the infinitive with le attached (accent added if needed); English adds
+  "(someone)" where it fits.
+    tocar / to be someone's turn -> "(a alguien) tocarle" / "to be (someone's) turn"
+    antojarse / to have a craving for -> "(a alguien) antojársele" / "to have a craving for"
+    costar / to be hard -> "(a alguien) costarle" / "to be hard (for someone)"
+    caerse / to drop -> "(a alguien) caérsele (algo)" / "to drop (something) by accident"
+    dar ganas de / to feel like -> "(a alguien) darle ganas de (+ infinitivo)" / "to make (someone) feel like (doing something)"
 - set_phrase: le attached to the verb, with "(a alguien)" or "(a algo)".
     poner fin a / put an end to -> "ponerle fin (a algo)" / "to put an end to (something)"
     echar una mano / to lend a hand -> "echarle una mano (a alguien)" / "to lend (someone) a hand"

@@ -108,7 +108,7 @@ Then give the card text in these exact formats:
   then the infinitive with le attached (accent added if needed); English adds
   "(someone)" where it fits.
     tocar / to be someone's turn -> "(a alguien) tocarle" / "to be (someone's) turn"
-    antojarse / to have a craving for -> "(a alguien) antojársele" / "to have a craving for"
+    antojarse / to have a craving for -> "(a alguien) antojársele (algo)" / "to have a craving for (something)"
     costar / to be hard -> "(a alguien) costarle" / "to be hard (for someone)"
     caerse / to drop -> "(a alguien) caérsele (algo)" / "to drop (something) by accident"
     dar ganas de / to feel like -> "(a alguien) darle ganas de (+ infinitivo)" / "to make (someone) feel like (doing something)"
@@ -118,6 +118,9 @@ Then give the card text in these exact formats:
 - optional: "(le)" after the verb, then "algo (a alguien)".
     quitar / to take away -> "quitar(le) algo (a alguien)" / "to take something away (from someone)"
     recordar / to remind -> "recordar(le) algo (a alguien)" / "to remind (someone) of something"
+- In every format, if the English ends in a preposition that needs an object ("for",
+  "to", "with", "about", "in", "on"), add "(something)" or "(someone)" after it, and the
+  matching "(algo)" or "(alguien)" in the Spanish.
 - feelings and none: leave spanish and english empty.
 
 Reply with JSON only:

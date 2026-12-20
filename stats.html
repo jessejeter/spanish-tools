@@ -454,7 +454,21 @@ function compileNN(model) {
   };
 }
 
-function getPRecallAt(data, refTime) {
+// When each card's text was last edited (ms), keyed like its review history.
+// The model's "changed since last review" input, same as on the flashcard page.
+let editTimeByKey = {};
+function buildEditTimes(cards, srs) {
+  const edits = {};
+  const take = (id, t) => { if (id && t && (!edits[id] || t > edits[id])) edits[id] = t; };
+  for (const r of srs['__display__']?.reviews || []) take(r?.id, r?.t);
+  try {
+    for (const [id, e] of Object.entries(JSON.parse(localStorage.getItem('spanish-flashcards-display')) || {})) take(id, e?.t);
+  } catch {}
+  editTimeByKey = {};
+  for (const c of cards) if (edits[c.id]) editTimeByKey[c.key] = edits[c.id];
+}
+
+function getPRecallAt(data, refTime, key = null) {
   if (!data) return null;
   const allReviews = data.reviews || [];
   const reviews = allReviews.filter(r => new Date(r.date) < refTime);
@@ -467,9 +481,11 @@ function getPRecallAt(data, refTime) {
     const n_wrong   = reviews.filter(r => !r.passed).length;
     const accuracy  = n_correct / reviews.length;
     const daysSinceFirst = Math.max((refTime - new Date(reviews[0].date)) / 86400000, 0.01);
+    const editT = key ? editTimeByKey[key] || 0 : 0;
+    const changed = editT > new Date(lastReview).getTime() && editT <= refTime ? 1 : 0;
     return nnForward([
       Math.log1p(daysSinceLast), n_correct, n_wrong, accuracy,
-      Math.log1p(reviews.length), Math.log1p(daysSinceFirst),
+      Math.log1p(reviews.length), Math.log1p(daysSinceFirst), changed,
     ], srsModel);
   }
 
@@ -484,8 +500,8 @@ function getPRecallAt(data, refTime) {
   return Math.pow(2, -daysSinceLast / h);
 }
 
-function getPRecall(data) {
-  return getPRecallAt(data, Date.now());
+function getPRecall(data, key = null) {
+  return getPRecallAt(data, Date.now(), key);
 }
 
 // ---- Review time forecast (precomputed daily by forecast.py) ----
@@ -1132,6 +1148,7 @@ async function main() {
     }
 
     assignSrsKeys(reviewed, srs, srsOwners);
+    buildEditTimes(reviewed, srs);
 
     // ---- Stats ----
     const totalCards = reviewed.length;
@@ -1147,7 +1164,13 @@ async function main() {
         continue;
       }
       activeCount++;
-      const p = getPRecall(data);
+      // Counted like the flashcard page's "<90%": not cards first seen today, not cards
+      // in the 2-minute holdout after a miss, and a miss within the hour counts as low
+      if (card.dateReviewed === today) continue;
+      const last = data.reviews[data.reviews.length - 1];
+      const sinceLast = Date.now() - new Date(last.date).getTime();
+      if (!last.passed && sinceLast < 2 * 60 * 1000) continue;
+      const p = !last.passed && sinceLast < 3600 * 1000 ? 0 : getPRecall(data, card.key);
       if (p !== null && p < 0.9) lowRecall++;
     }
 
@@ -1748,7 +1771,7 @@ async function main() {
       for (const card of reviewed) {
         const data = srs[card.key];
         if (!data || data.retired || !(data.reviews || []).filter(r => new Date(r.date) < refTime).length) continue;
-        const p = getPRecallAt(data, refTime);
+        const p = getPRecallAt(data, refTime, card.key);
         if (p === null) continue;
         if (p < P_MIN) under80++;
         pValues.push(p);
@@ -1783,8 +1806,8 @@ async function main() {
     for (const card of reviewed) {
       const data = srs[card.key];
       if (!data || data.retired) continue;
-      const pNow = getPRecallAt(data, Date.now());
-      const pSod = getPRecallAt(data, startOfDay);
+      const pNow = getPRecallAt(data, Date.now(), card.key);
+      const pSod = getPRecallAt(data, startOfDay, card.key);
       if (pNow !== null && pSod !== null) deltas.push(pNow - pSod);
     }
     let medianDeltaStr = '—';

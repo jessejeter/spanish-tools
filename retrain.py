@@ -15,6 +15,7 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 try:
     import numpy as np
@@ -102,8 +103,16 @@ def card_edit_times(all_srs: dict) -> dict:
     return edits
 
 
+REVIEW_TZ = ZoneInfo("America/New_York")  # review dates are the phone's local time, no offset
+
+
 def changed_between(edit_times: list, start: datetime, end: datetime) -> float:
-    """1.0 if any edit falls after start and at or before end."""
+    """1.0 if any edit falls after start and at or before end. Edit times are UTC
+    milliseconds; review dates without an offset are read as Eastern time."""
+    if start.tzinfo is None:
+        start = start.replace(tzinfo=REVIEW_TZ)
+    if end.tzinfo is None:
+        end = end.replace(tzinfo=REVIEW_TZ)
     s, e = start.timestamp() * 1000, end.timestamp() * 1000
     return 1.0 if any(s < t <= e for t in edit_times) else 0.0
 

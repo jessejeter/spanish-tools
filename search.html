@@ -636,9 +636,22 @@ function compileNN(model) {
   };
 }
 
-function computeP(reviews, refTime) {
+// When a card's text was last edited (ms), keyed like its review history: the
+// model's "changed since last review" input, same as on the flashcard page
+let editTimeFor = function (key) {
+  if (!key) return 0;
+  const edits = getDisplayEdits();
+  const ids = {};
+  for (const c of allCards) ids[c.key] = c.id;
+  editTimeFor = k => (k && edits[ids[k]]?.t) || 0;  // cached until the page reloads
+  return editTimeFor(key);
+}
+
+function computeP(reviews, refTime, key = null) {
   if (!reviews.length) return null;
   const lastTime = new Date(reviews[reviews.length - 1].date).getTime();
+  const editT = key ? editTimeFor(key) : 0;
+  const changed = editT > lastTime && editT <= refTime ? 1 : 0;
   const daysSinceLast = Math.max((refTime - lastTime) / 86400000, 0.01);
 
   if (srsModel) {
@@ -648,7 +661,7 @@ function computeP(reviews, refTime) {
     const daysSinceFirst = Math.max((refTime - new Date(reviews[0].date).getTime()) / 86400000, 0.01);
     return nnForward([
       Math.log1p(daysSinceLast), n_correct, n_wrong, accuracy,
-      Math.log1p(reviews.length), Math.log1p(daysSinceFirst),
+      Math.log1p(reviews.length), Math.log1p(daysSinceFirst), changed,
     ], srsModel);
   }
 
@@ -782,7 +795,7 @@ function applyFilter(cards) {
         const data = srs[c.key];
         return data && !data.retired && (data.reviews || []).length > 0;
       })
-      .map(c => ({ c, p: computeP(srs[c.key].reviews, Date.now()) }))
+      .map(c => ({ c, p: computeP(srs[c.key].reviews, Date.now(), c.key) }))
       .filter(({ p }) => p !== null && p < 0.9)
       .sort((a, b) => a.p - b.p)
       .map(({ c }) => c);
@@ -844,7 +857,7 @@ function renderResults(query) {
   for (const card of matches) {
     const data = srs[card.key];
     const reviews = data?.reviews || [];
-    const p = reviews.length ? computeP(reviews, Date.now()) : null;
+    const p = reviews.length ? computeP(reviews, Date.now(), card.key) : null;
     const pStr = p !== null ? `${Math.round(p * 100)}%` : '—';
 
     const el = document.createElement('div');
@@ -981,7 +994,7 @@ function showDetail(card) {
 
   const data = srs[card.key];
   const reviews = data?.reviews || [];
-  const p = reviews.length ? computeP(reviews, Date.now()) : null;
+  const p = reviews.length ? computeP(reviews, Date.now(), card.key) : null;
   const now = Date.now();
 
   renderDetailText(card);

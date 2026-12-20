@@ -118,6 +118,15 @@ Then give the card text in these exact formats:
 - optional: "(le)" after the verb, then "algo (a alguien)".
     quitar / to take away -> "quitar(le) algo (a alguien)" / "to take something away (from someone)"
     recordar / to remind -> "recordar(le) algo (a alguien)" / "to remind (someone) of something"
+- gustar: when the English makes the person the subject ("to need", "to have left",
+  "to find funny"), show the thing too: "(algo)" in the Spanish (it is the Spanish
+  subject: me hace falta dinero) and "(something)" in the English. When the English
+  already makes the thing the subject ("to scare (someone)", "to be hard (for
+  someone)"), add nothing. When the thing is an activity, use "(+ infinitivo)".
+    hacer falta / to need -> "(a alguien) hacerle falta (algo)" / "to need (something)"
+    hacer gracia / to find funny -> "(a alguien) hacerle gracia (algo)" / "to find (something) funny"
+    dar flojera / to not feel like doing something -> "(a alguien) darle flojera (+ infinitivo)" / ""
+    dar miedo / to scare -> "(a alguien) darle miedo" / "to scare (someone)"
 - In every format, if the English ends in a preposition that needs an object ("for",
   "to", "with", "about", "in", "on"), add "(something)" or "(someone)" after it, and the
   matching "(algo)" or "(alguien)" in the Spanish.

@@ -1,4 +1,4 @@
-name: Preview le / shape check
+name: Preview le / shape check or sample sentences
 
 # Runs the nightly le and full-shape checks on chosen Sheet1 words and prints the
 # result without writing anything (to test prompt changes).
@@ -8,6 +8,11 @@ on:
       words:
         description: "Spanish words exactly as in Sheet1, separated by ;"
         required: true
+      script:
+        description: "What to preview"
+        type: choice
+        options: [le_check, refresh_examples]
+        default: le_check
       allow_over_budget:
         description: "Allow over budget: run even if it takes today's estimated Gemini spend past the daily limit"
         type: boolean
@@ -35,4 +40,5 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }} # to open an issue asking for approval
           GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
           WORDS: ${{ inputs.words }}
-        run: python -u le_check.py --preview "$WORDS"
+          SCRIPT: ${{ inputs.script || 'le_check' }}
+        run: python -u "$SCRIPT.py" --preview "$WORDS"

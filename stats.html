@@ -463,7 +463,11 @@ function buildEditTimes(cards, srs) {
   const take = (id, e) => {
     if (!id) return;
     const byT = new Map((edits[id] || []).map(x => [x[0], x]));
-    for (const x of hist(e)) if (Array.isArray(x) && x[0] && !byT.has(x[0])) byT.set(x[0], x);
+    for (const x of hist(e)) {
+      if (!Array.isArray(x) || !x[0]) continue;
+      const have = byT.get(x[0]);
+      if (!have || (have[1] !== 'auto' && x[1] === 'auto')) byT.set(x[0], x);  // "auto" wins
+    }
     edits[id] = [...byT.values()];
   };
   for (const r of srs['__display__']?.reviews || []) take(r?.id, r);

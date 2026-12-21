@@ -454,9 +454,14 @@ function editHistory(e) {
   return e?.t ? [[e.t, 'app']] : [];
 }
 
+// One entry per edit time. If two copies disagree on the source, "auto" wins: the app
+// only ever records its own edits as "app", but an untagged older copy defaults to "app".
 function mergeHistory(a, b) {
   const byT = new Map();
-  for (const x of [...a, ...b]) if (!byT.has(x[0])) byT.set(x[0], x);
+  for (const x of [...a, ...b]) {
+    const have = byT.get(x[0]);
+    if (!have || (have[1] !== 'auto' && x[1] === 'auto')) byT.set(x[0], x);
+  }
   return [...byT.values()].sort((p, q) => p[0] - q[0]);
 }
 
@@ -475,7 +480,7 @@ function absorbRemoteDisplayEdits(remoteReviews) {
     const win = !r || (l && (l.t || 0) > (r.t || 0)) ? l : r;
     const h = mergeHistory(editHistory(l), editHistory(r));
     merged[id] = { ...win, h };
-    if (l && (!r || (l.t || 0) > (r.t || 0) || h.length > r.h.length)) localAhead = true;
+    if (l && (!r || (l.t || 0) > (r.t || 0) || JSON.stringify(h) !== JSON.stringify(r.h))) localAhead = true;
   }
   saveDisplayEdits(merged);
   return localAhead;

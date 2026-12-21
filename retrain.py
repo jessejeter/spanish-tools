@@ -106,8 +106,14 @@ def card_edit_times(all_srs: dict) -> dict:
         hist = e.get("h") if isinstance(e.get("h"), list) else ([[e["t"], "app"]] if e.get("t") else [])
         out = edits.setdefault(key_for_id.get(e["id"], e["id"]), [])
         for h in hist:
-            if isinstance(h, list) and h and h[0] and all(h[0] != t for t, _ in out):
-                out.append((int(h[0]), h[1] if len(h) > 1 else "app"))
+            if not (isinstance(h, list) and h and h[0]):
+                continue
+            src = h[1] if len(h) > 1 else "app"
+            same = [i for i, (t, _) in enumerate(out) if t == int(h[0])]
+            if not same:
+                out.append((int(h[0]), src))
+            elif src == "auto":  # copies disagree: "auto" wins (see index.html mergeHistory)
+                out[same[0]] = (int(h[0]), "auto")
     return edits
 
 

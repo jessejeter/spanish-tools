@@ -1,0 +1,24 @@
+name: Update actual Gemini costs
+
+# Copies the daily Gemini cost from the Cloud Billing export (BigQuery) to the
+# sheet's "Actual costs" tab. Also runs as part of the nightly sync.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  costs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install google-auth google-api-python-client requests
+      - name: Update actual costs
+        env:
+          GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
+        run: python -u actual_costs.py

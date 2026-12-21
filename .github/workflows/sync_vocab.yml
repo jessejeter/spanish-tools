@@ -117,6 +117,14 @@ jobs:
           GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
         run: python -u refresh_examples.py
 
+      # Real Gemini costs from the Cloud Billing export, for the Costs page
+      - name: Update actual costs
+        if: steps.guard.outputs.skip != 'true'
+        continue-on-error: true
+        env:
+          GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
+        run: python -u actual_costs.py
+
       - name: Commit le check record
         if: steps.guard.outputs.skip != 'true'
         continue-on-error: true

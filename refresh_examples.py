@@ -38,7 +38,8 @@ from analyze_vocab import (
 from le_check import card_id, read_display_record
 
 DONE_FILE = Path(__file__).parent / "examples_done.json"
-SAMPLE_RE = re.compile(r"^(Sample sentence:[ \t]*)(.*)$", re.MULTILINE)
+# The sentence follows its label on the same line or on the next one
+SAMPLE_RE = re.compile(r"^(Sample sentence:[ \t]*(?:\n[ \t]*)?)(\S.*)$", re.MULTILINE)
 
 
 def make_example_prompt(card, shown, sentence):
@@ -66,7 +67,9 @@ Does the sentence show the pattern the card now teaches? Check what the card sho
 - "(algo)", "(+ infinitivo)": include that part.
 
 If the current sentence already shows the pattern naturally and keeps the card's meaning
-(read the English and the note), keep it. Otherwise write one new sentence that does:
+(read the English and the note), keep it. A sentence with me, te, nos or les in place of
+le already shows the pattern ("Me cuesta madrugar" is fine for "(a alguien) costarle").
+Most sentences that already have the pronoun or the preposition should be kept. Otherwise write one new sentence that does:
 natural, everyday Spanish as spoken in Mexico, the same meaning as the card, about 8 to
 16 words, Spanish only, no translation, no quotation marks.
 

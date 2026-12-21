@@ -153,6 +153,9 @@ body {
 .stats-today .stat-card.highlight { background: rgba(240, 192, 64, 0.12); box-shadow: inset 0 0 0 1px rgba(240, 192, 64, 0.35); }
 .stats-today .stat-card.highlight .stat-value { color: var(--yellow); }
 
+button.stat-card.waa-reveal { border: none; font: inherit; text-align: left; color: inherit; cursor: pointer; width: 100%; }
+button.stat-card.waa-reveal:active { opacity: 0.6; }
+
 .stat-label {
   font-size: 11px;
   color: var(--text-dim);
@@ -271,10 +274,10 @@ a.stat-card:active { opacity: 0.6; }
       <div class="stat-value" id="s-time-today">—</div>
       <div class="stat-label">Time Today</div>
     </div>
-    <div class="stat-card">
-      <div class="stat-value" id="s-waa-today">—</div>
-      <div class="stat-label">WAA Today</div>
-    </div>
+    <button class="stat-card waa-reveal" id="waa-today-card" type="button" aria-pressed="false">
+      <div class="stat-value dim" id="s-waa-today">••</div>
+      <div class="stat-label">WAA Today · tap</div>
+    </button>
     <div class="stat-card">
       <div class="stat-value" id="s-reviews-today">—</div>
       <div class="stat-label">Reviews Today</div>
@@ -1277,9 +1280,16 @@ async function main() {
     };
     document.getElementById('s-time-today').textContent = fmtHMS(secsByDate[today] || 0);
     const waaToday = waaOn(srs, today);
+    // Hidden until tapped (tap again to hide)
     const waaEl = document.getElementById('s-waa-today');
-    waaEl.textContent = (waaToday > 0 ? '+' : '') + waaToday.toFixed(1);
-    waaEl.style.color = waaToday >= 0 ? 'var(--green)' : 'var(--accent)';
+    const waaCard = document.getElementById('waa-today-card');
+    waaCard.onclick = () => {
+      const show = waaCard.getAttribute('aria-pressed') !== 'true';
+      waaCard.setAttribute('aria-pressed', String(show));
+      waaEl.textContent = show ? (waaToday > 0 ? '+' : '') + waaToday.toFixed(1) : '••';
+      waaEl.classList.toggle('dim', !show);
+      waaEl.style.color = show ? (waaToday >= 0 ? 'var(--green)' : 'var(--accent)') : '';
+    };
     document.getElementById('s-reviews-today').textContent = reviewsByDate[today] || 0;
     if (estTotalSecs > 0) {
       document.getElementById('s-total-time-est').textContent = `incl. ~${fmtHM(estTotalSecs)} est.`;

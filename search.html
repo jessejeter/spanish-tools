@@ -517,14 +517,16 @@ function originalSense(card) {
   return card.transCtx ? `${sense} (${card.transCtx})` : sense;
 }
 function displaySpanish(card) { return getDisplayEdits()[card.id]?.spanish || card.spanish; }
-function displayEnglish(card) { return getDisplayEdits()[card.id]?.english || card.english; }
+// One meaning per card: a dictionary English with two glosses shows only the first
+function firstGloss(text) { return (text || '').split(';')[0].trim(); }
+function displayEnglish(card) { return getDisplayEdits()[card.id]?.english || firstGloss(card.english); }
 function displaySense(card)   { return getDisplayEdits()[card.id]?.sense || originalSense(card); }
 
 function openEditCard() {
   if (!detailCard) return;
   const e = getDisplayEdits()[detailCard.id] || {};
   document.getElementById('edit-spanish').value = e.spanish || detailCard.spanish;
-  document.getElementById('edit-english').value = e.english || detailCard.english;
+  document.getElementById('edit-english').value = e.english || firstGloss(detailCard.english);
   document.getElementById('edit-sense').value = e.sense || originalSense(detailCard);
   document.getElementById('edit-spanish-orig').textContent = 'Original: ' + detailCard.spanish;
   document.getElementById('edit-english-orig').textContent = 'Original: ' + detailCard.english;
@@ -542,7 +544,7 @@ function setDisplayEdit(spanish, english, sense) {
   const edits = getDisplayEdits();
   // Blank or unchanged fields fall back to the sheet's text
   if (spanish === card.spanish) spanish = '';
-  if (english === card.english) english = '';
+  if (english === card.english || english === firstGloss(card.english)) english = '';
   if (sense === originalSense(card)) sense = '';
   // Keep a blank entry (rather than deleting) so a reset syncs to other devices
   if (spanish || english || sense || edits[card.id]) {

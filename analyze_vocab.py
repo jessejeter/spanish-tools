@@ -839,7 +839,7 @@ Return JSON with exactly these keys:
   if the meaning needs it; idioms in their usual citation form (e.g. "no tener pelos en
   la lengua"); optional parts in parentheses, e.g. "apuntarse (a algo)". For grammar
   patterns, a short template in Spanish, e.g. "llevar + [tiempo] + gerundio".
-- "english": a concise, natural English equivalent, like a dictionary headword
+- "english": ONE concise, natural English equivalent (never two glosses joined by ";"), like a dictionary headword
   ("to take a dip", "hill"). For grammar patterns, the English template
   ("to have been doing (for [time])"). If the note draws a distinction or nuance
   (often why the learner wrote it: telling near-synonyms apart), keep it here in a

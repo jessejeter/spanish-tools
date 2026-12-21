@@ -745,8 +745,14 @@ function displaySpanish(card) {
   return getDisplayEdits()[card.id]?.spanish || card.spanish;
 }
 
+// One meaning per card: a dictionary English with two glosses ("to find difficult; to
+// struggle with") shows only the first
+function firstGloss(text) {
+  return (text || '').split(';')[0].trim();
+}
+
 function displayEnglish(card) {
-  return getDisplayEdits()[card.id]?.english || card.english;
+  return getDisplayEdits()[card.id]?.english || firstGloss(card.english);
 }
 
 // The note under the English word: the sheet's sense, with its context in brackets
@@ -776,7 +782,7 @@ function openEditCard() {
   if (!currentCard) return;
   const e = getDisplayEdits()[currentCard.id] || {};
   document.getElementById('edit-spanish').value = e.spanish || currentCard.spanish;
-  document.getElementById('edit-english').value = e.english || currentCard.english;
+  document.getElementById('edit-english').value = e.english || firstGloss(currentCard.english);
   document.getElementById('edit-spanish-orig').textContent = 'Original: ' + currentCard.spanish;
   document.getElementById('edit-english-orig').textContent = 'Original: ' + currentCard.english;
   document.getElementById('edit-sense').value = e.sense || originalSense(currentCard);
@@ -793,7 +799,7 @@ function setDisplayEdit(spanish, english, sense) {
   const edits = getDisplayEdits();
   // Blank or unchanged fields fall back to the sheet's text
   if (spanish === currentCard.spanish) spanish = '';
-  if (english === currentCard.english) english = '';
+  if (english === currentCard.english || english === firstGloss(currentCard.english)) english = '';
   if (sense === originalSense(currentCard)) sense = '';
   // Keep a blank entry (rather than deleting) so a reset syncs to other devices
   if (spanish || english || sense || edits[currentCard.id]) {

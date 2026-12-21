@@ -130,6 +130,8 @@ Then give the card text in these exact formats:
 - In every format, if the English ends in a preposition that needs an object ("for",
   "to", "with", "about", "in", "on"), add "(something)" or "(someone)" after it, and the
   matching "(algo)" or "(alguien)" in the Spanish.
+- English is one meaning only: never two glosses joined by ";" (not "to find difficult;
+  to struggle with"). If the card's English has two, keep the first.
 - feelings and none: leave spanish and english empty.
 
 Reply with JSON only:
@@ -199,6 +201,8 @@ Do NOT change the card (answer change false) when:
 - You would have to change the meaning, the words already on the card, or swap in a
   different expression. Keep every word of the card in the same order and only add.
 - You are unsure. Most cards need no change.
+
+English is one meaning only: never two glosses joined by ";".
 
 Reply with JSON only:
 {{"change": true or false, "spanish": "...", "english": "..."}}

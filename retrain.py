@@ -82,13 +82,16 @@ def fetch_srs(url: str, retries: int = 3, timeout: int = 60) -> dict:
 #   5: log1p(days_since_first_review)  — how long the word has been studied
 #   6: changed_since_last_review       — 1 if the card's text was edited after
 #                                        the previous review (a card being relearned)
+#   7: changed_outside_app             — 1 if one of those edits was made outside the
+#                                        app (nightly check, Claude), not by the learner
 # ---------------------------------------------------------------------------
 
-N_FEATURES = 7
+N_FEATURES = 8
 
 
 def card_edit_times(all_srs: dict) -> dict:
-    """{srs key: [edit time (ms), ...]} from the app's display edits (the __display__ record).
+    """{srs key: [(edit time (ms), "app" | "auto"), ...]} from the app's display edits
+    (the __display__ record; each entry's "h" history, else its latest edit as "app").
     Edits are stored per card id ("spanish: english"); the meaning that owns a legacy
     Spanish-only review record (srs_keys.json) is keyed by its Spanish word."""
     try:
@@ -98,23 +101,29 @@ def card_edit_times(all_srs: dict) -> dict:
     key_for_id = {card_id: spanish for spanish, card_id in owners.items()}
     edits = {}
     for e in (all_srs.get("__display__") or {}).get("reviews") or []:
-        if isinstance(e, dict) and e.get("id") and e.get("t"):
-            edits.setdefault(key_for_id.get(e["id"], e["id"]), []).append(int(e["t"]))
+        if not (isinstance(e, dict) and e.get("id")):
+            continue
+        hist = e.get("h") if isinstance(e.get("h"), list) else ([[e["t"], "app"]] if e.get("t") else [])
+        out = edits.setdefault(key_for_id.get(e["id"], e["id"]), [])
+        for h in hist:
+            if isinstance(h, list) and h and h[0] and all(h[0] != t for t, _ in out):
+                out.append((int(h[0]), h[1] if len(h) > 1 else "app"))
     return edits
 
 
 REVIEW_TZ = ZoneInfo("America/New_York")  # review dates are the phone's local time, no offset
 
 
-def changed_between(edit_times: list, start: datetime, end: datetime) -> float:
-    """1.0 if any edit falls after start and at or before end. Edit times are UTC
-    milliseconds; review dates without an offset are read as Eastern time."""
+def changed_between(edit_times: list, start: datetime, end: datetime) -> list:
+    """[any edit, an edit made outside the app] after start and at or before end, as
+    0/1. Edit times are UTC ms; review dates without an offset are read as Eastern."""
     if start.tzinfo is None:
         start = start.replace(tzinfo=REVIEW_TZ)
     if end.tzinfo is None:
         end = end.replace(tzinfo=REVIEW_TZ)
     s, e = start.timestamp() * 1000, end.timestamp() * 1000
-    return 1.0 if any(s < t <= e for t in edit_times) else 0.0
+    hits = [src for t, src in edit_times if s < t <= e]
+    return [1.0 if hits else 0.0, 1.0 if "auto" in hits else 0.0]
 
 
 def build_dataset(srs: dict, edits: dict | None = None) -> list[tuple[list[float], int]]:
@@ -153,7 +162,7 @@ def build_dataset(srs: dict, edits: dict | None = None) -> list[tuple[list[float
                 accuracy,
                 math.log1p(n_total),
                 math.log1p(days_since_first),
-                changed_between(edit_times, prev_date, curr_date),
+                *changed_between(edit_times, prev_date, curr_date),
             ]
             label = 1 if curr.get("passed") else 0
             rows.append((features, label))
@@ -213,6 +222,7 @@ def train(rows: list, name: str) -> dict:
             "log1p_n_reviews",
             "log1p_days_since_first",
             "changed_since_last_review",
+            "changed_outside_app",
         ],
         # Top level holds the first member so older cached pages still work;
         # current pages average everything in "ensemble".
@@ -255,7 +265,8 @@ def main():
 
         rows = build_dataset(srs, edits)
         print(f"  built {len(rows)} training rows "
-              f"({sum(1 for r in rows if r[0][6])} right after a card change)")
+              f"({sum(1 for r in rows if r[0][6])} right after a card change, "
+              f"{sum(1 for r in rows if r[0][7])} of them made outside the app)")
 
         if len(rows) < MIN_SAMPLES:
             print(f"  too few samples (need {MIN_SAMPLES}), skipping")

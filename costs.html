@@ -45,6 +45,7 @@ body {
 .alerts { padding: 8px 16px 0; display: flex; flex-direction: column; gap: 8px; }
 .alert-row { background: var(--surface); border-radius: 10px; padding: 12px 14px; border-left: 4px solid var(--yellow); font-size: 13px; line-height: 1.4; }
 .alert-row.critical { border-left-color: var(--accent); }
+.alert-row.info { border-left-color: #6fa8ff; }
 .alert-row b { display: block; margin-bottom: 2px; }
 .alert-row a { color: var(--yellow); }
 .alert-none { font-size: 13px; color: var(--text-dim); padding: 4px 0; }
@@ -166,7 +167,7 @@ function renderAlerts(alerts) {
     const d = document.createElement('div');
     d.className = 'alert-row ' + a.level;
     const b = document.createElement('b');
-    b.textContent = (a.level === 'critical' ? '⛔ ' : '⚠️ ') + a.title;
+    b.textContent = (a.level === 'critical' ? '⛔ ' : a.level === 'info' ? 'ℹ️ ' : '⚠️ ') + a.title;
     d.append(b, a.body);
     if (a.link) {
       const l = document.createElement('a');
@@ -191,7 +192,7 @@ async function load() {
   document.getElementById('limit').textContent = COST_DAILY_LIMIT;
 
   const daily = dailyTotals(rows);
-  const actual = await fetchActual();
+  const [actual, overrides] = await Promise.all([fetchActual(), fetchOverrides()]);
   const actualDays = Object.keys(actual).sort();
   const today = etDateStr();
   const sumSince = from => Object.entries(daily).filter(([d]) => d >= from).reduce((s, [, v]) => s + v, 0);
@@ -199,11 +200,12 @@ async function load() {
   // Tiles
   const todayCost = daily[today] || 0;
   document.getElementById('s-today').textContent = fmtCost(todayCost);
-  const pct = Math.min(100, todayCost / COST_DAILY_LIMIT * 100);
+  const todayLimit = limitFor(today, overrides);
+  const pct = Math.min(100, todayCost / todayLimit * 100);
   const meter = document.getElementById('s-today-meter');
   meter.style.width = pct + '%';
   meter.className = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : '';
-  document.getElementById('s-today-sub').textContent = `${Math.round(pct)}% of $${COST_DAILY_LIMIT} limit`;
+  document.getElementById('s-today-sub').textContent = `${Math.round(pct)}% of $${todayLimit} limit` + (overrides[today] ? ' (raised for today)' : '');
 
   const month = today.slice(0, 7);
   const monthCost = sumSince(month + '-01');
@@ -230,6 +232,10 @@ async function load() {
   for (let d = start; d <= today; d = shiftDate(d, 1)) days.push(d);
   const dailyChart = barChart(document.getElementById('chart-daily'), days, days.map(d => +(daily[d] || 0).toFixed(4)),
            { tickLabel: l => l.slice(5) });
+  // Days with a planned limit raise say so in their tooltip
+  dailyChart.options.plugins.tooltip.callbacks.footer =
+    items => overrides[items[0]?.label] ? `Limit raised to $${overrides[items[0].label].limit} (planned)` : '';
+  dailyChart.update();
   if (actualDays.length) {
     // Google's billed cost per day, as a line over the estimate bars
     dailyChart.data.datasets[0].label = 'Estimated';
@@ -276,7 +282,7 @@ async function load() {
     tbody.append(tr);
   }
 
-  renderAlerts(computeCostAlerts(rows, actual));
+  renderAlerts(computeCostAlerts(rows, actual, overrides));
 }
 
 load();

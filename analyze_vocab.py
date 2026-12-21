@@ -43,6 +43,23 @@ MAX_RETRIES = 5  # retry on rate limit errors
 # Change it in GitHub: Settings > Secrets and variables > Actions > Variables,
 # GEMINI_DAILY_BUDGET_USD (blank = $5)
 DAILY_BUDGET_USD = float(os.environ.get("GEMINI_DAILY_BUDGET_USD") or 5.00)
+# One-off raises for a single day (ET), each with a note the app's Costs page shows:
+# budget_overrides.json {"YYYY-MM-DD": {"limit": 10, "note": "...", "max_cards": 300}}
+# ("max_cards": how many edited cards refresh_examples.py may handle that night).
+BUDGET_OVERRIDES_FILE = Path(__file__).parent / "budget_overrides.json"
+
+
+def budget_override(day=None):
+    """Today's (ET) entry in budget_overrides.json, or {}."""
+    day = day or datetime.now(EASTERN).strftime("%Y-%m-%d")
+    try:
+        return json.loads(BUDGET_OVERRIDES_FILE.read_text(encoding="utf-8")).get(day) or {}
+    except (OSError, ValueError):
+        return {}
+
+
+if budget_override().get("limit"):
+    DAILY_BUDGET_USD = float(budget_override()["limit"])
 USAGE_SHEET = "Usage"
 USAGE_HEADER = ["Time (ET)", "Date (ET)", "Job", "Model", "Calls", "Input tokens",
                 "Output tokens", "Thinking tokens", "Est. cost (USD)", "Note"]

@@ -26,6 +26,7 @@ from pathlib import Path
 
 from analyze_vocab import (
     BudgetExceeded,
+    budget_override,
     RATE_LIMIT_DELAY,
     SPREADSHEET_ID,
     call_gemini,
@@ -40,7 +41,9 @@ from analyze_vocab import (
 from le_check import card_id, read_display_record
 
 DONE_FILE = Path(__file__).parent / "examples_done.json"
-MAX_PER_RUN = 60  # a big backlog (e.g. after a batch of edits) spreads over several nights
+# A big backlog (e.g. after a batch of edits) spreads over several nights, unless
+# budget_overrides.json raises it for one night
+MAX_PER_RUN = int(budget_override().get("max_cards") or 60)
 # The sentence follows its label on the same line or on the next one
 SAMPLE_RE = re.compile(r"^(Sample sentence:[ \t]*(?:\n[ \t]*)?)(\S.*)$", re.MULTILINE)
 

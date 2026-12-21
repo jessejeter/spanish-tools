@@ -58,6 +58,19 @@ async function fetchActual() {
   } catch { return {}; }
 }
 
+// One-off limit raises with a note (budget_overrides.json, also read by analyze_vocab.py):
+// {"YYYY-MM-DD": {"limit": 10, "note": "..."}}
+async function fetchOverrides() {
+  try {
+    const res = await fetch('budget_overrides.json?t=' + Date.now(), { cache: 'no-store' });
+    return res.ok ? await res.json() : {};
+  } catch { return {}; }
+}
+
+function limitFor(day, overrides = {}) {
+  return Number(overrides[day]?.limit) || COST_DAILY_LIMIT;
+}
+
 function dailyTotals(rows) {
   const by = {};
   for (const r of rows) by[r.date] = (by[r.date] || 0) + r.cost;
@@ -77,7 +90,7 @@ function shiftDate(dateStr, days) {
 }
 
 // Each alert has a stable id, so dismissing it hides it until something new happens.
-function computeCostAlerts(rows, actual = {}) {
+function computeCostAlerts(rows, actual = {}, overrides = {}) {
   const alerts = [];
   const today = etDateStr();
   const yesterday = shiftDate(today, -1);
@@ -94,8 +107,8 @@ function computeCostAlerts(rows, actual = {}) {
         id: 'blocked:' + lastBlock.time, level: 'critical',
         title: 'Gemini run waiting for approval',
         body: lastBlock.note.startsWith('stopped')
-          ? `"${lastBlock.job}" stopped at the $${COST_DAILY_LIMIT}/day limit on ${lastBlock.date}. The rest waits for the next run.`
-          : `${what} was held back on ${lastBlock.date} because it would pass the $${COST_DAILY_LIMIT}/day limit.`,
+          ? `"${lastBlock.job}" stopped at the $${limitFor(lastBlock.date, overrides)}/day limit on ${lastBlock.date}. The rest waits for the next run.`
+          : `${what} was held back on ${lastBlock.date} because it would pass the $${limitFor(lastBlock.date, overrides)}/day limit.`,
         link: COST_ISSUES_URL, linkText: 'Approve on GitHub',
       });
     }
@@ -103,11 +116,11 @@ function computeCostAlerts(rows, actual = {}) {
 
   // 2. Today is close to the daily limit
   const todayCost = daily[today] || 0;
-  if (todayCost >= 0.8 * COST_DAILY_LIMIT) {
+  if (todayCost >= 0.8 * limitFor(today, overrides) && !overrides[today]) {
     alerts.push({
       id: 'near-limit:' + today, level: 'warning',
       title: 'Close to today\'s Gemini limit',
-      body: `About ${fmtUSD(todayCost)} spent today, of the $${COST_DAILY_LIMIT} limit. Further runs today will ask first.`,
+      body: `About ${fmtUSD(todayCost)} spent today, of the $${limitFor(today, overrides)} limit. Further runs today will ask first.`,
     });
   }
 
@@ -116,7 +129,8 @@ function computeCostAlerts(rows, actual = {}) {
     const cost = daily[day] || 0;
     const prior = Object.entries(daily).filter(([d]) => d < day && d >= shiftDate(day, -30)).map(([, v]) => v);
     const usual = median(prior);
-    if (cost >= COST_SPIKE_MIN && cost >= COST_SPIKE_FACTOR * usual) {
+    // Days with a planned raise are expected to cost more
+    if (!overrides[day] && cost >= COST_SPIKE_MIN && cost >= COST_SPIKE_FACTOR * usual) {
       alerts.push({
         id: 'spike:' + day, level: 'warning',
         title: 'Gemini spending jumped',
@@ -137,6 +151,16 @@ function computeCostAlerts(rows, actual = {}) {
       body: `About ${fmtUSD(monthCost)} so far this month (alert at $${COST_MONTHLY_ALERT}).`,
     });
   }
+  // Planned one-off raises (shown on the Costs page, never as a pop-up)
+  for (const [day, o] of Object.entries(overrides).sort()) {
+    if (day < shiftDate(today, -6) || day > shiftDate(today, 1)) continue;
+    alerts.push({
+      id: 'override:' + day, level: 'info',
+      title: `${day === today ? 'Today' : day > today ? 'Tonight (' + day + ')' : day}: limit raised to $${o.limit}`,
+      body: o.note || '',
+    });
+  }
+
   // 5. Estimates and Google's actual costs disagree (last 14 days that have both)
   const days = Object.keys(actual).filter(d => d >= shiftDate(today, -14) && (daily[d] || 0) > 0);
   const est = days.reduce((s, d) => s + daily[d], 0), act = days.reduce((s, d) => s + actual[d].cost, 0);
@@ -165,9 +189,10 @@ function dismissAlert(id) {
 async function showCostAlerts() {
   let rows;
   try { rows = await fetchUsage(); } catch { return []; }
-  const alerts = computeCostAlerts(rows, await fetchActual());
+  const [actual, overrides] = await Promise.all([fetchActual(), fetchOverrides()]);
+  const alerts = computeCostAlerts(rows, actual, overrides);
   const dismissed = new Set(getDismissedAlerts());
-  const queue = alerts.filter(a => !dismissed.has(a.id));
+  const queue = alerts.filter(a => a.level !== 'info' && !dismissed.has(a.id));
   showNextCostAlert(queue);
   return alerts;
 }

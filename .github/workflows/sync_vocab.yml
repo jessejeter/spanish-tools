@@ -105,8 +105,8 @@ jobs:
           GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
         run: python -u le_check.py
 
-      # Edited cards get a sample sentence that shows the form the card now teaches
-      - name: Refresh sample sentences of edited cards
+      # Edited cards get their analysis rewritten for the card as it now reads
+      - name: Rewrite the analysis of edited cards
         if: steps.guard.outputs.skip != 'true'
         continue-on-error: true
         env:

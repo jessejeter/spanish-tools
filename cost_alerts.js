@@ -38,6 +38,26 @@ async function fetchUsage() {
   }).filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r.date));
 }
 
+// Actual daily Gemini cost from Google's billing export ("Actual costs" tab, written by
+// actual_costs.py). {date: {cost, net}}; empty until the export has data.
+const ACTUAL_URL = `https://docs.google.com/spreadsheets/d/${COST_SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent('Actual costs')}&headers=1`;
+const COST_DRIFT_FACTOR = 1.5;   // alert when estimate and actual differ by more than this ratio
+async function fetchActual() {
+  try {
+    const res = await fetch(ACTUAL_URL + '&t=' + Date.now(), { cache: 'no-store' });
+    const m = (await res.text()).match(/google\.visualization\.Query\.setResponse\(({.*})\)/s);
+    const data = m && JSON.parse(m[1]);
+    if (!data || data.status === 'error') return {};
+    const out = {};
+    for (const r of data.table.rows) {
+      const c = r.c.map(x => (x && x.v != null) ? x.v : '');
+      const day = String(c[0]).slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(day)) out[day] = { cost: Number(c[1]) || 0, net: Number(c[3]) || 0 };
+    }
+    return out;
+  } catch { return {}; }
+}
+
 function dailyTotals(rows) {
   const by = {};
   for (const r of rows) by[r.date] = (by[r.date] || 0) + r.cost;
@@ -57,7 +77,7 @@ function shiftDate(dateStr, days) {
 }
 
 // Each alert has a stable id, so dismissing it hides it until something new happens.
-function computeCostAlerts(rows) {
+function computeCostAlerts(rows, actual = {}) {
   const alerts = [];
   const today = etDateStr();
   const yesterday = shiftDate(today, -1);
@@ -117,6 +137,18 @@ function computeCostAlerts(rows) {
       body: `About ${fmtUSD(monthCost)} so far this month (alert at $${COST_MONTHLY_ALERT}).`,
     });
   }
+  // 5. Estimates and Google's actual costs disagree (last 14 days that have both)
+  const days = Object.keys(actual).filter(d => d >= shiftDate(today, -14) && (daily[d] || 0) > 0);
+  const est = days.reduce((s, d) => s + daily[d], 0), act = days.reduce((s, d) => s + actual[d].cost, 0);
+  if (days.length >= 3 && Math.max(est, act) >= 1 &&
+      Math.max(est, act) > COST_DRIFT_FACTOR * Math.max(Math.min(est, act), 0.01)) {
+    alerts.push({
+      id: 'drift:' + days[days.length - 1], level: 'warning',
+      title: 'Cost estimates are off',
+      body: `Over the last ${days.length} days with data, the app estimated ${fmtUSD(est)} and Google billed ${fmtUSD(act)}. ` +
+        'The prices used for estimates (and the daily limit check) may need updating.',
+    });
+  }
   return alerts;
 }
 
@@ -133,7 +165,7 @@ function dismissAlert(id) {
 async function showCostAlerts() {
   let rows;
   try { rows = await fetchUsage(); } catch { return []; }
-  const alerts = computeCostAlerts(rows);
+  const alerts = computeCostAlerts(rows, await fetchActual());
   const dismissed = new Set(getDismissedAlerts());
   const queue = alerts.filter(a => !dismissed.has(a.id));
   showNextCostAlert(queue);

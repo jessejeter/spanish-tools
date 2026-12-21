@@ -271,6 +271,14 @@ a.stat-card:active { opacity: 0.6; }
       <div class="stat-value" id="s-time-today">—</div>
       <div class="stat-label">Time Today</div>
     </div>
+    <div class="stat-card">
+      <div class="stat-value" id="s-waa-today">—</div>
+      <div class="stat-label">WAA Today</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="s-reviews-today">—</div>
+      <div class="stat-label">Reviews Today</div>
+    </div>
   </div>
 
   <div class="chart-section">
@@ -509,6 +517,21 @@ function getPRecallAt(data, refTime, key = null) {
     prevDate = r.date;
   }
   return Math.pow(2, -daysSinceLast / h);
+}
+
+// Words above average on a day: for each review that day, (passed ? 1 : 0) minus the
+// model's P(recall) just before it. Same as the flashcard page's daily WAA.
+function waaOn(srs, day) {
+  let total = 0;
+  for (const [key, data] of Object.entries(srs)) {
+    if (key.startsWith('__')) continue;
+    for (const r of data.reviews || []) {
+      if (!r.date?.startsWith(day)) continue;
+      const p = getPRecallAt(data, new Date(r.date).getTime(), key);
+      if (p !== null) total += (r.passed ? 1 : 0) - p;
+    }
+  }
+  return total;
 }
 
 function getPRecall(data, key = null) {
@@ -1253,6 +1276,11 @@ async function main() {
       return h ? `${h}h ${m}m ${sec}s` : `${m}m ${sec}s`;
     };
     document.getElementById('s-time-today').textContent = fmtHMS(secsByDate[today] || 0);
+    const waaToday = waaOn(srs, today);
+    const waaEl = document.getElementById('s-waa-today');
+    waaEl.textContent = (waaToday > 0 ? '+' : '') + waaToday.toFixed(1);
+    waaEl.style.color = waaToday >= 0 ? 'var(--green)' : 'var(--accent)';
+    document.getElementById('s-reviews-today').textContent = reviewsByDate[today] || 0;
     if (estTotalSecs > 0) {
       document.getElementById('s-total-time-est').textContent = `incl. ~${fmtHM(estTotalSecs)} est.`;
     }
@@ -1467,6 +1495,8 @@ async function main() {
     } else {
       try { timeHistory = JSON.parse(localStorage.getItem(DAY_TIMER_HISTORY_KEY)) || {}; } catch {}
     }
+    // Time this device hasn't synced yet (today's, mostly) counts too, as in the Time Today tile
+    for (const [d, secs] of Object.entries(secsByDate)) timeHistory[d] = Math.max(timeHistory[d] || 0, secs);
 
     // Estimated minutes for days the timer has nothing for (drawn in a lighter color)
     const estMinutesByDate = {};
@@ -1574,6 +1604,8 @@ async function main() {
     const DAILY_WAA_KEY = 'spanish-flashcards-daily-waa';
     let waaHistory = {};
     try { waaHistory = JSON.parse(localStorage.getItem(DAILY_WAA_KEY)) || {}; } catch {}
+    // Today's WAA from today's reviews and the current model, as the flashcard page does
+    waaHistory[today] = waaOn(srs, today);
 
     if (Object.keys(waaHistory).length > 0) {
       const waaLabels = dateRange(globalStart, today);

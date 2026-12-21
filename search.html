@@ -498,9 +498,18 @@ async function pushDisplayEdits() {
   }).catch(e => console.warn('Display edits save failed:', e));
 }
 
+// Dictionary hints about which preposition or word type follows ('used with "con"',
+// 'often used with "a" or "para"', 'used with adjectives') are left off the card:
+// the card's Spanish shows its own shape.
+const USED_WITH_RE = /(^|;)\s*(?:often |usually |generally |sometimes )?used with (?:"[^"]*"(?:\s*(?:,|or|and)\s*"[^"]*")*|an? [a-z]+|[a-z]+s)\s*(?=;|$)/gi;
+function stripUsedWith(text) {
+  return text.replace(USED_WITH_RE, '$1').split(';').map(s => s.trim()).filter(Boolean).join('; ');
+}
+
 function originalSense(card) {
-  if (!card.sense) return '';
-  return card.transCtx ? `${card.sense} (${card.transCtx})` : card.sense;
+  const sense = stripUsedWith(card.sense || '');
+  if (!sense) return '';
+  return card.transCtx ? `${sense} (${card.transCtx})` : sense;
 }
 function displaySpanish(card) { return getDisplayEdits()[card.id]?.spanish || card.spanish; }
 function displayEnglish(card) { return getDisplayEdits()[card.id]?.english || card.english; }

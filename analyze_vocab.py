@@ -833,7 +833,8 @@ Return JSON with exactly these keys:
   interjection, grammar pattern.
 - "sense": a 2-6 word English gloss that pins down which meaning this is (e.g. "small
   rounded hill", "to remove by force", "Caribbean usage"). Must add information beyond
-  "english"; never repeat it. "" if nothing to add.
+  "english"; never repeat it. "" if nothing to add. Never a grammar hint such as
+  'used with "con"' or 'used with adjectives': prepositions belong in "spanish".
 - "flag": "" unless the learner's note has a real problem. Only flag when: their Spanish
   is wrong or doesn't mean what they wrote (e.g. an idiom that needs "no"), their Spanish
   is grammatical but not what native speakers would normally say for that meaning (give

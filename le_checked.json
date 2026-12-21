@@ -168,6 +168,10 @@
  "ahogarse: to choke": {
   "kind": "seeded"
  },
+ "ahondar (en algo): to delve into (something) (formal)": {
+  "date": "2026-12-21",
+  "kind": "none"
+ },
  "ahorcarse: to hang oneself": {
   "kind": "seeded"
  },
@@ -1144,6 +1148,10 @@
  },
  "entristecer: to make sad": {
   "kind": "seeded"
+ },
+ "entumecerse: to go numb": {
+  "date": "2026-12-21",
+  "kind": "none"
  },
  "envenenar: to poison": {
   "kind": "seeded"
@@ -2455,6 +2463,10 @@
  },
  "vendar: to bandage": {
   "kind": "seeded"
+ },
+ "verse bien: to look good": {
+  "date": "2026-12-21",
+  "kind": "none"
  },
  "verse: to see oneself": {
   "kind": "seeded"

@@ -54,7 +54,7 @@ GEMINI_PRICES = {
     "gemini-3.8-flash": (0.75, 3.75),
     "gemini-2.5-flash": (0.30, 2.50),
 }
-EST_TOKENS_PER_CALL = (1200, 2500)  # (input, output+thinking), measured ~1000 / ~1600 with Pro
+EST_TOKENS_PER_CALL = (1000, 1500)  # (input, output+thinking); real use averaged ~800 / ~1000 (Dec 2026)
 
 
 class BudgetExceeded(Exception):

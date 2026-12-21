@@ -352,7 +352,8 @@ def main(preview=None):
                 if en == card["english"]:
                     en = ""
                 sense = ""
-                record["reviews"].append({"id": cid, "spanish": sp, "english": en, "sense": sense, "t": now_ms})
+                record["reviews"].append({"id": cid, "spanish": sp, "english": en, "sense": sense,
+                                          "t": now_ms, "h": [[now_ms, "auto"]]})
                 added += 1
                 entry.update({k: v for k, v in (("spanish", sp), ("english", en), ("sense", sense)) if v})
         checked[cid] = entry

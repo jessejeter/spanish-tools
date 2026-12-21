@@ -38,6 +38,7 @@ from analyze_vocab import (
 from le_check import card_id, read_display_record
 
 DONE_FILE = Path(__file__).parent / "examples_done.json"
+MAX_PER_RUN = 60  # a big backlog (e.g. after a batch of edits) spreads over several nights
 # The sentence follows its label on the same line or on the next one
 SAMPLE_RE = re.compile(r"^(Sample sentence:[ \t]*(?:\n[ \t]*)?)(\S.*)$", re.MULTILINE)
 
@@ -139,6 +140,9 @@ def main(preview=None):
                      "shown": shown, "analysis": s2[1], "sentence": m.group(2).strip() if m else ""})
 
     print(f"{len(todo)} edited cards to check")
+    if preview is None and len(todo) > MAX_PER_RUN:
+        print(f"  doing {MAX_PER_RUN} tonight; the rest on the next nights")
+        todo = todo[:MAX_PER_RUN]
     if not todo or not preflight(len(todo), f"Checking {len(todo)} sample sentences"):
         return
 

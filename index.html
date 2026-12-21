@@ -663,23 +663,25 @@ function saveDisplayEdits(edits) {
   _editTimes = null;
 }
 
-// When each card's text was last edited (ms), keyed like its review history (card.key).
-// The model uses it ("changed since last review"), and the card front shows a note.
+// Each card's edits ([time (ms), "app" | "auto"]), keyed like its review history (card.key).
+// The model uses them ("changed since last review", and whether the change came from
+// outside the app), the card front shows a note, and the timeline marks them.
 let _editTimes = null;
-function cardEditTime(key) {
-  if (!key) return 0;
+function cardEdits(key) {
+  if (!key) return [];
   if (!_editTimes) {
     const edits = getDisplayEdits();
     _editTimes = {};
-    for (const c of allCards) if (edits[c.id]?.t) _editTimes[c.key] = edits[c.id].t;
+    for (const c of allCards) if (edits[c.id]) _editTimes[c.key] = editHistory(edits[c.id]);
   }
-  return _editTimes[key] || 0;
+  return _editTimes[key] || [];
 }
 
-// 1 if the card was edited after `sinceIso` (and, if given, at or before `untilMs`)
-function changedSince(key, sinceIso, untilMs = Infinity) {
-  const t = cardEditTime(key);
-  return t && t > new Date(sinceIso).getTime() && t <= untilMs ? 1 : 0;
+// [any edit, an edit made outside the app] after `sinceIso` and at or before `untilMs`
+function changesSince(key, sinceIso, untilMs = Infinity) {
+  const from = new Date(sinceIso).getTime();
+  const hits = cardEdits(key).filter(([t]) => t > from && t <= untilMs);
+  return [hits.length ? 1 : 0, hits.some(([, src]) => src === 'auto') ? 1 : 0];
 }
 
 // The push replaces the whole remote record, so first take in any remote edits
@@ -700,21 +702,35 @@ function mergeDisplayEdits(remoteReviews) {
   if (absorbRemoteDisplayEdits(remoteReviews)) pushDisplayEdits();
 }
 
-// Merge remote edits into local storage (newest t wins per card).
+// Each edit keeps its history: h = [[time (ms), "app" | "auto"], ...]. "app" is an edit
+// made with the ✎ button; "auto" one made outside the app (the nightly check, Claude).
+function editHistory(e) {
+  if (Array.isArray(e?.h)) return e.h.filter(x => Array.isArray(x) && x[0]);
+  return e?.t ? [[e.t, 'app']] : [];
+}
+
+function mergeHistory(a, b) {
+  const byT = new Map();
+  for (const x of [...a, ...b]) if (!byT.has(x[0])) byT.set(x[0], x);
+  return [...byT.values()].sort((p, q) => p[0] - q[0]);
+}
+
+// Merge remote edits into local storage (newest t wins per card; histories are combined).
 // Returns true if local has edits the remote lacks.
 function absorbRemoteDisplayEdits(remoteReviews) {
   const local = getDisplayEdits();
   const remote = {};
   for (const r of remoteReviews || []) {
-    if (r?.id) remote[r.id] = { spanish: r.spanish || '', english: r.english || '', sense: r.sense || '', t: r.t || 0 };
+    if (r?.id) remote[r.id] = { spanish: r.spanish || '', english: r.english || '', sense: r.sense || '', t: r.t || 0, h: editHistory(r) };
   }
-  const merged = { ...remote };
+  const merged = {};
   let localAhead = false;
-  for (const [id, e] of Object.entries(local)) {
-    if (!merged[id] || (e.t || 0) > (merged[id].t || 0)) {
-      merged[id] = e;
-      localAhead = true;
-    }
+  for (const id of new Set([...Object.keys(remote), ...Object.keys(local)])) {
+    const l = local[id], r = remote[id];
+    const win = !r || (l && (l.t || 0) > (r.t || 0)) ? l : r;
+    const h = mergeHistory(editHistory(l), editHistory(r));
+    merged[id] = { ...win, h };
+    if (l && (!r || (l.t || 0) > (r.t || 0) || h.length > r.h.length)) localAhead = true;
   }
   saveDisplayEdits(merged);
   return localAhead;
@@ -767,7 +783,8 @@ function setDisplayEdit(spanish, english, sense) {
   if (sense === originalSense(currentCard)) sense = '';
   // Keep a blank entry (rather than deleting) so a reset syncs to other devices
   if (spanish || english || sense || edits[currentCard.id]) {
-    edits[currentCard.id] = { spanish, english, sense, t: Date.now() };
+    const now = Date.now();
+    edits[currentCard.id] = { spanish, english, sense, t: now, h: [...editHistory(edits[currentCard.id]), [now, 'app']] };
     saveDisplayEdits(edits);
     pushDisplayEdits();
   }
@@ -1422,7 +1439,7 @@ function getPRecall(data, displayOnly = false, key = null) {
       accuracy,
       Math.log1p(reviews.length),
       Math.log1p(daysSinceFirst),
-      changedSince(key, lastReview),
+      ...changesSince(key, lastReview),
     ];
     p = nnForward(features, srsModel);
   } else {
@@ -1454,7 +1471,7 @@ function computePFromHistory(prevReviews, refTimeMs, key = null) {
     return nnForward([
       Math.log1p(daysSinceLast), n_correct, n_wrong, accuracy,
       Math.log1p(prevReviews.length), Math.log1p(daysSinceFirst),
-      changedSince(key, prevReviews[prevReviews.length - 1].date, refTimeMs),
+      ...changesSince(key, prevReviews[prevReviews.length - 1].date, refTimeMs),
     ], srsModel);
   }
   let h = 1.0, prevDate = null;
@@ -1585,7 +1602,7 @@ function showApp() {
   showCard(card);
 }
 
-function renderTimeline(srsData) {
+function renderTimeline(srsData, key = null) {
   const reviews = srsData?.reviews;
   if (!reviews?.length) return '';
 
@@ -1629,6 +1646,19 @@ function renderTimeline(srsData) {
     svg += `<circle cx="${x}" cy="${cy}" r="${R}" fill="${color}" fill-opacity="0.55" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" style="mix-blend-mode:screen" data-tip="${tip}" onmousemove="tlTipShow(event,this)" onmouseout="tlTipHide()"></circle>`;
   }
 
+  // Card edits: a dashed tick with a small triangle above the line (yellow: by you in
+  // the app; blue: made outside the app)
+  for (const [t, src] of cardEdits(key)) {
+    if (t < firstTime || t > now) continue;
+    const x = xOf(t).toFixed(1);
+    const color = src === 'auto' ? '#6fa8ff' : '#f0c040';
+    const ed = new Date(t);
+    const tip = ed.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' })
+      + ' — card edited ' + (src === 'auto' ? 'outside the app' : 'by you');
+    svg += `<line x1="${x}" y1="${AXIS_Y - 9}" x2="${x}" y2="${AXIS_Y + 6}" stroke="${color}" stroke-width="1.5" stroke-dasharray="2 2"/>`;
+    svg += `<path d="M ${(+x - 4).toFixed(1)} ${AXIS_Y - 15} L ${(+x + 4).toFixed(1)} ${AXIS_Y - 15} L ${x} ${AXIS_Y - 9} Z" fill="${color}" data-tip="${tip}" onmousemove="tlTipShow(event,this)" onmouseout="tlTipHide()"></path>`;
+  }
+
   svg += '</svg>';
   return { svg, passes: reviews.filter(r => r.passed).length, total: reviews.length };
 }
@@ -1666,14 +1696,14 @@ function showCard(card) {
   datesEl.textContent = parts.join('   ·   ');
 
   const srsData = getSRS()[card.key];
-  const timeline = renderTimeline(srsData);
+  const timeline = renderTimeline(srsData, card.key);
   document.getElementById('review-timeline').innerHTML = timeline ? timeline.svg : '';
   document.getElementById('timeline-stats').textContent = timeline ? `${timeline.passes} / ${timeline.total} correct` : '';
   const p = getPRecall(srsData, true, card.key);
   const precallEl = document.getElementById('front-precall');
   const isRecentFail = getPRecall(srsData, false, card.key) === 0;
   document.getElementById('front-changed').style.display =
-    srsData?.lastReview && changedSince(card.key, srsData.lastReview) ? '' : 'none';
+    srsData?.lastReview && changesSince(card.key, srsData.lastReview)[0] ? '' : 'none';
   if (!srsData?.lastReview) {
     precallEl.textContent = 'new';
   } else if (isRecentFail) {

@@ -454,18 +454,24 @@ function compileNN(model) {
   };
 }
 
-// When each card's text was last edited (ms), keyed like its review history.
-// The model's "changed since last review" input, same as on the flashcard page.
-let editTimeByKey = {};
+// Each card's edits ([time (ms), "app" | "auto"]), keyed like its review history: the
+// model's "changed since last review" inputs, same as on the flashcard page.
+let editsByKey = {};
 function buildEditTimes(cards, srs) {
+  const hist = e => Array.isArray(e?.h) ? e.h : (e?.t ? [[e.t, 'app']] : []);
   const edits = {};
-  const take = (id, t) => { if (id && t && (!edits[id] || t > edits[id])) edits[id] = t; };
-  for (const r of srs['__display__']?.reviews || []) take(r?.id, r?.t);
+  const take = (id, e) => {
+    if (!id) return;
+    const byT = new Map((edits[id] || []).map(x => [x[0], x]));
+    for (const x of hist(e)) if (Array.isArray(x) && x[0] && !byT.has(x[0])) byT.set(x[0], x);
+    edits[id] = [...byT.values()];
+  };
+  for (const r of srs['__display__']?.reviews || []) take(r?.id, r);
   try {
-    for (const [id, e] of Object.entries(JSON.parse(localStorage.getItem('spanish-flashcards-display')) || {})) take(id, e?.t);
+    for (const [id, e] of Object.entries(JSON.parse(localStorage.getItem('spanish-flashcards-display')) || {})) take(id, e);
   } catch {}
-  editTimeByKey = {};
-  for (const c of cards) if (edits[c.id]) editTimeByKey[c.key] = edits[c.id];
+  editsByKey = {};
+  for (const c of cards) if (edits[c.id]?.length) editsByKey[c.key] = edits[c.id];
 }
 
 function getPRecallAt(data, refTime, key = null) {
@@ -481,11 +487,12 @@ function getPRecallAt(data, refTime, key = null) {
     const n_wrong   = reviews.filter(r => !r.passed).length;
     const accuracy  = n_correct / reviews.length;
     const daysSinceFirst = Math.max((refTime - new Date(reviews[0].date)) / 86400000, 0.01);
-    const editT = key ? editTimeByKey[key] || 0 : 0;
-    const changed = editT > new Date(lastReview).getTime() && editT <= refTime ? 1 : 0;
+    const from = new Date(lastReview).getTime();
+    const hits = (key && editsByKey[key] || []).filter(([t]) => t > from && t <= refTime);
+    const changed = hits.length ? 1 : 0, changedAuto = hits.some(([, src]) => src === 'auto') ? 1 : 0;
     return nnForward([
       Math.log1p(daysSinceLast), n_correct, n_wrong, accuracy,
-      Math.log1p(reviews.length), Math.log1p(daysSinceFirst), changed,
+      Math.log1p(reviews.length), Math.log1p(daysSinceFirst), changed, changedAuto,
     ], srsModel);
   }
 

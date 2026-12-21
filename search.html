@@ -381,6 +381,7 @@ body {
     <div class="detail-meta"  id="d-meta"></div>
     <div class="section-title">P(Recall) Over Time</div>
     <div class="chart-wrap"><canvas id="prob-chart" height="220"></canvas></div>
+    <div id="edit-legend" style="display:none;font-size:11px;color:var(--text-dim);margin-top:6px;">✎ card edited: <span style="color:#f0c040">yellow</span> by you, <span style="color:#6fa8ff">blue</span> outside the app</div>
     <div class="section-title">Review History</div>
     <div id="d-timeline" style="width:100%;margin-bottom:2px;"></div>
     <div id="d-timeline-stats" style="font-size:11px;color:var(--text-dim);opacity:0.6;text-align:right;margin-bottom:20px;"></div>
@@ -446,20 +447,35 @@ function saveDisplayEdits(edits) {
   localStorage.setItem(DISPLAY_KEY, JSON.stringify(edits));
 }
 
-// Merge remote edits into local storage (newest t wins per card).
+// Each edit keeps its history: h = [[time (ms), "app" | "auto"], ...]. "app" is an edit
+// made with the ✎ button; "auto" one made outside the app (the nightly check, Claude).
+function editHistory(e) {
+  if (Array.isArray(e?.h)) return e.h.filter(x => Array.isArray(x) && x[0]);
+  return e?.t ? [[e.t, 'app']] : [];
+}
+
+function mergeHistory(a, b) {
+  const byT = new Map();
+  for (const x of [...a, ...b]) if (!byT.has(x[0])) byT.set(x[0], x);
+  return [...byT.values()].sort((p, q) => p[0] - q[0]);
+}
+
+// Merge remote edits into local storage (newest t wins per card; histories are combined).
 // Returns true if local has edits the remote lacks.
 function absorbRemoteDisplayEdits(remoteReviews) {
   const local = getDisplayEdits();
-  const merged = {};
+  const remote = {};
   for (const r of remoteReviews || []) {
-    if (r?.id) merged[r.id] = { spanish: r.spanish || '', english: r.english || '', sense: r.sense || '', t: r.t || 0 };
+    if (r?.id) remote[r.id] = { spanish: r.spanish || '', english: r.english || '', sense: r.sense || '', t: r.t || 0, h: editHistory(r) };
   }
+  const merged = {};
   let localAhead = false;
-  for (const [id, e] of Object.entries(local)) {
-    if (!merged[id] || (e.t || 0) > (merged[id].t || 0)) {
-      merged[id] = e;
-      localAhead = true;
-    }
+  for (const id of new Set([...Object.keys(remote), ...Object.keys(local)])) {
+    const l = local[id], r = remote[id];
+    const win = !r || (l && (l.t || 0) > (r.t || 0)) ? l : r;
+    const h = mergeHistory(editHistory(l), editHistory(r));
+    merged[id] = { ...win, h };
+    if (l && (!r || (l.t || 0) > (r.t || 0) || h.length > r.h.length)) localAhead = true;
   }
   saveDisplayEdits(merged);
   return localAhead;
@@ -516,7 +532,8 @@ function setDisplayEdit(spanish, english, sense) {
   if (sense === originalSense(card)) sense = '';
   // Keep a blank entry (rather than deleting) so a reset syncs to other devices
   if (spanish || english || sense || edits[card.id]) {
-    edits[card.id] = { spanish, english, sense, t: Date.now() };
+    const now = Date.now();
+    edits[card.id] = { spanish, english, sense, t: now, h: [...editHistory(edits[card.id]), [now, 'app']] };
     saveDisplayEdits(edits);
     pushDisplayEdits();
   }
@@ -636,22 +653,22 @@ function compileNN(model) {
   };
 }
 
-// When a card's text was last edited (ms), keyed like its review history: the
-// model's "changed since last review" input, same as on the flashcard page
-let editTimeFor = function (key) {
-  if (!key) return 0;
+// Each card's edits ([time (ms), "app" | "auto"]), keyed like its review history: the
+// model's "changed since last review" inputs, same as on the flashcard page
+let editsFor = function (key) {
+  if (!key) return [];
   const edits = getDisplayEdits();
   const ids = {};
   for (const c of allCards) ids[c.key] = c.id;
-  editTimeFor = k => (k && edits[ids[k]]?.t) || 0;  // cached until the page reloads
-  return editTimeFor(key);
-}
+  editsFor = k => (k && editHistory(edits[ids[k]])) || [];  // cached until the page reloads
+  return editsFor(key);
+};
 
 function computeP(reviews, refTime, key = null) {
   if (!reviews.length) return null;
   const lastTime = new Date(reviews[reviews.length - 1].date).getTime();
-  const editT = key ? editTimeFor(key) : 0;
-  const changed = editT > lastTime && editT <= refTime ? 1 : 0;
+  const hits = editsFor(key).filter(([t]) => t > lastTime && t <= refTime);
+  const changed = hits.length ? 1 : 0, changedAuto = hits.some(([, src]) => src === 'auto') ? 1 : 0;
   const daysSinceLast = Math.max((refTime - lastTime) / 86400000, 0.01);
 
   if (srsModel) {
@@ -661,7 +678,7 @@ function computeP(reviews, refTime, key = null) {
     const daysSinceFirst = Math.max((refTime - new Date(reviews[0].date).getTime()) / 86400000, 0.01);
     return nnForward([
       Math.log1p(daysSinceLast), n_correct, n_wrong, accuracy,
-      Math.log1p(reviews.length), Math.log1p(daysSinceFirst), changed,
+      Math.log1p(reviews.length), Math.log1p(daysSinceFirst), changed, changedAuto,
     ], srsModel);
   }
 
@@ -1049,13 +1066,13 @@ function showDetail(card) {
   document.getElementById('d-analysis-wrap').style.display = card.analysis ? 'block' : 'none';
 
   // Timeline
-  const tl = renderTimeline(data);
+  const tl = renderTimeline(data, card.key);
   document.getElementById('d-timeline').innerHTML         = tl ? tl.svg : '';
   document.getElementById('d-timeline-stats').textContent = tl ? `${tl.passes} / ${tl.total} correct` : '';
 
   // Prob chart
   if (probChart) { probChart.destroy(); probChart = null; }
-  if (reviews.length >= 1) probChart = buildProbChart(data);
+  if (reviews.length >= 1) probChart = buildProbChart(data, card.key);
 
   updateRetireButton(data?.retired || false);
   document.getElementById('detail').style.display = 'block';
@@ -1063,7 +1080,7 @@ function showDetail(card) {
 }
 
 // ---- Timeline SVG ----
-function renderTimeline(data) {
+function renderTimeline(data, key = null) {
   const reviews = data?.reviews;
   if (!reviews?.length) return null;
 
@@ -1094,14 +1111,26 @@ function renderTimeline(data) {
       + ' — ' + (r.passed ? 'pass' : 'fail');
     svg += `<circle cx="${x}" cy="${cy}" r="${R}" fill="${color}" fill-opacity="0.55" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" style="mix-blend-mode:screen" data-tip="${tip}" onmousemove="tlTipShow(event,this)" onmouseout="tlTipHide()"></circle>`;
   }
+  // Card edits: a dashed tick with a small triangle above the line (yellow: by you in
+  // the app; blue: made outside the app)
+  for (const [t, src] of editsFor(key)) {
+    if (t < firstTime || t > now) continue;
+    const x = xOf(t).toFixed(1);
+    const color = src === 'auto' ? '#6fa8ff' : '#f0c040';
+    svg += `<line x1="${x}" y1="${AXIS_Y - 9}" x2="${x}" y2="${AXIS_Y + 6}" stroke="${color}" stroke-width="1.5" stroke-dasharray="2 2"/>`;
+    svg += `<path d="M ${(+x - 4).toFixed(1)} ${AXIS_Y - 15} L ${(+x + 4).toFixed(1)} ${AXIS_Y - 15} L ${x} ${AXIS_Y - 9} Z" fill="${color}"><title>${new Date(t).toLocaleDateString('en-US')} — card edited ${src === 'auto' ? 'outside the app' : 'by you'}</title></path>`;
+  }
+
   svg += '</svg>';
 
   return { svg, passes: reviews.filter(r => r.passed).length, total: reviews.length };
 }
 
 // ---- Probability over time chart ----
-function buildProbChart(data) {
+function buildProbChart(data, key = null) {
   const reviews = data.reviews || [];
+  const cardEditList = editsFor(key);
+  document.getElementById('edit-legend').style.display = cardEditList.length ? '' : 'none';
   if (!reviews.length) return null;
 
   const now      = Date.now();
@@ -1133,7 +1162,7 @@ function buildProbChart(data) {
       : reviews;
     if (!relevantReviews.length) continue;
 
-    const p = computeP(relevantReviews, t);
+    const p = computeP(relevantReviews, t, key);
     if (p === null) continue;
     const pt = { x: t, y: +(p * 100).toFixed(1) };
     (t <= now ? pastPoints : futurePoints).push(pt);
@@ -1145,7 +1174,7 @@ function buildProbChart(data) {
     const rt = new Date(r.date).getTime();
     const before = reviews.filter(rv => new Date(rv.date).getTime() < rt);
     if (!before.length) continue;
-    const p = computeP(before, rt);
+    const p = computeP(before, rt, key);
     if (p === null) continue;
     (r.passed ? passDots : failDots).push({ x: rt, y: +(p * 100).toFixed(1) });
   }
@@ -1178,6 +1207,34 @@ function buildProbChart(data) {
       ctx.textAlign = 'center';
       ctx.fillText('now', x, chartArea.top - 4);
       ctx.restore();
+    },
+  };
+
+  // Card edits: dashed vertical lines (yellow: by you in the app; blue: outside the app)
+  const editLinesPlugin = {
+    id: 'editLines',
+    afterDraw(chart) {
+      const { ctx, chartArea, scales } = chart;
+      for (const [t, src] of cardEditList) {
+        const x = scales.x.getPixelForValue(t);
+        if (x < chartArea.left || x > chartArea.right) continue;
+        const color = src === 'auto' ? '#6fa8ff' : '#f0c040';
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(x, chartArea.top);
+        ctx.lineTo(x, chartArea.bottom);
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.7;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 3]);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = color;
+        ctx.font = '9px -apple-system,system-ui,sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✎', x, chartArea.top - 4);
+        ctx.restore();
+      }
     },
   };
 
@@ -1290,7 +1347,7 @@ function buildProbChart(data) {
         },
       },
     },
-    plugins: [nowLinePlugin],
+    plugins: [nowLinePlugin, editLinesPlugin],
   });
 }
 

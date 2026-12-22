@@ -172,7 +172,7 @@ Card:
 
 Judge only the meaning given by the English together with the note.
 
-Change the card only in these three cases:
+Change the card only in these cases:
 1. A preposition the verb needs for its object in this meaning is missing. Add it with its
    object in parentheses, and add the matching English. Put the whole preposition phrase in
    parentheses when the verb also works without it.
@@ -187,12 +187,17 @@ Change the card only in these three cases:
      atropellar / to run over -> "atropellar (a alguien)" / "to run (someone) over"
      obligar / to force -> "obligar (a alguien) a (+ infinitivo)" / "to force (someone) to (do something)"
      privar de / to deprive of -> "privar (a alguien) de (algo)" / "to deprive (someone) of (something)"
-3. The object's position is hidden by the English or by the expression's word order.
+3. The card ends in a bare preposition (or "a" + infinitive): add what follows it, in both
+   languages.
+     salir impune de / to get away with -> "salir impune de (algo)" / "to get away with (something)"
+     lidiar con / to deal with -> "lidiar con (algo/alguien)" / "to deal with (something/someone)"
+     estar a punto de / to be about to -> "estar a punto de (+ infinitivo)" / "to be about to (do something)"
+4. The object's position is hidden by the English or by the expression's word order.
      dar por sentado / to take for granted -> "dar (algo) por sentado" / "to take (something) for granted"
      tomar en cuenta / to keep in mind -> "tomar (algo) en cuenta" / "to take (something) into account"
 
 Do NOT change the card (answer change false) when:
-- It already shows its preposition (lidiar con, hablar de, acordarse de) or its object.
+- It already shows its preposition and what follows it (hablar de (algo)), or its object.
 - The object is as often a thing as a person (echar de menos, perjudicar, espantar).
 - The verb is used without an object (bostezar, sangrar, fallecer), or it is a plain
   transitive verb whose object is a thing (apagar, barrer, colgar, planchar).

@@ -385,6 +385,13 @@ def call_gemini(prompt, api_key, json_output=False, model=None):
             wait = RATE_LIMIT_DELAY * (2 ** attempt)  # 5, 10, 20, 40, 80s
             label = "Rate limited" if response.status_code == 429 else "Service unavailable"
             print(f"  {label}, waiting {wait}s (attempt {attempt + 1}/{MAX_RETRIES})")
+            if attempt == MAX_RETRIES - 1:  # say which limit it was (per minute, per day...)
+                try:
+                    err = response.json().get("error", {})
+                    quota = [v.get("quotaId") for d in err.get("details", []) for v in d.get("violations", [])]
+                    print(f"  Gemini says: {err.get('message', '')[:300]} {quota or ''}")
+                except ValueError:
+                    print(f"  Gemini says: {response.text[:300]}")
             time.sleep(wait)
             continue
         response.raise_for_status()

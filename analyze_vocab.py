@@ -838,8 +838,45 @@ INBOX_HEADER = ["Note", "Added as", "Flag", "Processed", "Processed note"]
 INBOX_MAX_PER_RUN = 50
 
 
+# How this learner's cards are written: the conventions worked out by hand, given to
+# Gemini so new cards come out the same way.
+CARD_STYLE = """CARD STYLE (how this learner's flashcards are written; follow it exactly):
+1. Verbs in the infinitive; keep "-se" when the meaning needs it.
+2. Show what follows the verb, in parentheses, in both languages:
+   - A person as direct object (lo/la): "(a alguien)" / "(someone)".
+       castigar (a alguien) / to punish (someone); atropellar (a alguien) / to run (someone) over
+   - An activity: "(+ infinitivo)" / "(to do something)".
+       atreverse a (+ infinitivo) / to dare (to do something)
+   - A thing, "(algo)" / "(something)", only when it helps:
+       after a preposition: salir impune de (algo) / to get away with (something)
+       when the English needs a preposition the Spanish doesn't: pisar (algo) / to step on (something)
+       when the English verb also works with no object but Spanish then needs -se:
+         derretir (algo) / to melt (something); mojar (algo) / to get (something) wet
+       when the object sits inside the expression: pasar (algo) por alto / to overlook (something)
+     Not for plain transitive verbs that read the same in both languages: barrer / to sweep.
+   - "algo/alguien" with a slash when either is usual: lidiar con (algo/alguien).
+3. A preposition the verb needs is part of the Spanish: aferrarse a (algo), quedar (con alguien).
+4. "le":
+   - gustar-type (the thing is the subject, the person the indirect object): "(a alguien)"
+     first, le attached: (a alguien) costarle / to be hard (for someone). When the English
+     makes the person the subject, show the thing too: (a alguien) hacerle falta (algo) /
+     to need (something); (a alguien) darle ganas de (+ infinitivo). Never add "· like gustar"
+     (the app adds it).
+   - Accidental "se": (a alguien) caérsele (algo) / to drop (something) by accident.
+   - A fixed expression said with le: le attached, then "(a alguien)" or "(a algo)":
+     echarle la culpa (a alguien), darle vueltas (a algo), echarle ganas (a algo).
+   - Something given, taken or told to a person (le optional): "(le)" then algo (a alguien):
+     quitar(le) algo (a alguien) / to take something away (from someone).
+   - Never le for a person who is a direct object (castigar, regañar, arrullar).
+5. English: one meaning only, never two joined by ";". "(someone)"/"(something)" go where
+   natural English puts them: to run (someone) over.
+6. If the learner's note already follows this style (parentheses, le, "(a alguien)",
+   "(algo)"), keep their Spanish and English exactly as typed. Change them only to fix a
+   real mistake, and then say so in "flag"."""
+
+
 def make_inbox_prompt(note):
-    return f"""You turn a Spanish learner's rough vocabulary note into one standard flashcard entry.
+    return f"""You turn a Spanish learner's vocabulary note into one flashcard, written in their card style.
 
 The note was typed quickly. Spanish and English may be in either order, separated by
 ":", "=", "-" or nothing. The learner may be unsure ("???", "?") or simply wrong. It may
@@ -848,11 +885,11 @@ be a single word, an idiom, a phrase, or a grammar pattern.
 Note: {note!r}
 
 Return JSON with exactly these keys:
-- "spanish": the standard dictionary form. Infinitive for verbs; keep a reflexive "-se"
-  if the meaning needs it; idioms in their usual citation form (e.g. "no tener pelos en
-  la lengua"); optional parts in parentheses, e.g. "apuntarse (a algo)". For grammar
-  patterns, a short template in Spanish, e.g. "llevar + [tiempo] + gerundio".
-- "english": ONE concise, natural English equivalent (never two glosses joined by ";"), like a dictionary headword
+- "spanish": the card's Spanish, in the card style below. Idioms in their usual
+  citation form (e.g. "no tener pelos en la lengua"). For grammar patterns, a short
+  template in Spanish, e.g. "llevar + [tiempo] + gerundio".
+- "english": ONE concise, natural English equivalent in the card style below (never two
+  glosses joined by ";"), like a dictionary headword
   ("to take a dip", "hill"). For grammar patterns, the English template
   ("to have been doing (for [time])"). If the note draws a distinction or nuance
   (often why the learner wrote it: telling near-synonyms apart), keep it here in a
@@ -876,7 +913,9 @@ Choose the Spanish a native speaker would actually use for the meaning the learn
 intended, not a literal translation of the English (e.g. "I can't wait" -> "tener muchas
 ganas (de algo)" or "no ver la hora (de algo)", not "no poder esperar"). If the learner's
 own Spanish is natural for that meaning, keep it. Prefer neutral, widely understood
-Spanish."""
+Spanish.
+
+{CARD_STYLE}"""
 
 
 def inbox_duplicate(entry, sheet1_rows):
@@ -1526,6 +1565,10 @@ if __name__ == "__main__":
             backfill_trans_context(get_sheets_service())
         elif sys.argv[1] == "--regenerate-synonyms":
             regenerate_synonyms()
+        elif sys.argv[1] == "--inbox-preview" and len(sys.argv) > 2:
+            # Show how notes ("|"-separated) would become cards; writes nothing
+            process_inbox(None, os.environ.get("GEMINI_API_KEY"), dry_run=True,
+                          notes=[n.strip() for n in sys.argv[2].split("|") if n.strip()])
         elif sys.argv[1] == "--add-inbox" and len(sys.argv) > 2:
             add_inbox_notes(sys.argv[2])
         elif sys.argv[1] == "--regenerate-analysis" and len(sys.argv) > 2:

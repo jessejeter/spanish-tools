@@ -6,12 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       words:
-        description: "Spanish words exactly as in Sheet1, separated by ;"
+        description: "Spanish words exactly as in Sheet1, separated by ; (for inbox: notes separated by |)"
         required: true
       script:
         description: "What to preview"
         type: choice
-        options: [le_check, refresh_examples]
+        options: [le_check, refresh_examples, inbox]
         default: le_check
       allow_over_budget:
         description: "Allow over budget: run even if it takes today's estimated Gemini spend past the daily limit"
@@ -41,4 +41,9 @@ jobs:
           GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
           WORDS: ${{ inputs.words }}
           SCRIPT: ${{ inputs.script || 'le_check' }}
-        run: python -u "$SCRIPT.py" --preview "$WORDS"
+        run: |
+          if [ "$SCRIPT" = inbox ]; then
+            python -u analyze_vocab.py --inbox-preview "$WORDS"   # notes separated by |
+          else
+            python -u "$SCRIPT.py" --preview "$WORDS"
+          fi

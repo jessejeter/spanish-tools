@@ -192,15 +192,33 @@ Change the card only in these cases:
      salir impune de / to get away with -> "salir impune de (algo)" / "to get away with (something)"
      lidiar con / to deal with -> "lidiar con (algo/alguien)" / "to deal with (something/someone)"
      estar a punto de / to be about to -> "estar a punto de (+ infinitivo)" / "to be about to (do something)"
-4. The object's position is hidden by the English or by the expression's word order.
+4. The English needs a preposition that the Spanish doesn't: show the Spanish object right
+   after the verb, so it's clear no preposition goes there.
+     pisar / to step on -> "pisar (algo)" / "to step on (something)"
+     padecer / to suffer from -> "padecer (algo)" / "to suffer from (something)"
+     sobrevolar / to fly over -> "sobrevolar (algo)" / "to fly over (something)"
+   Not for English phrasal verbs whose particle needs no object (to give in, to log in,
+   to carry on).
+5. The English verb also works with nothing acted on ("to melt", "to spill", "to wear out"),
+   but in that sense Spanish needs -se (se derrite, se derramó). On the non -se card,
+   show the object so it reads as acting on something.
+     derretir / to melt -> "derretir (algo)" / "to melt (something)"
+     desgastar / to wear out -> "desgastar (algo)" / "to wear (something) out"
+     mojar / to get wet -> "mojar (algo)" / "to get (something) wet"
+6. The object's position is hidden by the English or by the expression's word order: put
+   it where it goes in the sentence.
+     pasar por alto / to overlook -> "pasar (algo) por alto" / "to overlook (something)"
+     echar a perder / to spoil -> "echar (algo) a perder" / "to spoil (something)"
      dar por sentado / to take for granted -> "dar (algo) por sentado" / "to take (something) for granted"
+     dejar en paz / to leave alone -> "dejar (a alguien) en paz" / "to leave (someone) alone"
      tomar en cuenta / to keep in mind -> "tomar (algo) en cuenta" / "to take (something) into account"
 
 Do NOT change the card (answer change false) when:
 - It already shows its preposition and what follows it (hablar de (algo)), or its object.
 - The object is as often a thing as a person (echar de menos, perjudicar, espantar).
 - The verb is used without an object (bostezar, sangrar, fallecer), or it is a plain
-  transitive verb whose object is a thing (apagar, barrer, colgar, planchar).
+  transitive verb whose object is a thing and whose English can't be read another way
+  (barrer, planchar, sembrar).
 - It is not a verb: adverbs, fixed expressions, sayings (a fin de cuentas, ya voy).
 - The only change would be a personal "a" or le. Never add "le" or "(le)".
 - You would have to change the meaning, the words already on the card, or swap in a
@@ -336,8 +354,10 @@ def main(preview=None):
             except BudgetExceeded as e:
                 print(f"  Stopping: {e}")
                 break
-            except Exception as e:  # keep the le result; the card just keeps its shape
+            except Exception as e:  # not recorded, so tomorrow's run checks this card again
                 print(f"  [{i + 1}/{len(todo)}] {card['id']}: shape check failed ({e})")
+                time.sleep(RATE_LIMIT_DELAY)
+                continue
         results[card["id"]] = (card, kind, sp, en)
         print(f"  [{i + 1}/{len(todo)}] {card['id']}: {kind}" + (f" -> {sp} / {en}" if sp else ""))
         time.sleep(RATE_LIMIT_DELAY)

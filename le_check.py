@@ -354,8 +354,10 @@ def main(preview=None):
             except BudgetExceeded as e:
                 print(f"  Stopping: {e}")
                 break
-            except Exception as e:  # keep the le result; the card just keeps its shape
+            except Exception as e:  # not recorded, so tomorrow's run checks this card again
                 print(f"  [{i + 1}/{len(todo)}] {card['id']}: shape check failed ({e})")
+                time.sleep(RATE_LIMIT_DELAY)
+                continue
         results[card["id"]] = (card, kind, sp, en)
         print(f"  [{i + 1}/{len(todo)}] {card['id']}: {kind}" + (f" -> {sp} / {en}" if sp else ""))
         time.sleep(RATE_LIMIT_DELAY)

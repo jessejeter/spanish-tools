@@ -726,7 +726,7 @@ function absorbRemoteDisplayEdits(remoteReviews) {
   const local = getDisplayEdits();
   const remote = {};
   for (const r of remoteReviews || []) {
-    if (r?.id) remote[r.id] = { spanish: r.spanish || '', english: r.english || '', sense: r.sense || '', t: r.t || 0, h: editHistory(r) };
+    if (r?.id) remote[r.id] = { spanish: r.spanish || '', english: r.english || '', sense: r.sense || '', ...(r.pos ? { pos: r.pos } : {}), t: r.t || 0, h: editHistory(r) };
   }
   const merged = {};
   let localAhead = false;
@@ -804,7 +804,8 @@ function setDisplayEdit(spanish, english, sense) {
   // Keep a blank entry (rather than deleting) so a reset syncs to other devices
   if (spanish || english || sense || edits[currentCard.id]) {
     const now = Date.now();
-    edits[currentCard.id] = { spanish, english, sense, t: now, h: [...editHistory(edits[currentCard.id]), [now, 'app']] };
+    const pos = edits[currentCard.id]?.pos;  // a part-of-speech fix made outside the app stays
+    edits[currentCard.id] = { spanish, english, sense, ...(pos ? { pos } : {}), t: now, h: [...editHistory(edits[currentCard.id]), [now, 'app']] };
     saveDisplayEdits(edits);
     pushDisplayEdits();
   }
@@ -1695,7 +1696,7 @@ function showCard(card) {
   document.getElementById('back-label').textContent = 'Spanish';
   refreshCardText(card);
 
-  document.getElementById('back-pos').textContent = card.pos;
+  document.getElementById('back-pos').textContent = getDisplayEdits()[card.id]?.pos || card.pos;
 
   const otherEl = document.getElementById('back-other');
   if (card.otherTranslations) {

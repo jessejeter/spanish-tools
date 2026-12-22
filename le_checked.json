@@ -495,6 +495,11 @@
  "caducar: to expire": {
   "kind": "seeded"
  },
+ "caerle bien (a alguien): to be liked (by someone)": {
+  "date": "2026-12-22",
+  "kind": "gustar",
+  "spanish": "(a alguien) caerle bien · like gustar"
+ },
  "cagar: to shit": {
   "kind": "seeded"
  },
@@ -745,6 +750,11 @@
  "dar vuelta en: to turn into": {
   "kind": "seeded"
  },
+ "darle sentido (a algo): to make sense of (something)": {
+  "date": "2026-12-22",
+  "kind": "set_phrase",
+  "spanish": "darle sentido (a algo)"
+ },
  "darle vueltas (a algo): to overthink (something)": {
   "date": "2026-12-19",
   "kind": "set_phrase",
@@ -758,6 +768,10 @@
  },
  "darse un chapuzón: to take a dip": {
   "date": "2026-12-17",
+  "kind": "none"
+ },
+ "darse una vuelta (por un lugar): to stop by (somewhere)": {
+  "date": "2026-12-22",
   "kind": "none"
  },
  "darse: to happen": {
@@ -1175,6 +1189,10 @@
  "escasear: to be scarce": {
   "kind": "seeded"
  },
+ "escuchar a escondidas: to eavesdrop": {
+  "date": "2026-12-22",
+  "kind": "none"
+ },
  "esculpir: to sculpt": {
   "kind": "seeded"
  },
@@ -1335,6 +1353,10 @@
  "ganarse la vida: to make a living": {
   "kind": "seeded"
  },
+ "gemir: to moan": {
+  "date": "2026-12-22",
+  "kind": "none"
+ },
  "girar en torno a: to revolve around": {
   "kind": "seeded"
  },
@@ -1391,6 +1413,11 @@
  "hacerse pis encima: to pee oneself": {
   "date": "2026-12-17",
   "kind": "none"
+ },
+ "hacérsele (a alguien): to get the feeling (that)": {
+  "date": "2026-12-22",
+  "kind": "gustar",
+  "spanish": "(a alguien) hacérsele · like gustar"
  },
  "harto: extremely": {
   "kind": "seeded"

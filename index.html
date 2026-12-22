@@ -684,18 +684,43 @@ function changesSince(key, sinceIso, untilMs = Infinity) {
   return [hits.length ? 1 : 0, hits.some(([, src]) => src === 'auto') ? 1 : 0];
 }
 
+// The edit record is split over several sync rows ("__display__", "__display__:2", ...):
+// one sheet cell holds at most 50,000 characters.
+const DISPLAY_PART_CHARS = 40000;
+let displayPartCount = 1;
+function isDisplayKey(k) { return k === DISPLAY_SYNC_KEY || String(k).startsWith(DISPLAY_SYNC_KEY + ':'); }
+function displayReviewsFrom(remote) {
+  const keys = Object.keys(remote || {}).filter(isDisplayKey);
+  if (keys.length) displayPartCount = Math.max(displayPartCount, keys.length);
+  return keys.flatMap(k => remote[k]?.reviews || []);
+}
+function displayParts(reviews, lastReview) {
+  const parts = [];
+  let cur = [], size = 0;
+  for (const r of reviews) {
+    const n = JSON.stringify(r).length + 1;
+    if (cur.length && size + n > DISPLAY_PART_CHARS) { parts.push(cur); cur = []; size = 0; }
+    cur.push(r);
+    size += n;
+  }
+  parts.push(cur);
+  while (parts.length < displayPartCount) parts.push([]);  // empty any parts no longer needed
+  displayPartCount = parts.length;
+  return parts.map((part, i) => ({ word: i ? `${DISPLAY_SYNC_KEY}:${i + 1}` : DISPLAY_SYNC_KEY, reviews: part, lastReview, retired: false }));
+}
+
 // The push replaces the whole remote record, so first take in any remote edits
 // made since this page loaded (e.g. by the nightly le check or another device).
 async function pushDisplayEdits() {
   if (!remoteEnabled()) return;
   try {
     const res = await fetchWithTimeout(APPS_SCRIPT_URL);
-    if (res.ok) absorbRemoteDisplayEdits((await res.json())[DISPLAY_SYNC_KEY]?.reviews);
+    if (res.ok) absorbRemoteDisplayEdits(displayReviewsFrom(await res.json()));
   } catch (e) {
     console.warn('Display edits fetch before push failed:', e);
   }
   const reviews = Object.entries(getDisplayEdits()).map(([id, e]) => ({ id, ...e }));
-  pushSRSRemote([{ word: DISPLAY_SYNC_KEY, reviews, lastReview: todayStr(), retired: false }]);
+  pushSRSRemote(displayParts(reviews, todayStr()));
 }
 
 function mergeDisplayEdits(remoteReviews) {
@@ -1296,7 +1321,7 @@ async function syncRemoteSRS() {
           data.firstReview = data.reviews.length > 0 ? data.reviews[0].date : '';
         }
         merged[word] = data;
-        if (word !== TODAY_SYNC_KEY && word !== TIMER_SYNC_KEY && word !== DISPLAY_SYNC_KEY) needsPush.push({ word, ...data });
+        if (word !== TODAY_SYNC_KEY && word !== TIMER_SYNC_KEY && !isDisplayKey(word)) needsPush.push({ word, ...data });
       }
     }
 
@@ -1313,7 +1338,7 @@ async function syncRemoteSRS() {
     mergeTimerHistory(remote[TIMER_SYNC_KEY]?.reviews);
     pushTimerHistory();
 
-    mergeDisplayEdits(remote[DISPLAY_SYNC_KEY]?.reviews);
+    mergeDisplayEdits(displayReviewsFrom(remote));
 
     if (needsPush.length > 0) pushSRSRemote(needsPush);
   } catch (e) {

@@ -481,7 +481,10 @@ function buildEditTimes(cards, srs) {
     }
     edits[id] = [...byT.values()];
   };
-  for (const r of srs['__display__']?.reviews || []) take(r?.id, r);
+  // The edit record may be split over several rows ("__display__", "__display__:2", ...)
+  for (const [k, v] of Object.entries(srs)) {
+    if (k === '__display__' || k.startsWith('__display__:')) for (const r of v?.reviews || []) take(r?.id, r);
+  }
   try {
     for (const [id, e] of Object.entries(JSON.parse(localStorage.getItem('spanish-flashcards-display')) || {})) take(id, e);
   } catch {}

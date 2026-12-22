@@ -100,7 +100,9 @@ def card_edit_times(all_srs: dict) -> dict:
         owners = {}
     key_for_id = {card_id: spanish for spanish, card_id in owners.items()}
     edits = {}
-    for e in (all_srs.get("__display__") or {}).get("reviews") or []:
+    # The edit record may be split over several rows ("__display__", "__display__:2", ...)
+    parts = [v for k, v in all_srs.items() if k == "__display__" or k.startswith("__display__:")]
+    for e in [e for p in parts for e in (p or {}).get("reviews") or []]:
         if not (isinstance(e, dict) and e.get("id")):
             continue
         hist = e.get("h") if isinstance(e.get("h"), list) else ([[e["t"], "app"]] if e.get("t") else [])

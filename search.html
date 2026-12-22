@@ -486,11 +486,36 @@ function absorbRemoteDisplayEdits(remoteReviews) {
   return localAhead;
 }
 
+// The edit record is split over several sync rows ("__display__", "__display__:2", ...):
+// one sheet cell holds at most 50,000 characters.
+const DISPLAY_PART_CHARS = 40000;
+let displayPartCount = 1;
+function isDisplayKey(k) { return k === DISPLAY_SYNC_KEY || String(k).startsWith(DISPLAY_SYNC_KEY + ':'); }
+function displayReviewsFrom(remote) {
+  const keys = Object.keys(remote || {}).filter(isDisplayKey);
+  if (keys.length) displayPartCount = Math.max(displayPartCount, keys.length);
+  return keys.flatMap(k => remote[k]?.reviews || []);
+}
+function displayParts(reviews, lastReview) {
+  const parts = [];
+  let cur = [], size = 0;
+  for (const r of reviews) {
+    const n = JSON.stringify(r).length + 1;
+    if (cur.length && size + n > DISPLAY_PART_CHARS) { parts.push(cur); cur = []; size = 0; }
+    cur.push(r);
+    size += n;
+  }
+  parts.push(cur);
+  while (parts.length < displayPartCount) parts.push([]);  // empty any parts no longer needed
+  displayPartCount = parts.length;
+  return parts.map((part, i) => ({ word: i ? `${DISPLAY_SYNC_KEY}:${i + 1}` : DISPLAY_SYNC_KEY, reviews: part, lastReview, retired: false }));
+}
+
 // The push replaces the whole remote record, so first take in remote edits made since load
 async function pushDisplayEdits() {
   try {
     const res = await fetch(APPS_SCRIPT_URL);
-    if (res.ok) absorbRemoteDisplayEdits((await res.json())[DISPLAY_SYNC_KEY]?.reviews);
+    if (res.ok) absorbRemoteDisplayEdits(displayReviewsFrom(await res.json()));
   } catch (e) {
     console.warn('Display edits fetch before push failed:', e);
   }
@@ -499,7 +524,7 @@ async function pushDisplayEdits() {
   const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   fetch(APPS_SCRIPT_URL, {
     method: 'POST',
-    body: JSON.stringify([{ word: DISPLAY_SYNC_KEY, reviews, lastReview: today, retired: false }]),
+    body: JSON.stringify(displayParts(reviews, today)),
   }).catch(e => console.warn('Display edits save failed:', e));
 }
 
@@ -775,7 +800,7 @@ async function loadData() {
 
   srs = srsLoaded;
   srsModel = model;
-  if (absorbRemoteDisplayEdits(srs[DISPLAY_SYNC_KEY]?.reviews)) pushDisplayEdits();
+  if (absorbRemoteDisplayEdits(displayReviewsFrom(srs))) pushDisplayEdits();
 
   const s2Map = {};
   for (const row of s2) {

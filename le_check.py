@@ -261,44 +261,59 @@ def shape_card(spanish, english, pos, sense, api_key):
     return sp, en
 
 
+DISPLAY_PART_CHARS = 40000  # one sheet cell holds at most 50,000 characters
+
+
+def is_display_key(key):
+    return key == DISPLAY_SYNC_KEY or str(key).startswith(DISPLAY_SYNC_KEY + ":")
+
+
 def read_display_record(service):
-    """Return (sheet_row, record_dict) for the __display__ row of the SRS sheet."""
+    """Return (sheet_rows, record) for the edit record. It may be split over several SRS
+    rows ("__display__", "__display__:2", ...); record["reviews"] holds all of them."""
     rows = read_sheet(service, f"{SRS_SHEET}!A:B")
+    sheet_rows, reviews = [], []
     for i, row in enumerate(rows):
-        if row and row[0] == DISPLAY_SYNC_KEY:
+        if row and is_display_key(row[0]):
             try:
-                record = json.loads(row[1]) if len(row) > 1 and row[1] else {}
+                part = json.loads(row[1]) if len(row) > 1 and row[1] else {}
             except json.JSONDecodeError:
-                raise SystemExit("The __display__ record is not valid JSON; not touching it")
-            if isinstance(record, list):  # very old format: a bare reviews list
-                record = {"reviews": record}
-            record.setdefault("reviews", [])
-            return i + 1, record
-    return None, {"reviews": [], "right": 0, "wrong": 0, "firstReview": ""}
+                raise SystemExit(f"The {row[0]} record is not valid JSON; not touching it")
+            if isinstance(part, list):  # very old format: a bare reviews list
+                part = {"reviews": part}
+            sheet_rows.append((row[0], i + 1))
+            reviews += part.get("reviews") or []
+    # Part order: "__display__", then ":2", ":3", ...
+    sheet_rows.sort(key=lambda kr: 1 if kr[0] == DISPLAY_SYNC_KEY else int(kr[0].rsplit(":", 1)[1] or 0))
+    return [r for _, r in sheet_rows], {"reviews": reviews, "right": 0, "wrong": 0, "firstReview": ""}
 
 
-def write_display_record(service, sheet_row, record):
-    value = json.dumps(record, ensure_ascii=False)
+def write_display_record(service, sheet_rows, record):
+    """Write the record back, split into parts that each fit in a sheet cell."""
+    parts, cur, size = [], [], 0
+    for r in record["reviews"]:
+        n = len(json.dumps(r, ensure_ascii=False, separators=(",", ":"))) + 1
+        if cur and size + n > DISPLAY_PART_CHARS:
+            parts.append(cur)
+            cur, size = [], 0
+        cur.append(r)
+        size += n
+    parts.append(cur)
+    while len(parts) < len(sheet_rows):  # empty any parts no longer needed
+        parts.append([])
     today = datetime.now(EASTERN).strftime("%Y-%m-%d")
-    if sheet_row:
-        execute_with_retry(
-            service.spreadsheets().values().update(
-                spreadsheetId=SPREADSHEET_ID,
-                range=f"{SRS_SHEET}!B{sheet_row}:C{sheet_row}",
-                valueInputOption="RAW",
-                body={"values": [[value, today]]},
-            )
-        )
-    else:
-        execute_with_retry(
-            service.spreadsheets().values().append(
-                spreadsheetId=SPREADSHEET_ID,
-                range=f"{SRS_SHEET}!A1",
-                valueInputOption="RAW",
-                insertDataOption="INSERT_ROWS",
-                body={"values": [[DISPLAY_SYNC_KEY, value, today, False]]},
-            )
-        )
+    for i, part in enumerate(parts):
+        key = DISPLAY_SYNC_KEY if i == 0 else f"{DISPLAY_SYNC_KEY}:{i + 1}"
+        value = json.dumps({"reviews": part, "right": 0, "wrong": 0, "firstReview": ""},
+                           ensure_ascii=False, separators=(",", ":"))
+        if i < len(sheet_rows):
+            execute_with_retry(service.spreadsheets().values().update(
+                spreadsheetId=SPREADSHEET_ID, range=f"{SRS_SHEET}!A{sheet_rows[i]}:C{sheet_rows[i]}",
+                valueInputOption="RAW", body={"values": [[key, value, today]]}))
+        else:
+            execute_with_retry(service.spreadsheets().values().append(
+                spreadsheetId=SPREADSHEET_ID, range=f"{SRS_SHEET}!A1", valueInputOption="RAW",
+                insertDataOption="INSERT_ROWS", body={"values": [[key, value, today, False]]}))
 
 
 def main(preview=None):

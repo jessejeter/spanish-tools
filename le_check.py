@@ -29,6 +29,7 @@ from datetime import datetime
 from pathlib import Path
 
 from analyze_vocab import (
+    CARD_STYLE,
     BudgetExceeded,
     preflight,
     start_budget,
@@ -134,6 +135,10 @@ Then give the card text in these exact formats:
   to struggle with"). If the card's English has two, keep the first.
 - feelings and none: leave spanish and english empty.
 
+The le forms above follow the learner's card style:
+
+{CARD_STYLE}
+
 Reply with JSON only:
 {{"kind": "...", "spanish": "...", "english": "..."}}"""
 
@@ -232,6 +237,10 @@ Do NOT change the card (answer change false) when:
 - You are unsure. Most cards need no change.
 
 English is one meaning only: never two glosses joined by ";".
+
+Any change you make must also follow the learner's card style:
+
+{CARD_STYLE}
 
 Reply with JSON only:
 {{"change": true or false, "spanish": "...", "english": "..."}}

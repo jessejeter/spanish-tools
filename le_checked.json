@@ -2027,6 +2027,10 @@
  "reanudar: to resume": {
   "kind": "seeded"
  },
+ "rebobinar: to rewind": {
+  "date": "2026-12-23",
+  "kind": "none"
+ },
  "rebotar: to bounce": {
   "kind": "seeded"
  },

@@ -819,13 +819,16 @@ async function loadSRS() {
 }
 
 // ---- Chart helpers ----
+// Every calendar day from start to end, inclusive ("YYYY-MM-DD"). All in UTC: mixing UTC
+// parsing with local-time steps drifted an hour at daylight-saving changes and dropped the
+// last day (today) from every daily chart.
 function dateRange(startStr, endStr) {
   const dates = [];
-  const cur = new Date(startStr);
-  const end = new Date(endStr);
+  const cur = new Date(startStr.slice(0, 10) + 'T00:00:00Z');
+  const end = new Date(endStr.slice(0, 10) + 'T00:00:00Z');
   while (cur <= end) {
     dates.push(cur.toISOString().slice(0, 10));
-    cur.setDate(cur.getDate() + 1);
+    cur.setUTCDate(cur.getUTCDate() + 1);
   }
   return dates;
 }

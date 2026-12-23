@@ -439,12 +439,18 @@ let detailCard = null;
 const DISPLAY_KEY = 'spanish-flashcards-display';
 const DISPLAY_SYNC_KEY = '__display__';
 
+// Kept in memory: parsing the stored edits for every card on every keystroke made search slow
+let _displayEditsCache = null;
 function getDisplayEdits() {
-  try { return JSON.parse(localStorage.getItem(DISPLAY_KEY)) || {}; } catch { return {}; }
+  if (!_displayEditsCache) {
+    try { _displayEditsCache = JSON.parse(localStorage.getItem(DISPLAY_KEY)) || {}; } catch { _displayEditsCache = {}; }
+  }
+  return _displayEditsCache;
 }
 
 function saveDisplayEdits(edits) {
   localStorage.setItem(DISPLAY_KEY, JSON.stringify(edits));
+  _displayEditsCache = edits;
 }
 
 // Each edit keeps its history: h = [[time (ms), "app" | "auto"], ...]. "app" is an edit
@@ -913,7 +919,9 @@ function renderResults(query) {
     return;
   }
 
-  for (const card of matches) {
+  // Only the first results are drawn (each one runs the recall model); keep typing to narrow
+  const SHOWN = 100;
+  for (const card of matches.slice(0, SHOWN)) {
     const data = srs[card.key];
     const reviews = data?.reviews || [];
     const p = reviews.length ? computeP(reviews, Date.now(), card.key) : null;
@@ -930,6 +938,12 @@ function renderResults(query) {
     `;
     el.addEventListener('click', () => showDetail(card));
     container.appendChild(el);
+  }
+  if (matches.length > SHOWN) {
+    const more = document.createElement('div');
+    more.className = 'result-hint';
+    more.textContent = `Showing ${SHOWN} of ${matches.length} — keep typing to narrow`;
+    container.appendChild(more);
   }
 }
 
@@ -1426,7 +1440,13 @@ async function main() {
     function updateClearBtn() {
       clearBtn.style.display = input.value ? 'flex' : 'none';
     }
-    input.addEventListener('input', () => { renderResults(input.value); updateClearBtn(); });
+    // Wait for a short pause in typing before searching
+    let searchTimer = null;
+    input.addEventListener('input', () => {
+      updateClearBtn();
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => renderResults(input.value), 120);
+    });
     input.focus();
   } catch (err) {
     document.getElementById('loading').style.display = 'none';

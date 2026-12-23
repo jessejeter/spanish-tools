@@ -950,8 +950,12 @@ def interpret_inbox_note(note, api_key):
         entry = entry[0]
     out = {k: str(entry.get(k, "") or "").strip() for k in ("spanish", "english", "part_of_speech", "sense", "flag")}
     # The note shows on the English side of the card: never let Spanish into it
-    head = {w for w in re.findall(r"[\wáéíóúüñ]+", out["spanish"].lower()) if len(w) > 3 and w not in ("algo", "alguien")}
-    if re.search(r"[áéíóúñ¿¡]", out["sense"]) or head & set(re.findall(r"[\wáéíóúüñ]+", out["sense"].lower())):
+    stems = {w[:5] for w in re.findall(r"[\wáéíóúüñ]+", out["spanish"].lower())
+             if len(w) > 4 and w not in ("alguien",)}
+    sense_words = re.findall(r"[\wáéíóúüñ]+", out["sense"].lower())
+    spanish_only = {"el", "los", "las", "que", "del", "una", "por", "para", "yo", "está", "algo", "alguien"}
+    if (re.search(r"[áéíóúñ¿¡]", out["sense"]) or any(w[:5] in stems for w in sense_words if len(w) > 4)
+            or spanish_only & set(sense_words)):
         out["sense"] = ""
     if not out["spanish"] or not out["english"]:
         raise ValueError(f"incomplete entry: {raw[:200]}")

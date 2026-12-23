@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       notes:
-        description: "Notes to add, separated by ; (e.g. darle pena (a alguien) = to make someone sad)"
+        description: "Notes to add, separated by ; (e.g. darle pena (a alguien) = to make someone sad). To change a note not yet processed: old note => new note"
         required: true
 
 permissions:
@@ -26,4 +26,9 @@ jobs:
         env:
           GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
           NOTES: ${{ inputs.notes }}
-        run: python -u analyze_vocab.py --add-inbox "$NOTES"
+        run: |
+          if [[ "$NOTES" == *"=>"* ]]; then
+            python -u analyze_vocab.py --replace-inbox "$NOTES"
+          else
+            python -u analyze_vocab.py --add-inbox "$NOTES"
+          fi

@@ -111,6 +111,8 @@ def card_edit_times(all_srs: dict) -> dict:
             if not (isinstance(h, list) and h and h[0]):
                 continue
             src = h[1] if len(h) > 1 else "app"
+            if src == "fmt":  # format-only edit (e.g. adding "(algo)"): not a change to the card
+                continue
             same = [i for i, (t, _) in enumerate(out) if t == int(h[0])]
             if not same:
                 out.append((int(h[0]), src))

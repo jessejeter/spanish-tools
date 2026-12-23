@@ -56,6 +56,13 @@ def new_analysis(shown, api_key):
     return text
 
 
+def last_real_edit(e):
+    """Time of the card's last edit that changed it; format-only ("fmt") edits don't count.
+    None when every edit was format-only, so the card's analysis is left alone."""
+    times = [h[0] for h in e.get("h") or [] if isinstance(h, list) and h and (h[1:2] or ["app"])[0] != "fmt"]
+    return max(times) if times else (None if e.get("h") else e.get("t"))
+
+
 def main(preview=None):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
@@ -84,7 +91,7 @@ def main(preview=None):
         if preview is not None:
             if spanish.lower() not in preview:
                 continue
-        elif not e or not (e.get("spanish") or e.get("english")) or done.get(cid) == e.get("t"):
+        elif not e or not (e.get("spanish") or e.get("english")) or done.get(cid) in (e.get("t"), last_real_edit(e)):
             continue
         e = e or {}
         # Sheet2 row i+1 pairs with Sheet1 row i+1; its col A label starts with the word

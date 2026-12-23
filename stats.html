@@ -506,7 +506,7 @@ function getPRecallAt(data, refTime, key = null) {
     const accuracy  = n_correct / reviews.length;
     const daysSinceFirst = Math.max((refTime - new Date(reviews[0].date)) / 86400000, 0.01);
     const from = new Date(lastReview).getTime();
-    const hits = (key && editsByKey[key] || []).filter(([t]) => t > from && t <= refTime);
+    const hits = (key && editsByKey[key] || []).filter(([t, src]) => t > from && t <= refTime && src !== 'fmt');
     const changed = hits.length ? 1 : 0, changedAuto = hits.some(([, src]) => src === 'auto') ? 1 : 0;
     return nnForward([
       Math.log1p(daysSinceLast), n_correct, n_wrong, accuracy,

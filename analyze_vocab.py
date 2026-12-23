@@ -63,11 +63,12 @@ if budget_override().get("limit"):
 USAGE_SHEET = "Usage"
 USAGE_HEADER = ["Time (ET)", "Date (ET)", "Job", "Model", "Calls", "Input tokens",
                 "Output tokens", "Thinking tokens", "Est. cost (USD)", "Note"]
-# USD per 1M tokens (input, output; thinking is billed as output). Estimates only:
-# Pro is priced on the high side because the "latest" alias can move to a pricier
-# model. Unknown models are charged at the most expensive rate listed.
+# USD per 1M tokens (input, output; thinking is billed as output). Pro's prices are set
+# so estimates match what Google billed (the "Actual costs" tab); the Costs page warns
+# if the two drift apart. Unknown models are charged at the most expensive rate listed.
+# Keep in step with COST_PRICES in cost_alerts.js.
 GEMINI_PRICES = {
-    "gemini-pro-latest": (4.00, 20.00),
+    "gemini-pro-latest": (2.50, 12.00),  # matched to Google's billing export, Dec 18-22 2026
     "gemini-3.8-flash": (0.75, 3.75),
     "gemini-2.5-flash": (0.30, 2.50),
 }

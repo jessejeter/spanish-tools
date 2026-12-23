@@ -856,6 +856,13 @@ CARD_STYLE = """CARD STYLE (how this learner's flashcards are written; follow it
          escuchar (algo/a alguien) a escondidas / to eavesdrop (on something/someone)
      Not for plain transitive verbs that read the same in both languages: barrer / to sweep.
    - "algo/alguien" with a slash when either is usual: lidiar con (algo/alguien).
+   - A clause after "que", "si" or a conjunction: show its mood with "(algo pasa)" for the
+     indicative, "(algo pase)" for the subjunctive, "(algo pasara)" for the imperfect
+     subjunctive, and the matching English "(something happens)":
+       menos mal que (algo pasa) / it's a good thing that (something happens)
+       a menos que (algo pase) / unless (something happens)
+       como si (algo pasara) / as if (something were happening)
+       hace mucho tiempo que no (algo pasa) / it's been a long time since (something happened)
 3. A preposition the verb needs is part of the Spanish: aferrarse a (algo), quedar (con alguien).
 4. "le":
    - gustar-type (the thing is the subject, the person the indirect object): "(a alguien)"

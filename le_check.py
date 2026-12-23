@@ -56,7 +56,7 @@ def card_id(spanish, english):
 def is_candidate(pos):
     """Only verbs and phrases can take le; skip nouns, adjectives, etc."""
     pos = (pos or "").lower()
-    return "verb" in pos or pos.startswith("phrase")
+    return "verb" in pos or pos.startswith("phrase") or pos.startswith("conjunction")
 
 
 def make_le_prompt(spanish, english, pos, sense):
@@ -213,13 +213,19 @@ Change the card only in these cases:
      dejar en paz / to leave alone -> "dejar (a alguien) en paz" / "to leave (someone) alone"
      tomar en cuenta / to keep in mind -> "tomar (algo) en cuenta" / "to take (something) into account"
 
+7. The card ends in "que", "si" or a conjunction with nothing after it: show the clause and
+   its mood, "(algo pasa)" indicative, "(algo pase)" subjunctive, "(algo pasara)" imperfect
+   subjunctive, with "(something happens)" in the English.
+     sin que / without -> "sin que (algo pase)" / "without (something happening)"
+     desde que / ever since -> "desde que (algo pasó)" / "ever since (something happened)"
+
 Do NOT change the card (answer change false) when:
 - It already shows its preposition and what follows it (hablar de (algo)), or its object.
 - The object is as often a thing as a person (echar de menos, perjudicar, espantar).
 - The verb is used without an object (bostezar, sangrar, fallecer), or it is a plain
   transitive verb whose object is a thing and whose English can't be read another way
   (barrer, planchar, sembrar).
-- It is not a verb: adverbs, fixed expressions, sayings (a fin de cuentas, ya voy).
+- It is a complete expression or saying (a fin de cuentas, ya voy, pase lo que pase).
 - The only change would be a personal "a" or le. Never add "le" or "(le)".
 - You would have to change the meaning, the words already on the card, or swap in a
   different expression. Keep every word of the card in the same order and only add.

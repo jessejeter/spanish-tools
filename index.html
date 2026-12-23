@@ -686,7 +686,8 @@ function cardEdits(key) {
 // [any edit, an edit made outside the app] after `sinceIso` and at or before `untilMs`
 function changesSince(key, sinceIso, untilMs = Infinity) {
   const from = new Date(sinceIso).getTime();
-  const hits = cardEdits(key).filter(([t]) => t > from && t <= untilMs);
+  // "fmt" edits only reformat the card (e.g. adding "(algo)"): they don't count as changes
+  const hits = cardEdits(key).filter(([t, src]) => t > from && t <= untilMs && src !== 'fmt');
   return [hits.length ? 1 : 0, hits.some(([, src]) => src === 'auto') ? 1 : 0];
 }
 
@@ -733,8 +734,9 @@ function mergeDisplayEdits(remoteReviews) {
   if (absorbRemoteDisplayEdits(remoteReviews)) pushDisplayEdits();
 }
 
-// Each edit keeps its history: h = [[time (ms), "app" | "auto"], ...]. "app" is an edit
-// made with the ✎ button; "auto" one made outside the app (the nightly check, Claude).
+// Each edit keeps its history: h = [[time (ms), "app" | "auto" | "fmt"], ...]. "app" is an
+// edit made with the ✎ button; "auto" one made outside the app (the nightly check, Claude);
+// "fmt" a format-only edit made outside the app (e.g. adding "(algo)"), which counts as no change.
 function editHistory(e) {
   if (Array.isArray(e?.h)) return e.h.filter(x => Array.isArray(x) && x[0]);
   return e?.t ? [[e.t, 'app']] : [];
@@ -1701,6 +1703,7 @@ function renderTimeline(srsData, key = null) {
   // Card edits: a dashed tick with a small triangle above the line (yellow: by you in
   // the app; blue: made outside the app)
   for (const [t, src] of cardEdits(key)) {
+    if (src === 'fmt') continue;  // format-only edits aren't marked
     if (t < firstTime || t > now) continue;
     const x = xOf(t).toFixed(1);
     const color = src === 'auto' ? '#6fa8ff' : '#f0c040';

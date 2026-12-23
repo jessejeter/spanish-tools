@@ -852,7 +852,8 @@ CARD_STYLE = """CARD STYLE (how this learner's flashcards are written; follow it
        when the English needs a preposition the Spanish doesn't: pisar (algo) / to step on (something)
        when the English verb also works with no object but Spanish then needs -se:
          derretir (algo) / to melt (something); mojar (algo) / to get (something) wet
-       when the object sits inside the expression: pasar (algo) por alto / to overlook (something)
+       when the object sits inside the expression: pasar (algo) por alto / to overlook (something);
+         escuchar (algo/a alguien) a escondidas / to eavesdrop (on something/someone)
      Not for plain transitive verbs that read the same in both languages: barrer / to sweep.
    - "algo/alguien" with a slash when either is usual: lidiar con (algo/alguien).
 3. A preposition the verb needs is part of the Spanish: aferrarse a (algo), quedar (con alguien).
@@ -872,7 +873,8 @@ CARD_STYLE = """CARD STYLE (how this learner's flashcards are written; follow it
    natural English puts them: to run (someone) over.
 6. If the learner's note already follows this style (parentheses, le, "(a alguien)",
    "(algo)"), keep their Spanish and English exactly as typed. Change them only to fix a
-   real mistake, and then say so in "flag"."""
+   real mistake, and then say so in "flag". A note without those markings is not "already
+   in style": still add what rules 2-4 call for."""
 
 
 def make_inbox_prompt(note):

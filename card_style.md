@@ -19,7 +19,8 @@ CARD STYLE (how this learner's flashcards are written; follow it exactly):
      subjunctive, and the matching English "(something happens)":
        menos mal que (algo pasa) / it's a good thing that (something happens)
        a menos que (algo pase) / unless (something happens)
-       como si (algo pasara) / as if (something happened)   (both languages shift "as if" into the past)
+       como si (algo pasara) / as if (something were happening)
+       como si (algo hubiera pasado) / as if (something had happened)
        hace mucho tiempo que no (algo pasa) / it's been a long time since (something happened)
 3. A preposition the verb needs is part of the Spanish: aferrarse a (algo), quedar (con alguien).
 4. "le":

@@ -20,6 +20,19 @@ function fmtUSD(v) {
   return '$' + v.toFixed(v < 10 ? 2 : 0);
 }
 
+// USD per 1M tokens (input, output incl. thinking), same as GEMINI_PRICES in analyze_vocab.py.
+// Past Usage rows are re-priced with these, so the whole history uses today's prices.
+const COST_PRICES = {
+  'gemini-pro-latest': [2.50, 12.00],
+  'gemini-3.8-flash': [0.75, 3.75],
+  'gemini-2.5-flash': [0.30, 2.50],
+};
+function rowCost(model, c) {
+  const p = COST_PRICES[model];
+  if (!p) return Number(c[8]) || 0;
+  return ((Number(c[5]) || 0) * p[0] + ((Number(c[6]) || 0) + (Number(c[7]) || 0)) * p[1]) / 1e6;
+}
+
 async function fetchUsage() {
   const res = await fetch(USAGE_URL + '&t=' + Date.now(), { cache: 'no-store' });
   const text = await res.text();
@@ -33,7 +46,7 @@ async function fetchUsage() {
     return {
       time: String(c[0]), date: String(c[1]).slice(0, 10), job: String(c[2]), model: String(c[3]),
       calls: Number(c[4]) || 0, tokensIn: Number(c[5]) || 0, tokensOut: Number(c[6]) || 0,
-      thinking: Number(c[7]) || 0, cost: Number(c[8]) || 0, note: String(c[9] || ''),
+      thinking: Number(c[7]) || 0, cost: rowCost(String(c[3]), c), note: String(c[9] || ''),
     };
   }).filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r.date));
 }

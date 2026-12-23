@@ -897,27 +897,55 @@ function deleteNote(t) {
   refreshNotesButton(currentCard);
 }
 
-// Open a new Claude chat about the current card. The question is pre-filled in the
-// address, and also copied, in case the Claude app opens without it.
-function askClaude() {
-  if (!currentCard) return;
-  const c = currentCard;
+// "Ask Claude": copy the card's details and open the Claude Project set up as a card coach
+// (instructions: claude_project_instructions.md). Paste, then ask in your own words.
+const CLAUDE_PROJECT_URL = '';  // the Project's link; until it's set, a new general chat opens
+
+function cardForClaude(c) {
   const sense = displaySense(c);
   const pos = getDisplayEdits()[c.id]?.pos || c.pos;
-  const past = liveNotes(c).map(n => '- ' + n.text.replace(/\s+/g, ' ').slice(0, 300));
-  const prompt = [
-    "I'm learning Spanish with flashcards and just missed this card:",
-    `Spanish: ${displaySpanish(c)}`,
-    `English: ${displayEnglish(c)}${sense ? ` (${sense})` : ''}`,
+  const reviews = getSRS()[c.key]?.reviews || [];
+  const recent = reviews.slice(-8).map(r => (r.passed ? '✓' : '✗')).join('');
+  const past = liveNotes(c).map(n => '  - ' + n.text.replace(/\s+/g, ' ').slice(0, 300));
+  return [
+    `CARD: ${displaySpanish(c)} = ${displayEnglish(c)}`,
+    sense ? `Note under the English: ${sense}` : '',
     pos ? `Part of speech: ${pos}` : '',
-    past.length ? `My earlier notes on it:\n${past.join('\n')}` : '',
+    reviews.length ? `My results: ${reviews.filter(r => r.passed).length}/${reviews.length} right, latest ${recent}` : 'My results: new card',
+    past.length ? `My earlier notes:\n${past.join('\n')}` : '',
     '',
-    "I'll tell you what I got wrong. Help me understand it (meaning, grammar, etymology, " +
-    "how it differs from what I said), and give me a mnemonic if I ask. When I say " +
-    '"summary", write a short note (3-5 lines, plain text) that I can save on the card.',
-  ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
-  try { navigator.clipboard?.writeText(prompt)?.catch(() => {}); } catch {}
-  window.open('https://claude.ai/new?q=' + encodeURIComponent(prompt), '_blank');
+    'My question:',
+  ].filter((l, i, arr) => l !== '' || arr[i - 1] !== '').join('\n') + ' ';
+}
+
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#0f3460;color:#e4e4e4;' +
+      'padding:10px 16px;border-radius:10px;font-size:14px;z-index:200;box-shadow:0 4px 16px rgba(0,0,0,0.4);max-width:90%;text-align:center';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.display = 'none'; }, 3500);
+}
+
+function askClaude() {
+  if (!currentCard) return;
+  const text = cardForClaude(currentCard);
+  const projectUrl = localStorage.getItem('spanish-claude-project-url') || CLAUDE_PROJECT_URL;
+  // Open first, during the tap (Safari blocks pop-ups opened later), then copy
+  const win = window.open(projectUrl || 'https://claude.ai/new', '_blank');
+  const copy = navigator.clipboard?.writeText(text) || Promise.reject();
+  copy.then(() => showToast('Card copied: paste it into the chat, then ask your question'))
+      .catch(() => {
+        // Couldn't copy: a general chat can take the card in its address instead
+        if (win && !projectUrl) win.location.href = 'https://claude.ai/new?q=' + encodeURIComponent(text);
+        else showToast("Couldn't copy the card. Copy it from the card back instead.");
+      });
 }
 
 // The push replaces the whole remote record, so first take in any remote edits

@@ -958,6 +958,29 @@ def ensure_inbox_sheet(service):
     ))
 
 
+def replace_inbox_notes(pairs):
+    """Replace notes not yet processed: pairs "old note => new note", ";"-separated."""
+    service = get_sheets_service()
+    rows = read_sheet(service, f"{INBOX_SHEET}!A:D")
+    updates = []
+    for pair in [p for p in pairs.split(";") if "=>" in p]:
+        old, new = (x.strip() for x in pair.split("=>", 1))
+        hits = [i for i, r in enumerate(rows[1:], start=2) if r and r[0].strip() == old]
+        if not hits:
+            print(f"Not found in the Inbox: {old}")
+            continue
+        i = hits[-1]
+        if len(rows[i - 1]) > 3 and rows[i - 1][3].strip():
+            print(f"Already turned into a card (row {i}), not changed: {old}")
+            continue
+        updates.append({"range": f"{INBOX_SHEET}!A{i}", "values": [[new]]})
+        print(f"Row {i}: {old}\n     -> {new}")
+    if updates:
+        execute_with_retry(service.spreadsheets().values().batchUpdate(
+            spreadsheetId=SPREADSHEET_ID, body={"valueInputOption": "RAW", "data": updates}))
+    print(f"Replaced {len(updates)} notes")
+
+
 def add_inbox_notes(notes):
     """Append notes (";"-separated) to the Inbox tab; the nightly sync turns them into cards."""
     notes = [n.strip() for n in notes.split(";") if n.strip()]
@@ -1571,6 +1594,8 @@ if __name__ == "__main__":
             # Show how notes ("|"-separated) would become cards; writes nothing
             process_inbox(None, os.environ.get("GEMINI_API_KEY"), dry_run=True,
                           notes=[n.strip() for n in sys.argv[2].split("|") if n.strip()])
+        elif sys.argv[1] == "--replace-inbox" and len(sys.argv) > 2:
+            replace_inbox_notes(sys.argv[2])
         elif sys.argv[1] == "--add-inbox" and len(sys.argv) > 2:
             add_inbox_notes(sys.argv[2])
         elif sys.argv[1] == "--regenerate-analysis" and len(sys.argv) > 2:

@@ -330,6 +330,32 @@ body {
 }
 .btn-edit-card:active { opacity: 0.8; }
 
+/* Ask Claude / notes buttons on the card back */
+.card-actions { display: flex; gap: 8px; width: 100%; margin: 8px 0 4px; }
+.card-actions button {
+  flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #444466;
+  background: transparent; color: var(--text-dim); font-size: 13px; cursor: pointer;
+}
+.card-actions button:active { opacity: 0.7; }
+.card-actions button.has-notes { color: var(--yellow); border-color: rgba(240,192,64,0.45); }
+
+/* Notes dialog */
+#notes-modal {
+  display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6);
+  z-index: 100; align-items: center; justify-content: center; padding: 20px;
+}
+#notes-modal.visible { display: flex; }
+#notes-modal .edit-box { max-height: 85vh; overflow-y: auto; }
+.note-item { border-top: 1px solid rgba(255,255,255,0.08); padding: 10px 0; }
+.note-item:first-child { border-top: none; }
+.note-date { font-size: 11px; color: var(--text-dim); display: flex; justify-content: space-between; align-items: center; }
+.note-date button { background: none; border: none; color: var(--text-dim); font-size: 14px; cursor: pointer; padding: 2px 6px; }
+.note-text { white-space: pre-wrap; font-size: 14px; line-height: 1.45; margin-top: 4px; }
+#notes-new {
+  width: 100%; min-height: 90px; padding: 10px; border-radius: 8px; border: 1px solid #444466;
+  background: var(--bg); color: var(--text); font-size: 15px; font-family: inherit; resize: vertical;
+}
+
 /* Edit-display dialog */
 #edit-modal {
   display: none;
@@ -508,6 +534,10 @@ body {
         <div class="card-label" id="back-label"></div>
         <div class="card-translation" id="back-word"></div>
         <div class="card-pos" id="back-pos"></div>
+        <div class="card-actions">
+          <button onclick="event.stopPropagation(); askClaude();" title="Open a Claude chat about this card">💬 Ask Claude</button>
+          <button id="btn-notes" onclick="event.stopPropagation(); openNotes();" title="Your notes on this card">📝 Notes</button>
+        </div>
         <div id="review-timeline" style="width:100%;margin:10px 0 0;"></div>
         <div id="timeline-stats" style="width:100%;font-size:11px;color:var(--text-dim);opacity:0.6;margin-bottom:2px;text-align:right;"></div>
         <div id="back-dates" style="font-size:11px;color:var(--text-dim);opacity:0.5;margin-top:4px;line-height:1.8;"></div>
@@ -532,6 +562,20 @@ body {
 </div>
 
 <!-- Edit how a card is shown -->
+<div id="notes-modal" onclick="if (event.target === this) closeNotes();">
+  <div class="edit-box">
+    <h3 id="notes-title">Notes</h3>
+    <div class="edit-note">Your notes on this card, newest first. Paste the summary from your Claude chat here.</div>
+    <div id="notes-list"></div>
+    <label for="notes-new">New note</label>
+    <textarea id="notes-new" spellcheck="true"></textarea>
+    <div class="edit-actions">
+      <button onclick="closeNotes()">Close</button>
+      <button class="edit-save" onclick="saveNote()">Save note</button>
+    </div>
+  </div>
+</div>
+
 <div id="edit-modal" onclick="if (event.target === this) closeEditCard();">
   <div class="edit-box">
     <h3>Edit card</h3>
@@ -714,6 +758,166 @@ function displayParts(reviews, lastReview) {
   while (parts.length < displayPartCount) parts.push([]);  // empty any parts no longer needed
   displayPartCount = parts.length;
   return parts.map((part, i) => ({ word: i ? `${DISPLAY_SYNC_KEY}:${i + 1}` : DISPLAY_SYNC_KEY, reviews: part, lastReview, retired: false }));
+}
+
+// ---- Card notes ----
+// Notes written after a chat about a card (e.g. why "tornillo" ends in -o), kept per card
+// and synced like the display edits: { [cardId]: [{ t, text, deleted? }] } locally, a flat
+// list of { id, t, text, deleted? } in the "__notes__" sync rows (split like "__display__").
+const NOTES_KEY = 'spanish-flashcards-notes';
+const NOTES_SYNC_KEY = '__notes__';
+let notesPartCount = 1;
+let _notesCache = null;
+function getCardNotes() {
+  if (!_notesCache) {
+    try { _notesCache = JSON.parse(localStorage.getItem(NOTES_KEY)) || {}; } catch { _notesCache = {}; }
+  }
+  return _notesCache;
+}
+function saveCardNotes(notes) {
+  localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  _notesCache = notes;
+}
+function isNotesKey(k) { return k === NOTES_SYNC_KEY || String(k).startsWith(NOTES_SYNC_KEY + ':'); }
+function notesFrom(remote) {
+  const keys = Object.keys(remote || {}).filter(isNotesKey);
+  if (keys.length) notesPartCount = Math.max(notesPartCount, keys.length);
+  return keys.flatMap(k => remote[k]?.reviews || []);
+}
+// Merge remote notes into local ones (one entry per card and time; a deletion wins).
+// Returns true if local has notes the remote lacks.
+function absorbRemoteNotes(list) {
+  const local = getCardNotes();
+  const merged = {};
+  const add = (id, n) => {
+    if (!id || !n?.t) return;
+    const byT = merged[id] || (merged[id] = {});
+    const have = byT[n.t];
+    if (!have || (n.deleted && !have.deleted)) byT[n.t] = { t: n.t, text: n.text || '', ...(n.deleted ? { deleted: true } : {}) };
+  };
+  for (const r of list || []) add(r.id, r);
+  const remoteSig = JSON.stringify(merged);
+  for (const [id, ns] of Object.entries(local)) for (const n of ns) add(id, n);
+  const out = {};
+  for (const [id, byT] of Object.entries(merged)) out[id] = Object.values(byT).sort((a, b) => a.t - b.t);
+  saveCardNotes(out);
+  return JSON.stringify(merged) !== remoteSig;
+}
+async function pushCardNotes() {
+  if (!remoteEnabled()) return;
+  try {
+    const res = await fetchWithTimeout(APPS_SCRIPT_URL);
+    if (res.ok) absorbRemoteNotes(notesFrom(await res.json()));
+  } catch (e) {
+    console.warn('Notes fetch before push failed:', e);
+  }
+  const flat = Object.entries(getCardNotes()).flatMap(([id, ns]) => ns.map(n => ({ id, ...n })));
+  const parts = [];
+  let cur = [], size = 0;
+  for (const r of flat) {
+    const n = JSON.stringify(r).length + 1;
+    if (cur.length && size + n > DISPLAY_PART_CHARS) { parts.push(cur); cur = []; size = 0; }
+    cur.push(r);
+    size += n;
+  }
+  parts.push(cur);
+  while (parts.length < notesPartCount) parts.push([]);
+  notesPartCount = parts.length;
+  pushSRSRemote(parts.map((part, i) => ({ word: i ? `${NOTES_SYNC_KEY}:${i + 1}` : NOTES_SYNC_KEY, reviews: part, lastReview: todayStr(), retired: false })));
+}
+function liveNotes(card) {
+  return (getCardNotes()[card?.id] || []).filter(n => !n.deleted && n.text.trim());
+}
+function refreshNotesButton(card) {
+  const btn = document.getElementById('btn-notes');
+  if (!btn) return;
+  const n = liveNotes(card).length;
+  btn.textContent = n ? `📝 Notes (${n})` : '📝 Notes';
+  btn.classList.toggle('has-notes', n > 0);
+}
+function openNotes() {
+  if (!currentCard) return;
+  document.getElementById('notes-title').textContent = `Notes: ${displaySpanish(currentCard)}`;
+  renderNotesList();
+  document.getElementById('notes-new').value = '';
+  document.getElementById('notes-modal').classList.add('visible');
+}
+function closeNotes() {
+  document.getElementById('notes-modal').classList.remove('visible');
+}
+function isNotesOpen() {
+  return document.getElementById('notes-modal').classList.contains('visible');
+}
+function renderNotesList() {
+  const box = document.getElementById('notes-list');
+  box.innerHTML = '';
+  const notes = liveNotes(currentCard).slice().reverse();
+  if (!notes.length) {
+    box.innerHTML = '<div class="edit-orig" style="margin-bottom:6px">No notes yet.</div>';
+    return;
+  }
+  for (const n of notes) {
+    const item = document.createElement('div');
+    item.className = 'note-item';
+    const date = document.createElement('div');
+    date.className = 'note-date';
+    date.append(new Date(n.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }));
+    const del = document.createElement('button');
+    del.textContent = '✕';
+    del.title = 'Delete this note';
+    del.onclick = () => { if (confirm('Delete this note?')) deleteNote(n.t); };
+    date.append(del);
+    const text = document.createElement('div');
+    text.className = 'note-text';
+    text.textContent = n.text;
+    item.append(date, text);
+    box.append(item);
+  }
+}
+function saveNote() {
+  const text = document.getElementById('notes-new').value.trim();
+  if (!text || !currentCard) return;
+  const notes = getCardNotes();
+  (notes[currentCard.id] = notes[currentCard.id] || []).push({ t: Date.now(), text });
+  saveCardNotes(notes);
+  pushCardNotes();
+  document.getElementById('notes-new').value = '';
+  renderNotesList();
+  refreshNotesButton(currentCard);
+}
+function deleteNote(t) {
+  const notes = getCardNotes();
+  const n = (notes[currentCard.id] || []).find(x => x.t === t);
+  if (!n) return;
+  n.deleted = true;
+  n.text = '';
+  saveCardNotes(notes);
+  pushCardNotes();
+  renderNotesList();
+  refreshNotesButton(currentCard);
+}
+
+// Open a new Claude chat about the current card. The question is pre-filled in the
+// address, and also copied, in case the Claude app opens without it.
+function askClaude() {
+  if (!currentCard) return;
+  const c = currentCard;
+  const sense = displaySense(c);
+  const pos = getDisplayEdits()[c.id]?.pos || c.pos;
+  const past = liveNotes(c).map(n => '- ' + n.text.replace(/\s+/g, ' ').slice(0, 300));
+  const prompt = [
+    "I'm learning Spanish with flashcards and just missed this card:",
+    `Spanish: ${displaySpanish(c)}`,
+    `English: ${displayEnglish(c)}${sense ? ` (${sense})` : ''}`,
+    pos ? `Part of speech: ${pos}` : '',
+    past.length ? `My earlier notes on it:\n${past.join('\n')}` : '',
+    '',
+    "I'll tell you what I got wrong. Help me understand it (meaning, grammar, etymology, " +
+    "how it differs from what I said), and give me a mnemonic if I ask. When I say " +
+    '"summary", write a short note (3-5 lines, plain text) that I can save on the card.',
+  ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
+  try { navigator.clipboard?.writeText(prompt)?.catch(() => {}); } catch {}
+  window.open('https://claude.ai/new?q=' + encodeURIComponent(prompt), '_blank');
 }
 
 // The push replaces the whole remote record, so first take in any remote edits
@@ -1329,7 +1533,7 @@ async function syncRemoteSRS() {
           data.firstReview = data.reviews.length > 0 ? data.reviews[0].date : '';
         }
         merged[word] = data;
-        if (word !== TODAY_SYNC_KEY && word !== TIMER_SYNC_KEY && !isDisplayKey(word)) needsPush.push({ word, ...data });
+        if (word !== TODAY_SYNC_KEY && word !== TIMER_SYNC_KEY && !isDisplayKey(word) && !isNotesKey(word)) needsPush.push({ word, ...data });
       }
     }
 
@@ -1347,6 +1551,8 @@ async function syncRemoteSRS() {
     pushTimerHistory();
 
     mergeDisplayEdits(displayReviewsFrom(remote));
+    if (absorbRemoteNotes(notesFrom(remote))) pushCardNotes();
+    if (currentCard) refreshNotesButton(currentCard);
 
     if (needsPush.length > 0) pushSRSRemote(needsPush);
   } catch (e) {
@@ -1743,6 +1949,7 @@ function showCard(card) {
   }
 
   document.getElementById('back-analysis').textContent = (card.analysis || '').trim();
+  refreshNotesButton(card);
 
   const datesEl = document.getElementById('back-dates');
   const parts = [];
@@ -1859,6 +2066,10 @@ document.getElementById('card-container').addEventListener('click', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
+  if (isNotesOpen()) {
+    if (e.key === 'Escape') closeNotes();
+    return;
+  }
   if (isEditOpen()) {
     if (e.key === 'Escape') closeEditCard();
     else if (e.key === 'Enter') saveEditCard();

@@ -654,12 +654,18 @@ function getDeviceId() {
 // ---- Display edits ----
 // { [cardId]: { spanish, english, sense, t } }; empty strings mean "show the original".
 // t (ms timestamp) decides which device's edit wins, per card.
+// Kept in memory: parsing the stored edits for every card on every keystroke made search slow
+let _displayEditsCache = null;
 function getDisplayEdits() {
-  try { return JSON.parse(localStorage.getItem(DISPLAY_KEY)) || {}; } catch { return {}; }
+  if (!_displayEditsCache) {
+    try { _displayEditsCache = JSON.parse(localStorage.getItem(DISPLAY_KEY)) || {}; } catch { _displayEditsCache = {}; }
+  }
+  return _displayEditsCache;
 }
 
 function saveDisplayEdits(edits) {
   localStorage.setItem(DISPLAY_KEY, JSON.stringify(edits));
+  _displayEditsCache = edits;
   _editTimes = null;
 }
 

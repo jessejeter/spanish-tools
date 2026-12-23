@@ -876,12 +876,15 @@ CARD_STYLE = """CARD STYLE (how this learner's flashcards are written; follow it
    - Something given, taken or told to a person (le optional): "(le)" then algo (a alguien):
      quitar(le) algo (a alguien) / to take something away (from someone).
    - Never le for a person who is a direct object (castigar, regañar, arrullar).
-5. English: one meaning only, never two joined by ";". "(someone)"/"(something)" go where
+5. The note ("sense") is shown on the English side of the card, so it is English only:
+   never a Spanish word, example or hint that would give the answer away.
+6. English: one meaning only, never two joined by ";". "(someone)"/"(something)" go where
    natural English puts them: to run (someone) over.
-6. If the learner's note already follows this style (parentheses, le, "(a alguien)",
+7. If the learner's note already follows this style (parentheses, le, "(a alguien)",
    "(algo)"), keep their Spanish and English exactly as typed. Change them only to fix a
    real mistake, and then say so in "flag". A note without those markings is not "already
-   in style": still add what rules 2-4 call for."""
+   in style": still add what rules 2-4 call for. Spanish examples in the
+   learner's note are for you, not for the card: never copy them into "sense"."""
 
 
 def make_inbox_prompt(note):
@@ -907,7 +910,8 @@ Return JSON with exactly these keys:
 - "part_of_speech": one of: noun (M), noun (F), adjective, adverb, transitive verb,
   intransitive verb, pronominal verb, reflexive verb, phrase, conjunction, preposition,
   interjection, grammar pattern.
-- "sense": a 2-6 word English gloss that pins down which meaning this is (e.g. "small
+- "sense": a 2-6 word English gloss (English only, never Spanish: it is shown on the
+  English side of the card) that pins down which meaning this is (e.g. "small
   rounded hill", "to remove by force", "Caribbean usage"). Must add information beyond
   "english"; never repeat it. "" if nothing to add. Never a grammar hint such as
   'used with "con"' or 'used with adjectives': prepositions belong in "spanish".
@@ -945,6 +949,10 @@ def interpret_inbox_note(note, api_key):
     if isinstance(entry, list):
         entry = entry[0]
     out = {k: str(entry.get(k, "") or "").strip() for k in ("spanish", "english", "part_of_speech", "sense", "flag")}
+    # The note shows on the English side of the card: never let Spanish into it
+    head = {w for w in re.findall(r"[\wáéíóúüñ]+", out["spanish"].lower()) if len(w) > 3 and w not in ("algo", "alguien")}
+    if re.search(r"[áéíóúñ¿¡]", out["sense"]) or head & set(re.findall(r"[\wáéíóúüñ]+", out["sense"].lower())):
+        out["sense"] = ""
     if not out["spanish"] or not out["english"]:
         raise ValueError(f"incomplete entry: {raw[:200]}")
     return out

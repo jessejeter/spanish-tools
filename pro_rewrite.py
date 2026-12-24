@@ -60,7 +60,8 @@ def main():
     # Use only what's left of today's budget after the other nightly jobs, so the queue
     # never blocks them or asks for approval: it simply carries on tomorrow
     left = analyze_vocab.DAILY_BUDGET_USD - spent_today()
-    per_card = analyze_vocab.estimate_calls(1)
+    # Pro thinks more than the generic estimate assumes (~1,850 output tokens a call, Dec 2026)
+    per_card = analyze_vocab.estimate_calls(1) * 1.25
     batch, cost = [], 0.0
     for c in queue[:limit]:
         need = per_card * len(c["parts"])

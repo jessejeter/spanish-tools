@@ -1,0 +1,456 @@
+# Full analysis audit
+
+Checked all 1,811 remaining cards (on top of the 100-card sample). **427 cards flagged**, 428 issues.
+
+Entries marked *(check)* looked wrong but I didn't confirm them in a dictionary; the rest I'm fairly sure of. A Pro rewrite would redo these sections from scratch either way.
+
+| Group | Issues |
+|---|---|
+| Card meaning or sample doesn't match (your call) | 20 |
+| Card field problems (your call) | 4 |
+| Etymology errors | 223 |
+| Other Translations problems | 45 |
+| Formatting problems (Spanish-language sections, repeated headings, leaked prompt text) | 136 |
+
+## Card meaning or sample doesn't match (your call) (20)
+
+- **repartirse: to give out**: means to share out among themselves; sample (volunteers handing donations to the needy) needs plain repartir
+- **cacho: horn** *(check)*: in parts of South America cacho is simply "horn"; the "broken or detached horn" definition is doubtful
+- **fugarse: to escape**: grammar note says fugar means "to leak": wrong (fuga is a leak, but the verb fugar doesn't mean that)
+- **cañón: really hard**: "very difficult" is Mexican (está cañón); the definition says Spain, where cañón means gorgeous/great. Other translations has it right
+- **ni modo: there's no way**: in Mexico it means "oh well / nothing can be done" (resignation), not a refusal; card English and Other translations may need changing
+- **derretir: to melt**: grammar note says "el hielo derrite" works intransitively: it doesn't; it's se derrite
+- **afincarse: to settle**: grammar note says afincar means "to mortgage or lease": wrong (afincar is to acquire property/settle)
+- **goteo nasal: runny nose** *(check)*: card is "runny nose" but the definition describes post-nasal drip; "Grammatical context:" printed twice
+- **ingle: groin**: grammar note is wrong: it's "la ingle" (no stressed a-, so never "el ingle"); origin is Latin inguen, not Germanic
+- **joyita: nasty piece of work**: the card means "nasty piece of work" (ironic), but the definition leads with "small jewel" and the sample sentence uses the positive sense
+- **estar parado: to be standing**: card is "to be standing" (mainly Latin American use), but the sample uses the Spain "unemployed" sense and the Other translations say "standing" is particularly Spanish (it's the reverse)
+- **desierto: deserted**: the card is the adjective "deserted", but the definition and sample are for the noun (a desert)
+- **crack: star**: definition lists four unrelated senses (star, crash, noise, crack cocaine); the card is only "star"
+- **¿qué rollo?: what's up?**: card is "What's up?" but the sample uses the "what a drag" sense (¡Qué rollo con el tráfico!)
+- **atracón: feast**: card says "feast" but the analysis is all "binge"
+- **escarbar: to dig**: Other translations rate escarbar 1★ for this card – it means scratching at the surface, not digging/excavating; card meaning is off
+- **unidad: unit**: card says "unit (harmony)" but the sense is "unity"; definition and origin in Spanish
+- **gran cosa: much**: card English "much" doesn't match the analysis ("not a big deal")
+- **qué pedo: what's wrong**: card says "what's wrong" but the definition and sample are the "what's up" greeting
+- **irremediablemente: inevitably**: card says "inevitably" but the definition says "irremediably/hopelessly"
+
+## Card field problems (your call) (4)
+
+- **peluche: stuffed animal**: the card's note is in Spanish ("juguete"); should be English, e.g. "(toy)"
+- **relampaguear: to be lightning**: the part of speech shows "19" instead of "intransitive verb"
+- **pib: gdp**: part of speech shows "21" (should be noun/acronym); Other translations note ok
+- **redactor: editor**: card says "editor" but the definition and Other translations say a writer; sample has a typo "redactoradel"
+
+## Etymology errors (223)
+
+- **destello: sparkle** *(check)*: from destellar, from Latin destillare "to drip", probably not stella (star); stellar/constellation/estrella links likely wrong
+- **arete: earring**: diminutive of aro (hoop), not Latin anellittus; annulus/anillo links wrong
+- **torpe: clumsy** *(check)*: from Latin turpis (ugly, shameful), not torpidus; torpid/torpedo links likely wrong
+- **alboroto: disturbance** *(check)*: origin uncertain; the brotar/turbare story is speculation
+- **angosto: narrow**: from Latin angustus, not augustus
+- **trozo: piece** *(check)*: origin is likely uncertain; the truncus (trunk) link is doubtful
+- **¿cómo así?: what do you mean?**: related English "query" is unrelated (quaerere, to seek)
+- **descuido: carelessness**: cuidar comes from Latin cogitare (to think); cure/curator/accurate/secure (from cura) are wrong; cogitate fits
+- **puño: fist**: "pounce" is unrelated to poing/pugnus
+- **tropiezo: stumble** *(check)*: tropezar is usually traced to Vulgar Latin *interpediare (to hobble), from pes; the "three-footed gait / tripudiare" story looks invented
+- **alcantarilla: sewer** *(check)*: from Arabic al-qanṭara (bridge) is right; the link to Latin canthus and English cant/cantle is doubtful
+- **rasgo: feature** *(check)*: rasgar is traced to Latin resecare (to cut), not a Germanic root; rasp/raze/rash links likely wrong
+- **bulto: bulge** *(check)*: usually from Latin vultus (face, shape), not volvere; volume/revolve/volver links likely wrong
+- **repuesto: spare part**: English "replace" isn't from reponere (it's re- + place)
+- **moco: booger** *(check)*: from Latin muccus/mucus, not a pre-Roman substrate; English "mucus" is related
+- **terco: stubborn** *(check)*: the "Turk" story is a folk etymology; the dictionary gives an uncertain (probably pre-Roman) origin; "atercarse" is doubtful
+- **abrasador: scorching**: abrasar is a- + brasa (ember), not Latin "to scrape"; abrasive/abrasion are unrelated
+- **sábana: sheet**: "savanna" is unrelated (from Taíno); sabanero is from sabana (savanna), not sábana
+- **trecho: stretch** *(check)*: from Latin tractus (stretch, extent), not traiectus; "trajectory" is unrelated
+- **atascarse: to get stuck** *(check)*: from a- + tasco (hemp tow, used to stuff/plug), not "a peg"
+- **estribillo: chorus** *(check)*: diminutive of estribo (stirrup, likely Germanic); "Latin strīpus" looks invented
+- **crisol: melting pot** *(check)*: likely from old Catalan cresol (oil lamp); the link to crux (cross) is a folk explanation
+- **bala: bullet**: "bailar" and "ballet" are unrelated (from Latin ballare, Greek), not from the Germanic "ball" root
+- **desplazarse: to move**: plazo and emplazar (from placitum) aren't related to plaza (platea)
+- **cuero: leather** *(check)*: curtir/curtiembre aren't from corium
+- **adelante: forward** *(check)*: it's a + delante (de + enante, from in + ante); the "ad + illam + ante" story is wrong
+- **valija: suitcase**: from Italian valigia; French valise comes from the Italian, not the other way round
+- **saltarse: to skip**: "somersault" is from Provençal sobresaut (over + leap); the explanation given is wrong
+- **pana: buddy** *(check)*: origin is uncertain (several theories); "from compañero/companion/pan" is presented as fact
+- **traba: obstacle** *(check)*: usually traced to Latin trabs (beam), not a Germanic "trap" root; trap/entrap and trabajo links likely wrong
+- **asustarse: to get frightened** *(check)*: the Latin chain (sustus/sustare/sisto) looks invented; susto is of uncertain origin
+- **aprieto: difficult situation**: apretar is from Late Latin appectorare (to press against the chest), not *appressare/premere; press/pressure/presión links wrong
+- **bache: pothole** *(check)*: origin uncertain; the Basque "batxoa" claim is doubtful; grammar line is empty filler
+- **al parecer: seemingly**: "parent" (parere, to give birth) isn't the same root; "appear" isn't via apareillier (that's apparel)
+- **apio: celery**: English "celery" isn't from apium (it's from Greek selinon via Italian); not related
+- **entregarse: to devote oneself**: entregar is from Latin integrare (to restore, hand back whole), not intra + tradere; tradition/traitor/extradite links wrong
+- **trasto: piece of junk** *(check)*: from Latin transtrum (rowers' bench), not trans + stare
+- **foráneo: foreign**: bosque is unrelated (Germanic, via Catalan/Occitan bosc)
+- **racha: streak** *(check)*: the rascar/rasgar story and scratch/rash links look speculative; origin uncertain
+- **resbalar: to slip** *(check)*: the "*exvappare / *svarr-" origin looks invented; usually res- + old esbarar
+- **anonadado: stunned**: anonadar is a- + nonada (nothing); Spanish nada comes from Latin (res) nata, not nihilum; annihilate/nil are only parallel
+- **antelación: notice** *(check)*: from Medieval Latin antelatio (antefero, to put before), not ante + -tion
+- **rebaño: herd** *(check)*: the "riparium / riverbank" story looks invented; riparian/river links likely wrong
+- **en vilo: in suspense** *(check)*: the link to vigilare (and vigil/vigilant/vigilar) is doubtful; origin uncertain
+- **atuendo: outfit** *(check)*: "atuendear/tuender" from tueri looks invented; tuition/tutelary links doubtful
+- **toma: shot**: English "tome" (Greek tomē, a cut) is unrelated to tomar
+- **prenda: garment** *(check)*: from Latin pignora (pledges), the garment sense came later; "prensula/prendere" and prehend/apprehend links look wrong
+- **cerradura: lock**: cerrar comes from Latin sera (door bar), not serra (saw); serrated/serried links wrong
+- **asqueroso: disgusting** *(check)*: the "asco from Latin esca (food, bait)" story is doubtful; origin uncertain
+- **estallido: explosion**: same error as estallar (now fixed): from old astellar/astilla (splinter), not tallar; tailor/retail/tally links wrong
+- **qué carajo: what the fuck** *(check)*: origin uncertain; the "caraculum from caro (flesh)" chain and carnal/carnivore links are doubtful
+- **instalarse: to settle**: estable/establecer come from Latin stabilis, unrelated to Germanic stall
+- **más adelante: later**: adelante is a + delante (not "ad illam ante"); mucho is from multus, not magnus
+- **avena: oatmeal**: English "oat" is unrelated (Germanic)
+- **moretón: bruise**: English "morello" comes from Italian morello (dark, from maurus, Moor), not morus (mulberry)
+- **madrugar: to get up early**: from Vulgar Latin *maturicare (maturus, early/ripe), not matutinus; matutinal/matins links wrong
+- **taladro: drill** *(check)*: from Latin taratrum (of Celtic origin), not terebrare; terebra/trepan links doubtful
+- **hacerse pis encima: to pee oneself**: encima is en + cima (top), not Latin insuper; superior/incumbent/superficie links wrong
+- **yerno: son-in-law**: "gendre" is French, not English
+- **hazaña: feat** *(check)*: the dictionary traces it to Hispano-Arabic ḥasána (good deed), not Latin factum; feat/fact/hacer links likely wrong
+- **estela: trail** *(check)*: the link to stella (star) is doubtful; stellar/constellation/estrella likely wrong
+- **desparramarse: to scatter** *(check)*: the "parramón / vine branches" story looks invented
+- **pestaña: tab** *(check)*: origin uncertain (probably pre-Roman); the "pecten (comb)" story and peine/peinar links are doubtful
+- **pedazo: piece** *(check)*: from Latin pittacium (a patch, from Greek), not Celtiberian; English "piece" isn't from the same word
+- **suegra: mother-in-law**: "swager" isn't an English word (Old English had sweger)
+- **derrumbarse: to collapse** *(check)*: from Vulgar Latin *derupare (rupes, rock/cliff), not dirumpere; rupture/disrupt/corrupt and romper links wrong
+- **escudo: shield**: escudriñar is from Latin scrutinium (scrutinize), not "inspecting a shield"; escudilla is from scutella (dish)
+- **fichero: filing cabinet**: ficha comes from French fiche (from figere), not Latin pica; and French fiche isn't from Spanish
+- **natillas: custard** *(check)*: the "nata from natare (to swim / float)" story is doubtful; nadar/natant links likely wrong
+- **bisagra: hinge** *(check)*: origin uncertain; the "bis (twice)" story and bisiesto/bilingüe links look invented; "pernio" isn't a common word
+- **tumbarse: to lie down**: tumbar is usually explained as onomatopoeic; English "tomb" and tumba (from Greek tymbos) are unrelated, as are derrumbar/retumbar
+- **buque: ship** *(check)*: from Catalan buc (ship's hull); barco/embarcar (from Latin barca) aren't related
+- **borracho: drunk** *(check)*: usually traced to borracha (a wineskin), not borra (lees)
+- **alambre: wire**: from Latin aeramen (bronze, via old arambre), not Arabic al-láṭan (that's the source of latón); "latten" link wrong
+- **apodo: nickname** *(check)*: from apodar, from Latin apputare (to compare, assess), not appellitare; appeal/appellation/apelar links likely wrong
+- **qué onda: what's up**: "query" and "quote" are unrelated to quid
+- **alcalde: mayor**: alcaide is a different Arabic word (al-qā'id, leader), not al-qāḍī (judge)
+- **cuchillo: knife**: cultivar/cultivo (from colere) aren't related to culter (knife)
+- **ya sea: either**: todavía is toda + vía, not ad + totus + iam
+- **desmayarse: to faint**: from Old French esmaier (Germanic, "to lose strength"), not Latin macer/macrare; magro and "mayar (meow)" links wrong
+- **tramo: stretch** *(check)*: probably from Latin trames (path), not trabs (beam); traverse/travesaño/traviesa/travesía (from transversus) are unrelated
+- **varón: male** *(check)*: the "bandy-legged (varus)" story is doubtful; the dictionary gives Latin varo, "strong man"
+- **bata: lab coat** *(check)*: the "Arabic baṭṭa (duck)" origin is doubtful
+- **acurrucarse: to curl up** *(check)*: the "curruca (warbler)" story is speculative; possibly from Latin corrugare (to wrinkle)
+- **cursi: corny** *(check)*: the "Sicur sisters" story is a popular legend, presented as the accepted origin
+- **brecha: gap**: English "brittle" is unrelated (Old English)
+- **lacio: straight** *(check)*: from Latin flaccidus (limp), not lassus; lassitude/lax and lasitud/laxo links likely wrong
+- **por el cual: for which**: "per" isn't from pro, and portar isn't related to por
+- **estirado: stuck-up**: estirar is es- + tirar; extract/traction/trace (from trahere) are unrelated
+- **ola: wave** *(check)*: Latin unda gave onda, not ola; ola's origin is uncertain
+- **hocico: snout** *(check)*: from hocicar/hozar (Vulgar Latin *fodiare, to dig), not Mozarabic/faux; fauces link likely wrong
+- **canoso: gray-haired**: "candor" (from candere, to shine) isn't from canus
+- **caries: cavity**: carcomer/carcomido (from carcoma) aren't related to caries
+- **raya: stripe** *(check)*: from Latin radia (plural of radius), not *rasia/radere; razor/erase links wrong
+- **afeitarse: to shave** *(check)*: afeitar is from Latin affectare (to prepare, adorn), not fingere; fiction/figure/feign and fingir/figura links wrong
+- **gancho: hook** *(check)*: origin uncertain (possibly Celtic); the Frankish "hako" / English "hook" link is doubtful
+- **puta: slut** *(check)*: usually traced to *putta (girl, cf. Italian putta), not putidus (stinking); putrid/podrir links doubtful
+- **estropearse: to go bad**: same error as the other estropearse card (fixed): from Italian stroppiare, not Old French/Frankish
+- **encogerse: to shrink** *(check)*: from Latin *incolligere (colligere, to gather), not cogere; cogent/coact links wrong (coger/recoger are related, though)
+- **vago: lazy** *(check)*: this sense comes from Latin vacuus (empty, idle); vagus (wandering) gave vago = vague. vagrant/vague links belong to the other word
+- **panal: honeycomb** *(check)*: from Latin *panalis (panis, bread), not pannus (cloth); pane/panel/paño/pañuelo links wrong
+- **sarpullido: rash** *(check)*: the "serpula (snake) + pullulare" story looks invented; serpent/herpes/serpiente links likely wrong
+- **víveres: supplies** *(check)*: from French vivres (from vivre, to live), not Latin victualia
+- **agacharse: to bend over**: the "aquatiare (water)" origin is invented; it's a- + gacho (bowed down); aquatic/aqueduct/agua links wrong
+- **lupa: magnifying glass**: from French loupe, not Italian lupa (she-wolf); lupine/lobo/lupino links wrong
+- **terreno baldío: wasteland**: English "bald" is unrelated (baldío comes from balde, as in "en balde", from Arabic)
+- **percance: mishap** *(check)*: the "per cancrum (by means of a crab)" story looks invented; cáncer link wrong
+- **fuente: font** *(check)*: the typography sense comes via French fonte (casting, from fondre), not fons; fondo is unrelated; "Grammatical context:" printed twice
+- **loma: hill**: lombriz (from lumbricus) isn't related to lumbus
+- **pelirrojo: red-haired**: rojo comes from Latin russus, not roseus; rose/rosy links wrong
+- **complot: conspiracy** *(check)*: "complicity" isn't related (complot's origin is uncertain, not "folding together")
+- **muelle: pier**: from Catalan moll, from Latin moles (mass, breakwater), not mollis (soft, which gave muelle = spring); mollify/emollient/mollusc and mollera links wrong
+- **superficie: surface**: cara (from Greek kara, head) isn't related to facies
+- **más que nada: more than anything**: nadie isn't from "nec homo" (it's from (homines) nati); "annihilate" is unrelated to nada
+- **cuñada: sister-in-law**: conocer/conocido come from cognoscere (to know), not cognatus (related by birth)
+- **muleta: crutch** *(check)*: a diminutive of mula (she-mule, as a support), not *motula/muttulus; mutule link wrong
+- **actitud: attitude**: acto/actuar (from agere) aren't related to aptus
+- **por mucho: by far**: portal (from porta, door) isn't related to por
+- **cana: gray hair**: from Latin cana (canus, white/gray), not canna (reed); cane/cannula/canal/caña links wrong
+- **rincón: corner** *(check)*: from Hispano-Arabic rukán (corner), not a pre-Roman root
+- **callarse: to be quiet** *(check)*: origin given ("caliare / challare") is garbled and contradicts the callar card; "callamiento" isn't a word
+- **gorra: cap** *(check)*: the "Arabic qúrrâ" origin is doubtful (dictionary: uncertain, perhaps Basque)
+- **botón: button**: brotar/brote (Gothic origin) aren't related to botón (from French bouton)
+- **destornillador: screwdriver**: English "lathe" isn't from tornus (it's Old Norse)
+- **arruga: wrinkle**: from Latin ruga (wrinkle), not Germanic *hrukka; "ruck" link wrong (rugose/corrugate would fit)
+- **casado: married**: "cassette" (from French casse, box) isn't related to casa
+- **trago: drink** *(check)*: the "tragulare / trahere" story and drag/traction/arrastrar/distraer links look invented; tragar's origin is uncertain
+- **cerrojo: bolt**: from old verrojo (Latin veruculum, little spit), influenced by cerrar; the serra (saw) story and serried/serrate links are wrong
+- **hipo: hiccups**: onomatopoeic; Latin singultus gave sollozo, not hipo
+- **chulo: cool** *(check)*: the "diminutive of muchacho" origin is doubtful (dictionary: perhaps Italian ciullo, boy)
+- **recinto: enclosure**: "cingir" isn't a word (ceñir is)
+- **dar un paseo: to go for a walk**: English "dare" (Germanic) isn't related to Latin dare
+- **esmero: great care**: "merit" (from mereri) isn't related to merus
+- **acoso: harassment** *(check)*: acosar is from old cosso (a run, from Latin cursus), not costa (rib/side); accost/coast links wrong
+- **digno: worthy**: designar (from signum) isn't related to dignus
+- **pantorrilla: calf** *(check)*: the "panto- + torus" story looks invented; origin uncertain
+- **colchón: mattress** *(check)*: from Latin culcita (mattress, via French), not collocare; colocar link wrong
+- **darse un atracón: to binge** *(check)*: tracción/tractor (from trahere) aren't related; atracar (to stuff) is of uncertain origin
+- **remolacha: beet** *(check)*: from Italian ramolaccio (wild radish), from Latin armoracia; the "beta + rapa" story and "beet" link look invented
+- **apego: attachment** *(check)*: apegar is a- + pegar (from Latin picare, to stick with pitch), not applicare; apply/applique links wrong
+- **acera: sidewalk** *(check)*: from older facera (from faz, face/front), not Arabic ṣahra
+- **comportarse: to behave**: portada (from porta, door) isn't related to portare
+- **empinado: steep**: pinnacle/pin (from pinna) and pico aren't related to pino
+- **llover a cántaros: to pour**: cantina isn't related to cántaro
+- **latir: to beat** *(check)*: from Latin glattire (to yelp), not palpitare; palpitate/palpitar links wrong
+- **tapear: to have some tapas**: English "tape" is unrelated (Old English)
+- **llanta: tire** *(check)*: from French jante (wheel rim), not Latin planta; plant/planta/plantilla links wrong
+- **invernadero: greenhouse**: English "winter" (Germanic) isn't related to invierno
+- **cuchara: spoon**: caracol isn't related to cochlea
+- **sesgo: bias** *(check)*: of uncertain origin (perhaps Latin *sesgare, to cut across); the link to Latin sexus and English "sex" is wrong
+- **repertorio: repertoire**: reperire is re- + parire (pario, to obtain), but parir (to give birth) as related is a stretch; repertorista isn't a common word
+- **bucal: oral**: bocina is from Latin bucina (trumpet), not from boca
+- **orilla: shore** *(check)*: from Latin *orella / ora (edge) – ok; but English "orifice" (from os, mouth) isn't related
+- **por lo cual: therefore**: cualquier isn't "qualis + qui + res" (it's cual + quiera); proportion fine
+- **para nada: at all**: "Grammatical context:" printed twice; para is from por + a, not "pro ad"
+- **hueco: hole** *(check)*: from Latin occare (to harrow), not *occus; ocular/ocellus (from oculus) links wrong
+- **en aquel entonces: back then**: "desde" listed as related is a stretch
+- **bromear: to kid** *(check)*: broma (joke) is usually traced to broma (shipworm), from Greek brôma; the card on de broma said Latin bruma (winter) – the two cards contradict each other
+- **taco: heel** *(check)*: of uncertain origin (perhaps onomatopoeic); "Vulgar Latin *taccus" is invented; tarugo unrelated
+- **disparador: trigger** *(check)*: disparar is from Latin disparare (to separate), from dispar; parry/repair/parar links misleading
+- **a lo largo de: throughout**: "lo" here is the neuter article (from illud), not illum; minor
+- **zumo: juice** *(check)*: from Arabic zūm (juice), probably ultimately Greek zōmós (broth); the Aramaic bit is invented
+- **moho: mold** *(check)*: from an onomatopoeic/Germanic root (dictionary: perhaps Latin mucidus), not mucor; "moco" (from mucus) isn't from the same word
+- **cabeza hueca: airhead** *(check)*: hueco isn't from focus (hearth) – it's from Latin occare; contradicts the hueco card
+- **añoranza: longing** *(check)*: from Catalan enyorar (Latin ignorare, not to know where something is); the "inodiare / annoy" origin belongs to enojar
+- **muslo: thigh**: "ratón" (from rata) isn't related to Latin mus
+- **mira nomás: just look at**: espejo (from speculum) isn't related to mirari
+- **varar: to run aground** *(check)*: of uncertain origin, not "from Latin vara"; minor
+- **oleada: wave** *(check)*: ola is of uncertain (perhaps Arabic or onomatopoeic) origin, not "an alteration of unda"; undulate/inundate links wrong
+- **escupir: to spit**: from Latin conspuere (or onomatopoeic), not expuere; minor
+- **trabarse: to get tangled up** *(check)*: from traba (Latin trabs, beam), not *tragula; drag/draw links wrong; trabajo isn't related (from tripalium)
+- **zarpar: to set sail** *(check)*: from Italian sarpare (to weigh anchor), not onomatopoeic
+- **imparable: unstoppable**: comparable (from comparare, par) isn't related to parar
+- **misa: mass**: English "mass" is from Old English mæsse (itself from missa); "promesa" ok
+- **parche: patch** *(check)*: from French patch? Actually from Old French parche (parchment); the Frankish *parrikōn story is invented; parcela isn't related
+- **guinda: cherry** *(check)*: of uncertain origin (perhaps Germanic *wihsila); "Gothic winda" is invented; guindilla link ok
+- **pagaré: iou**: "pact" link (from pacisci) is a stretch
+- **encerrado: shut in** *(check)*: cerrar is from Latin serare (to bolt, from sera, bar), not serra (saw); serrated/sierra links wrong
+- **añadido: added** *(check)*: añadir is from Latin *inaddere (in + addere, to add), not annectere; annex/connect/nexus links wrong
+- **madrugada: small hours**: "matin" (from matutinus, from Matuta) isn't related to maturus
+- **entre sí: among themselves**: related list (entrar, entrevista, entretener) is padding, unrelated to the phrase's meaning
+- **capaz: able**: coger is from colligere, not capere
+- **ladrillo: brick** *(check)*: Latin later (brick) isn't related to latus (side); lado/lateral links wrong
+- **despertarse: to wake up** *(check)*: from Latin *expertare (from expergisci, to wake), not *disexcitare; excite/incite links wrong
+- **renuente: reluctant**: negar (from negare) isn't related to nuere
+- **trueno: thunder**: aturdir (from tordo, thrush) isn't related
+- **palanca: lever**: English "pole" and palo (from Latin palus) aren't from Greek phalanga
+- **inalcanzable: unattainable** *(check)*: alcanzar is from Latin *incalciare (to follow at someone's heels, from calx), not Arabic al-qanṭara (the bridge)
+- **tomar una siesta: to take a nap** *(check)*: tomar is of uncertain origin; the "cutting" story and atom/anatomy/tomo links are invented; "Grammatical context:" printed twice
+- **estrenarse: to be released** *(check)*: from Latin strena (a gift given for good luck), not extra + novus; novel/extra links wrong
+- **herida: wound**: ferule (from ferula, a plant/rod) isn't related to ferire
+- **arce: maple**: Latin acer (maple) is a different word from ācer (sharp); acrid/ácido links wrong; "Grammatical context:" printed twice
+- **halagos: flattery** *(check)*: origin given ("to shave") doesn't match the corrected halago card (Hispano-Arabic ẖaláq); the two should agree
+- **verde azulado: teal**: azulejo (from Arabic az-zulaiŷ) isn't from azul
+- **restante: remaining**: restaurar (from restaurare) isn't related to restar
+- **agarrotado: stiff** *(check)*: garrote is of uncertain (perhaps Celtic/French garrot) origin; "from garra" is invented
+- **remolque: trailer** *(check)*: from Latin remulcare (to tow, from remulcum, towrope, Greek rhymoulkein), not re- + mulcare (to beat)
+- **trenza: braid** *(check)*: from Latin *trinicea (threefold), not trica; English "trick" isn't related
+- **cumbre: summit**: colmo is from Latin cumulus, not culmen
+- **empate: tie** *(check)*: from Italian impattare (patta = even, a draw), not from pata (foot); "Grammatical context:" printed twice
+- **zozobra: anxiety (around uncertainty)** *(check)*: from Catalan sotsobre (sub supra, upside down); the sobra/"sobreezar" story is invented
+- **ya voy: i'm coming**: viaje (from viaticum) and transitar aren't related to ir/vadere
+- **bellota: acorn** *(check)*: from Arabic ballūṭa (acorn), not Latin *balanulia; balanus/balanitis links wrong
+- **terciopelo: velvet** *(check)*: from tercio + pelo (three-pile velvet); "trichlorivellus" is invented
+- **brea: tar**: from French brai; the "Celtic briga" origin is doubtful
+- **carraspear: to clear one's throat**: carrasca (holm oak) isn't related
+- **cayo: key**: caer listed as related, then called unrelated – drop it
+- **parra: grapevine**: "*pacinula" is invented (origin uncertain); sample typo "El agricultores"
+- **alrededor de: around** *(check)*: from al + rededor (Latin retro), not redonda; round/rotund links wrong
+- **rizo: curl**: hirsute (from hirsutus) isn't related to ericius
+- **entresijos: ins and outs** *(check)*: the sedere/sessum origin is doubtful; sede/sesión/sentarse/sedar are padding
+- **tallo: stem** *(check)*: from Latin thallus (Greek thallos, shoot), not talea; tally/retail/tallar/detalle links wrong
+- **tocino: bacon** *(check)*: Other translations say panceta is the most precise for "bacon" – in Spain panceta is uncured belly, and in much of Latin America tocino is the bacon word; the "Tuscan" origin is doubtful
+- **víveres: provisions**: from French vivres; "Latin vīveres" is invented
+- **muelle: spring**: muelle (pier) is from Catalan moll (Latin moles), not mollis – different word
+- **limpiaparabrisas: windshield wiper**: it's limpia + parabrisas (para + brisas, "that which stops the wind"), not "clears away breezes"
+- **savia: sap**: "sapia" is invented; sabio/sabor (from sapere) aren't related to sapa
+- **ser un montaje: to be staged**: mentira (from mentiri) isn't related to montar
+- **dispararse: to shoot up**: disparar is from Latin disparare (to separate); prepare/parry/parar links misleading
+- **tobillo: ankle** *(check)*: from Latin *tuberculum / tuber (a bump), not a pre-Roman "toba"
+- **varado: stranded**: repeats the doubtful "from vara (pole)" origin
+- **previo: prior**: prever/prevenir (from videre/venire) aren't related to via
+- **arruncharse: to curl up** *(check)*: the "runcho / rancho" origin is invented
+
+## Other Translations problems (45)
+
+- **arete: earring**: pendiente is Spain; Chile/Argentina/Uruguay say aros
+- **tajo: slash**: "rajada" isn't a usual word for a gash; better cortada (LatAm), corte, herida
+- **sin que: without**: a menos que / a no ser que mean "unless", not "without"; they don't fit as alternatives
+- **a su vez: in turn**: "por lo tanto" (therefore) doesn't mean "in turn"; poor alternative
+- **brote: outbreak**: "estallido" is for violence or protests, not a disease outbreak; "broach" is unrelated
+- **manifestante: demonstrator**: "protestante" means Protestant (religion), not a protester
+- **azotar: to whip** *(check)*: "latigar" isn't a standard word (latiguear is)
+- **atasco: traffic jam**: Other translations call it the default "across most regions" but it's mainly Spain (LatAm: tráfico, embotellamiento, trancón, taco); origin story (tascar / *taccu) conflicts with atascarse's
+- **costurero: seamster** *(check)*: most often means a sewing box; as a person it's uncommon (modisto, sastre); 5★ default is overstated
+- **asechar: to set a trap for** *(check)*: a rare word; acechar is the common one, so calling asechar "the go-to word" is overstated
+- **manta: blanket** *(check)*: in Mexico manta is plain cotton cloth and the blanket word is cobija; "frazada" isn't typical of Mexico
+- **pellizcar: to pinch** *(check)*: in Mexico pizcar usually means to harvest; pellizcar is the normal word for pinch there too
+- **vidriera: store window**: regions are mixed up: escaparate is the word in Spain, vidriera in Argentina/Uruguay, aparador in Mexico
+- **lente de contacto: contact lens** *(check)*: "lentilla" is mainly Spain, not "many parts of Latin America" (lentes de contacto / pupilentes there)
+- **hormigón: concrete** *(check)*: Other translations call hormigón the default "across all regions"; it's Spain/Southern Cone, concreto in most of Latin America; "Grammatical context:" printed twice
+- **pajita: straw**: Other translations call it the default "across most regions"; it's mainly Spain (popote Mexico, pitillo Colombia, sorbete/pajilla/bombilla elsewhere); "pajarita" (bow tie) comes from pájaro, not paja
+- **vejiga: bladder**: the gallbladder is vesícula (biliar), not vejiga
+- **producto interno bruto: gross domestic product**: Spain says "producto interior bruto"; it isn't the standard term everywhere
+- **globo: balloon**: "bomba" for a balloon is Colombian/Venezuelan/Caribbean, not Southern Cone
+- **dar vuelta en: to turn into** *(check)*: "doblar en" is described as "especially Spain", but it's very common in Latin America (Spain mostly says girar)
+- **nochevieja: new year's eve**: called the default "across the Spanish-speaking world"; it's mainly Spain (Latin America: fin de año, noche de Año Nuevo); "Grammatical context:" printed twice
+- **revolver: to stir** *(check)*: "menear" means to shake/wag, not to stir; "remover" fits
+- **enderezar: to straighten**: "desentorcer" isn't a word; the verb is destorcer
+- **linterna: flashlight** *(check)*: "pila" as the everyday word for flashlight in Colombia/Venezuela is doubtful
+- **truco: trick** *(check)*: ardid and treta rated 5★ above truco, but they're much less common; origin is Italian trucco; trocar/trueque/truck links doubtful
+- **gorro: hat** *(check)*: Other translations rate gorro itself only 3★ while calling it the default
+- **boliche: bowling**: in Argentina/Uruguay boliche means a nightclub; bowling there is "bowling". Mexico uses boliche, Spain bolos
+- **muestrear: to sample**: Other translations treat it as "taste/try" and rate muestrear itself 1★; for statistical/technical sampling it's the right word
+- **gafas: glasses**: Other translations call it the default "across most regions"; its own grammar note says it's mainly Spain (Latin America: lentes, anteojos)
+- **carnet: id card** *(check)*: Other translations rate carnet only 3★ though it's the everyday word in Spain and much of Latin America (carnet de identidad); quire/cahier origin ok
+- **toser: to cough** *(check)*: "tosijear" isn't a standard word (carraspear = clear the throat would fit)
+- **finca: country house**: Other translations say it's understood "across all of Spain" – it's also common in Latin America (Colombia, Central America)
+- **traslapar: to overlap**: Other translations call it the default everywhere; traslapar is mainly Latin American, and solapar is the usual word in Spain
+- **calzoncillos: underwear**: grammar note calls it informal; it's the standard word
+- **pana: corduroy**: Other translations claim pana means a hat in Mexico (it doesn't), and "terciopelo de rayas" isn't a common term
+- **gorrear: to mooch**: called the default "across most regions"; the common word in Spain is gorronear (gorrear is regional)
+- **sandía: watermelon**: "melón de agua" isn't the Mexican term (Mexico says sandía); it's mainly Cuban/Caribbean
+- **entre la espada y la pared: between a rock and a hard place** *(check)*: "entre el abismo y la sima" isn't a real idiom (entre Escila y Caribdis is the literary one)
+- **parado: standing**: Other translations say parado can mean "stopped" in Latin America – the standing sense is the Latin American one; Spain uses parado for stopped/unemployed
+- **caerle bien (a alguien): to be liked (by someone)**: "simpatizarle (a alguien)" isn't standard usage
+- **tapón: traffic jam**: Other translations call tapón especially Spanish and atasco common everywhere – atasco is the Spain word; tapón is more Caribbean/Andean
+- **juntar: to collect**: Other translations rate the card's own word 2★, but juntar is the everyday Latin American word for collecting (juntar estampillas)
+- **cachar: to catch in the act**: rated 2★ and placed in Chile/Central America only; also common in Mexico for "catch in the act"
+- **cal: lime**: Other translations rate cal 1★ because it isn't the fruit – irrelevant to the card (lime the mineral)
+- **a tope: seriously**: called understood "across most regions" – it's mainly Spain
+
+## Formatting problems (Spanish-language sections, repeated headings, leaked prompt text) (136)
+
+- **recompensa: reward**: definition and origin in Spanish
+- **ascenso: promotion**: definition, grammar, origin and related words in Spanish
+- **capilla: chapel**: definition and origin in Spanish
+- **excederse: to go too far**: Other translations written in Spanish
+- **puerro: leek**: definition in Spanish, related Spanish words empty; "ajopuerro" is a wild leek, not a formal word for leek
+- **subida: rise**: "Grammatical context:" printed twice; "sublime" isn't related to subir
+- **cabestrillo: sling**: definition, origin and related words in Spanish
+- **al igual que: just like**: "Grammatical context:" printed twice; "query" isn't related to que
+- **cera: wax**: definition and origin in Spanish; "cerumen from cera + lumen" is wrong
+- **atraco: robbery** *(check)*: "Grammatical context:" printed twice; origin of atracar (to rob) is uncertain and the story is speculation
+- **angustioso: distressing**: definition and origin in Spanish
+- **de fondo: in the background**: "Grammatical context:" printed twice
+- **bullicio: racket**: "Grammatical context:" printed twice
+- **patrón: standard**: "Grammatical context:" printed twice
+- **conserje: janitor**: definition in Spanish
+- **campanada: chime**: "Grammatical context:" printed twice
+- **desembocadura: mouth**: definition in Spanish
+- **cepo: trap**: definition and origin in Spanish
+- **meseta: plateau**: definition and origin in Spanish
+- **escombro: debris**: definition and origin in Spanish; origin is from escombrar/combro (a heap), the "borra" link and burr/borrador are wrong
+- **tuerca: nut**: definition in Spanish
+- **poesía: poetry**: definition and origin in Spanish
+- **cortafuego: firewall**: definition and origin in Spanish; the standard form is "cortafuegos" (like marcapasos)
+- **aleta: fin**: definition and origin in Spanish
+- **concurso: competition**: "Grammatical context:" printed twice
+- **infructuoso: unsuccessful**: "Grammatical context:" printed twice
+- **cobija: blanket**: definition and origin in Spanish; cobija is from Latin cubilia (bedding), not cooperire; cover/coverlet links wrong
+- **trepar: to climb**: definition, grammar and origin in Spanish; the estropear link is wrong (from Italian stroppiare)
+- **imprescindible: essential**: definition and origin in Spanish
+- **en punto: sharp**: "Grammatical context:" printed twice
+- **encrucijada: crossroads**: definition in Spanish
+- **chaleco: vest**: definition and origin in Spanish; it isn't from French gilet (it came from Turkish yelek via Algerian Arabic)
+- **tiempo completo: full time**: "Grammatical context:" printed twice
+- **centro comercial: mall**: definition and origin in Spanish
+- **aparte de: besides**: "Grammatical context:" printed twice
+- **docto: scholar**: related Spanish words glossed in Spanish
+- **cautela: caution**: definition and origin in Spanish
+- **inquilino: tenant**: "Grammatical context:" printed twice
+- **cúrcuma: turmeric**: "Grammatical context:" printed twice
+- **martillo: hammer**: definition and origin in Spanish; mallet/maul (from malleus) aren't from the same word
+- **azafata: flight attendant**: azafata's related Spanish words field says "Omitted as..." instead of a list (azafate, tray, fits)
+- **títere: puppet**: definition, origin and related words in Spanish
+- **celeste: light-blue**: "Grammatical context:" printed twice
+- **cartera: wallet**: definition, origin and English glosses in Spanish
+- **calambre: cramp**: definition and origin in Spanish
+- **pozo: well**: "Grammatical context:" printed twice
+- **falda: skirt**: "Grammatical context:" printed twice
+- **codazo: nudge**: "Grammatical context:" printed twice
+- **metáfora: metaphor**: "Grammatical context:" printed twice
+- **escama: scale**: definition, origin and related words in Spanish
+- **galgo: greyhound**: definition, origin and English notes in Spanish; English "greyhound" isn't from Gallicum
+- **tal cual: exactly**: "Grammatical context:" printed twice
+- **escasez: shortage**: definition, origin and English notes in Spanish
+- **heredero: heir**: definition in Spanish
+- **sensato: sensible**: "Grammatical context:" printed twice
+- **despreciable: despicable**: definition and origin in Spanish
+- **ancla: anchor**: definition, grammar note, origin and English notes in Spanish
+- **liviano: light**: definition and origin in Spanish
+- **temor: fear**: definition in Spanish
+- **a la vez: at the same time**: "Grammatical context:" printed twice
+- **retroceder: to back up**: definition in Spanish; sample "retroceder el coche" isn't standard (retroceder is intransitive: "dar marcha atrás")
+- **penoso: laborious**: "Grammatical context:" printed twice
+- **rayado: scratched**: definition, origin and English notes in Spanish
+- **aro: hoop**: definition and origin in Spanish; origin "from anulus" is doubtful (uncertain)
+- **piedra: stone**: definition and origin in Spanish; "Grammatical context:" printed twice
+- **hito: milestone**: definition and origin in Spanish
+- **elenco: cast**: "Grammatical context:" printed twice
+- **luciérnaga: lightning bug**: "Grammatical context:" printed twice
+- **desecho: waste**: definition in Spanish
+- **antropófago: cannibalistic**: definition and origin in Spanish
+- **encía: gum**: related Spanish words glossed in Spanish
+- **camote: sweet potato**: sample sentence has a grammar error ("El agricultores" should be "Los agricultores")
+- **tambalearse: to wobble**: definition in Spanish
+- **cuña: wedge**: "Grammatical context:" printed twice; encajar (from caja) isn't related
+- **etiqueta: tag**: definition, origin and related words in Spanish
+- **pasajero: fleeting**: "Grammatical context:" printed twice
+- **valentía: bravery**: "Grammatical context:" printed twice
+- **deslumbrante: dazzling**: "Grammatical context:" printed twice
+- **timbre: buzzer**: definition and origin in Spanish
+- **valla: fence**: "Grammatical context:" printed twice
+- **coartada: alibi**: definition, origin and related words in Spanish
+- **sello: stamp**: definition and origin in Spanish; in much of Latin America the word is estampilla (or timbre in Mexico)
+- **en sí: in itself**: "Grammatical context:" printed twice; sample "no está en su precio, sino en sí" is awkward (en sí misma)
+- **pauta: norm**: "Grammatical context:" printed twice
+- **iniciar sesión: to log in**: "Grammatical context:" printed twice
+- **pico: beak**: definition, origin and English notes in Spanish
+- **por dios: for god's sake**: "Grammatical context:" printed twice
+- **acupuntura: acupuncture**: definition and origin in Spanish
+- **grandote: huge**: "Grammatical context:" printed twice
+- **dicho: said**: "Grammatical context:" printed twice
+- **trineo: sled**: definition, origin and English/Spanish notes in Spanish
+- **perilla: knob**: definition, origin and related words in Spanish
+- **ciego: blind**: "Grammatical context:" printed twice
+- **onza: ounce**: "Grammatical context:" printed twice
+- **rugir: to roar**: "Grammatical context:" printed twice; ruido is from rugitus, so the related list is fine
+- **goma: rubber**: definition in Spanish; also "goma" for the material is mostly Spain/Mexico usage
+- **matarratas: rat poison**: definition, grammar note and English notes in Spanish
+- **pluma: feather**: definition and origin in Spanish
+- **sinsonte: mockingbird**: definition and origin in Spanish
+- **mármol: marble**: "Grammatical context:" printed twice
+- **vecindario: neighborhood**: "Grammatical context:" printed twice
+- **barrio: neighborhood**: "Grammatical context:" printed twice; origin ok
+- **sidra: cider**: "Grammatical context:" printed twice
+- **montaña rusa: roller coaster**: "Grammatical context:" printed twice
+- **chatarra: junk**: definition, origin and related words in Spanish; card POS says adjective but it's a noun
+- **eje: main idea**: related words note in Spanish ("relacionado con…")
+- **de todas maneras: anyway**: "Grammatical context:" printed twice
+- **llave: faucet**: definition and origin in Spanish
+- **y si: what if**: sample is missing the opening ¿
+- **tijera: scissors**: definition in Spanish
+- **colega: coworker**: definition in Spanish
+- **multitud: crowd**: definition and origin in Spanish; "Grammatical context:" printed twice
+- **bistec: steak**: definition in Spanish
+- **progreso: progress**: definition, origin and related words in Spanish
+- **agrio: sour**: definition, origin and notes in Spanish
+- **ronronear: to purr**: definition, origin and related words in Spanish; "ronronearse" isn't a word
+- **menos mal: it's a good thing**: the prompt's own instructions leaked into the analysis ("Main definition(s) and usages. Ignore uncommon ones.", "Etymology.", etc.)
+- **apenas: barely**: "Grammatical context:" printed twice
+- **filo: cutting edge**: definition and origin in Spanish; English "file" (the tool) is Germanic, not from filum
+- **arrojar luz sobre (algo): to shed light on (something)**: definition in Spanish
+- **esgrima: fencing**: definition and origin in Spanish; English "shield" isn't related
+- **cuervo: crow**: definition and origin in Spanish
+- **rompehielos: icebreaker**: definition, grammar and origin in Spanish
+- **carbón: coal**: definition and origin in Spanish
+- **sinfín: vast number**: "Grammatical context:" printed twice
+- **brújula: compass**: "Grammatical context:" printed twice
+- **tatarabuelo: great-great-grandfather**: definition and origin in Spanish
+- **encendedor: lighter**: related list includes "cendal (unrelated)" – padding
+- **reguero: mess**: English section reads "irrigate, re-water (none)" – garbled
+- **avería: breakdown**: "desaveriar" isn't a word
+- **magro: lean**: "enmagrecer" isn't standard
+- **augurio: omen**: definition, English and related notes in Spanish
+- **checo: czech**: sample has a gender error ("sus intrincados declinaciones" → intrincadas)
+- **boca de incendios: fire hydrant**: "incendifero" isn't a word
+- **humor: mood**: definition, grammar note and origin in Spanish
+- **reno: reindeer**: definition, origin and English note in Spanish

@@ -894,7 +894,8 @@ function pushSuggestions() {
 }
 function pendingSuggestions() {
   if (!allCards.length) return [];
-  const ids = new Set(allCards.map(c => c.id));
+  const srs = getSRS();
+  const ids = new Set(allCards.filter(c => !srs[c.key]?.retired).map(c => c.id));
   return getSuggestions().filter(x => !x.decided && ids.has(x.id)).sort((a, b) => a.t - b.t);
 }
 function refreshSuggestBanner(autoOpen) {
@@ -1562,6 +1563,13 @@ async function loadData() {
       throw new Error('No reviewed words found. Mark words as reviewed in Sheet2 column C.');
     }
 
+    // A word listed twice in the sheet (same Spanish and English) is one card: same
+    // id, same review history. Show it once.
+    const seenIds = new Set();
+    for (let i = cards.length - 1; i >= 0; i--) {
+      const id = cardId(cards[i].spanish, cards[i].english);
+      if (seenIds.has(id)) cards.splice(i, 1); else seenIds.add(id);
+    }
     assignSrsKeys(cards, getSRS(), srsOwners);
     allCards = cards;
     _editTimes = null;

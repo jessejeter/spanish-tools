@@ -1,0 +1,30 @@
+name: Apply Analysis Fixes
+
+# Writes the hand-written corrections in analysis_fixes.json to Sheet2 (analysis and
+# other translations) and tells the app which cards changed. No Gemini calls.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only show what would change"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install google-auth google-api-python-client requests
+      - name: Apply fixes
+        env:
+          GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: python -u apply_analysis_fixes.py $DRY_RUN

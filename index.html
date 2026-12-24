@@ -330,6 +330,11 @@ body {
 }
 .btn-edit-card:active { opacity: 0.8; }
 
+/* Card whose AI analysis was corrected since its last review: blue outline until reviewed */
+.card.analysis-updated .card-face { box-shadow: 0 0 0 2px #6fa8ff, 0 0 18px rgba(111,168,255,0.25); }
+#back-analysis-update { display: none; width: 100%; font-size: 12px; line-height: 1.45; color: #6fa8ff;
+  border: 1px solid rgba(111,168,255,0.4); border-radius: 8px; padding: 8px 10px; margin: 6px 0 4px; text-align: left; }
+
 /* Ask Claude / notes buttons on the card back */
 .card-actions { display: flex; gap: 8px; width: 100%; margin: 8px 0 4px; }
 .card-actions button {
@@ -529,11 +534,13 @@ body {
         <div class="tap-hint">tap to flip</div>
         <div id="front-precall" style="font-size:11px;color:var(--text-dim);margin-top:8px;opacity:0.5;"></div>
         <div id="front-changed" style="display:none;font-size:11px;color:var(--yellow);margin-top:6px;">✎ recently changed: read it carefully</div>
+        <div id="front-analysis-updated" style="display:none;font-size:11px;color:#6fa8ff;margin-top:6px;">◆ analysis updated: see the back</div>
       </div>
       <div class="card-face card-back">
         <div class="card-label" id="back-label"></div>
         <div class="card-translation" id="back-word"></div>
         <div class="card-pos" id="back-pos"></div>
+        <div id="back-analysis-update"></div>
         <div class="card-actions">
           <button onclick="event.stopPropagation(); askClaude();" title="Open a Claude chat about this card">💬 Ask Claude</button>
           <button id="btn-notes" onclick="event.stopPropagation(); openNotes();" title="Your notes on this card">📝 Notes</button>
@@ -758,6 +765,43 @@ function displayParts(reviews, lastReview) {
   while (parts.length < displayPartCount) parts.push([]);  // empty any parts no longer needed
   displayPartCount = parts.length;
   return parts.map((part, i) => ({ word: i ? `${DISPLAY_SYNC_KEY}:${i + 1}` : DISPLAY_SYNC_KEY, reviews: part, lastReview, retired: false }));
+}
+
+// ---- Analysis updates ----
+// When a card's AI analysis is corrected (by hand or by a nightly rewrite), an entry
+// { id, t, summary } goes in the "__analysis__" sync rows. Until the card's next review,
+// it shows a blue outline and, on the back, what changed. The same text is also saved
+// as one of the card's notes, so it stays in its history.
+const ANALYSIS_SYNC_KEY = '__analysis__';
+const ANALYSIS_UPDATES_KEY = 'spanish-flashcards-analysis-updates';
+function isAnalysisKey(k) { return k === ANALYSIS_SYNC_KEY || String(k).startsWith(ANALYSIS_SYNC_KEY + ':'); }
+function getAnalysisUpdates() {
+  try { return JSON.parse(localStorage.getItem(ANALYSIS_UPDATES_KEY)) || {}; } catch { return {}; }
+}
+function absorbAnalysisUpdates(remote) {
+  const ups = getAnalysisUpdates();
+  for (const k of Object.keys(remote || {}).filter(isAnalysisKey)) {
+    for (const e of remote[k]?.reviews || []) {
+      if (e?.id && e.t && (!ups[e.id] || e.t > ups[e.id].t)) ups[e.id] = { t: e.t, summary: e.summary || '' };
+    }
+  }
+  localStorage.setItem(ANALYSIS_UPDATES_KEY, JSON.stringify(ups));
+}
+// The update to show for this card: one made after its last review (reviewed cards only)
+function pendingAnalysisUpdate(card, srsData) {
+  const u = getAnalysisUpdates()[card.id];
+  if (!u || !srsData?.lastReview) return null;
+  return u.t > new Date(srsData.lastReview).getTime() ? u : null;
+}
+function showAnalysisUpdate(card, srsData) {
+  const u = pendingAnalysisUpdate(card, srsData);
+  document.getElementById('card').classList.toggle('analysis-updated', !!u);
+  document.getElementById('front-analysis-updated').style.display = u ? '' : 'none';
+  const box = document.getElementById('back-analysis-update');
+  box.style.display = u ? 'block' : 'none';
+  box.textContent = u
+    ? `◆ Analysis updated ${new Date(u.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}: ${u.summary}`
+    : '';
 }
 
 // ---- Card notes ----
@@ -1588,7 +1632,7 @@ async function syncRemoteSRS() {
           data.firstReview = data.reviews.length > 0 ? data.reviews[0].date : '';
         }
         merged[word] = data;
-        if (word !== TODAY_SYNC_KEY && word !== TIMER_SYNC_KEY && !isDisplayKey(word) && !isNotesKey(word)) needsPush.push({ word, ...data });
+        if (word !== TODAY_SYNC_KEY && word !== TIMER_SYNC_KEY && !isDisplayKey(word) && !isNotesKey(word) && !isAnalysisKey(word)) needsPush.push({ word, ...data });
       }
     }
 
@@ -1607,6 +1651,8 @@ async function syncRemoteSRS() {
 
     mergeDisplayEdits(displayReviewsFrom(remote));
     if (absorbRemoteNotes(notesFrom(remote))) pushCardNotes();
+    absorbAnalysisUpdates(remote);
+    if (currentCard) showAnalysisUpdate(currentCard, getSRS()[currentCard.key]);
     if (currentCard) refreshNotesButton(currentCard);
 
     if (needsPush.length > 0) pushSRSRemote(needsPush);
@@ -2021,6 +2067,7 @@ function showCard(card) {
   const isRecentFail = getPRecall(srsData, false, card.key) === 0;
   document.getElementById('front-changed').style.display =
     srsData?.lastReview && changesSince(card.key, srsData.lastReview)[0] ? '' : 'none';
+  showAnalysisUpdate(card, srsData);
   if (!srsData?.lastReview) {
     precallEl.textContent = 'new';
   } else if (isRecentFail) {

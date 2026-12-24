@@ -1,23 +1,5 @@
 [
  {
-  "id": "repartirse: to give out",
-  "spanish": "repartirse",
-  "row": 1031,
-  "parts": [
-   "analysis"
-  ],
-  "summary": "Rewritten by Gemini Pro. Flagged: means to share out among themselves; sample (volunteers handing donations to the needy) needs plain repartir"
- },
- {
-  "id": "cacho: horn",
-  "spanish": "cacho",
-  "row": 1067,
-  "parts": [
-   "analysis"
-  ],
-  "summary": "Rewritten by Gemini Pro. Flagged: in parts of South America cacho is simply \"horn\"; the \"broken or detached horn\" definition is doubtful"
- },
- {
   "id": "fugarse: to escape",
   "spanish": "fugarse",
   "row": 1104,

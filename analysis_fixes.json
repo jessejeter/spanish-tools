@@ -1,0 +1,352 @@
+[
+ {
+  "spanish": "folleto",
+  "id": "folleto: brochure",
+  "row": 79,
+  "before_analysis": "1ba58ddcaba6598242259d5f9b02199429e01b55",
+  "before_other": "3c793fb4bdb7561f46d8ae5ed73bc273d9ac4af2",
+  "analysis": "Definition: A printed sheet of paper or a small bound set of pages that provides information, advertising, or instructions about a specific subject, commonly translated as brochure, pamphlet, or booklet.\n\nGrammatical context: none.\n\nSample sentence: El museo ofrece un folleto gratuito con un mapa detallado de las exposiciones.\n\nRoot origin: From Italian foglietto, \"little sheet\", the diminutive of foglio (sheet), from Latin folium (leaf). It is masculine because Latin neuter -um nouns usually became Spanish masculine -o nouns.\n\nRelated English words: Foliage, folio, foil (a thin sheet), all from Latin folium.\n\nRelated Spanish words: Folio (sheet of paper or page number), hoja (leaf or sheet), hoja volante (flyer).",
+  "other": null,
+  "summary": "Origin corrected: from Italian foglietto, \"little sheet\" (Latin folium, leaf), not folletto, \"goblin\"."
+ },
+ {
+  "spanish": "darse un chapuzón",
+  "id": "darse un chapuzón: to take a dip",
+  "row": 240,
+  "before_analysis": "225e28c848170f887b3e45ba13fa01c35a75fc8e",
+  "before_other": "99e376264bf3e15fd90332843b67616229041abe",
+  "analysis": "Definition: To take a quick, often refreshing, dip or swim in water, usually for a short duration.\n\nGrammatical context: Usually pronominal: darse un chapuzón. Without se, dar un chapuzón is also heard with the same meaning.\n\nSample sentence: Después de la larga caminata por la playa, nos dieron ganas de darnos un chapuzón en el mar para refrescarnos.\n\nRoot origin: Dar comes from Latin dare (to give). Chapuzón comes from chapuzar (to dunk someone head first), from Vulgar Latin *subputeare, \"to sink\", from puteus, \"well\" (the source of pozo). The suffix -ón marks a single quick action, as in empujón (a shove).\n\nRelated English words: donation, data (from Latin dare); pit (from Latin puteus, via Old English).\n\nRelated Spanish words: dar (to give), pozo (well), chapuzar (to dunk), zambullirse (to dive in).",
+  "other": null,
+  "summary": "Origin corrected: chapuzar comes from Latin for \"to sink\" (puteus, a well), not a Germanic root. Grammar note corrected."
+ },
+ {
+  "spanish": "mientras tanto",
+  "id": "mientras tanto: meanwhile",
+  "row": 131,
+  "before_analysis": "44992c60a11c119d75efba2fcc6aba9177a0f31d",
+  "before_other": "ca2b4bb2f6b6e004812239cd5bcf6eac90a69a1c",
+  "analysis": "Definition: The phrase indicates that something is happening concurrently with another event or period that has just been mentioned or is implied. It means in the intervening time or at the same time.\n\nGrammatical context: none.\n\nSample sentence: El plato principal se está cocinando. Mientras tanto, prepararé la ensalada.\n\nRoot origin: Mientras comes from Old Spanish demientre, traditionally traced to Latin dum interim (while, meanwhile). Tanto comes from Latin tantus (so much). Together, roughly \"while so much (time passes)\": in the meantime.\n\nRelated English words: interim (from the same Latin interim), tantamount (from tantus).\n\nRelated Spanish words: mientras (while), tanto (so much), entretanto (meanwhile).",
+  "other": null,
+  "summary": "Origin corrected: mientras comes from Latin dum interim (\"meanwhile\"), not dum instans, so it isn't related to instante."
+ },
+ {
+  "spanish": "asimismo",
+  "id": "asimismo: also",
+  "row": 965,
+  "before_analysis": "b4506a75f43b146ff41452b0718d265ef84a01d0",
+  "before_other": "be4d2cc9e3848d183ca9b7f1c095107e19f3788c",
+  "analysis": "Definition: This adverb is used to introduce an additional point or statement, functioning similarly to \"also,\" \"furthermore,\" or \"in addition.\" It emphasizes that what follows is consistent with or expands upon what was previously stated.\n\nGrammatical context: none.\n\nSample sentence: La empresa busca expandir sus mercados internacionales. Asimismo, está invirtiendo fuertemente en investigación y desarrollo.\n\nRoot origin: A compound of así (thus, like this) and mismo (same): literally \"thus the same\", in the same way. Así comes from Latin sic (thus); mismo from Vulgar Latin *metipsimus, an emphatic form of ipse (self). It can also be written as two words, así mismo.\n\nRelated English words: sic (Latin \"thus\", used in quotations), ipso facto (from ipse).\n\nRelated Spanish words:\nasí (thus, like this), mismo (same), igualmente (likewise), también (also).",
+  "other": null,
+  "summary": "Origin corrected: así + mismo (\"thus the same\"), not a + sí + mismo."
+ },
+ {
+  "spanish": "tecla",
+  "id": "tecla: key",
+  "row": 158,
+  "before_analysis": "c66733cf58bed4be418f9a907b55f60c692c3905",
+  "before_other": "550bcaf49220a4b50fec490fdf2dca2e6639d369",
+  "analysis": "Definition:\nEach of the individual levers on a musical keyboard instrument, such as a piano, organ, or harpsichord, that produces a specific note when pressed.\n\nGrammatical context: none.\n\nSample sentence:\nAntes de tocar, el organista limpió cuidadosamente cada tecla de su instrumento.\n\nRoot origin:\nOf uncertain origin; the word first named the keys of organs and other keyboard instruments. It does not come from Latin articula (which gave artejo, knuckle).\n\nRelated English words:\nnone.\n\nRelated Spanish words:\nteclado (keyboard), teclear (to type, to tap keys), teclista (keyboard player).",
+  "other": null,
+  "summary": "Origin corrected: of uncertain origin, not from Latin articula (that gave artejo). Related words replaced."
+ },
+ {
+  "spanish": "pantano",
+  "id": "pantano: swamp",
+  "row": 311,
+  "before_analysis": "5c4f158e24f4527c6e554806b107d7349a5594ac",
+  "before_other": "66cc5f9848870f6e6001c43cc596ad2cb199dce6",
+  "analysis": "Definition: A low-lying area of land frequently inundated with water, characterized by stagnant water and water-tolerant vegetation, typically a swamp, marsh, or bog.\n\nGrammatical context: none.\n\nSample sentence: Los caimanes suelen vivir en los pantanos de Florida.\n\nRoot origin: Of uncertain origin, probably pre-Roman; Italian has the same word, pantano. It does not come from Latin palus (marsh), which gave paludismo.\n\nRelated English words: none.\n\nRelated Spanish words: pantanoso (swampy), empantanarse (to get bogged down, also figuratively, as with a stalled project).",
+  "other": null,
+  "summary": "Origin corrected: probably pre-Roman (Italian has the same word), not from Latin palus."
+ },
+ {
+  "spanish": "estallar",
+  "id": "estallar: to explode",
+  "row": 1245,
+  "before_analysis": "a26119386b0ec3af7aefd08c8c1388ce01f1dd3f",
+  "before_other": "23072c68115916bde4c8b3061379b123c7d5f452",
+  "analysis": "Definition: To explode, to burst violently, or to detonate, referring to a rapid and forceful release of energy, often with noise and destructive effects. It is used for bombs, fireworks, gases, or other objects under extreme pressure.\n\nGrammatical context: none.\n\nSample sentence: La bomba de la Segunda Guerra Mundial estalló en el campo tras ser detonada por expertos.\n\nRoot origin: From an older *astellar, \"to splinter\", with its sounds swapped around, from astilla (splinter): something that bursts flies apart into splinters.\n\nRelated English words: none.\n\nRelated Spanish words: astilla (splinter), astillar (to splinter), estallido (explosion, outburst).",
+  "other": null,
+  "summary": "Origin corrected: from old astellar, \"to splinter\" (astilla), not from a Latin verb meaning \"to cut\"."
+ },
+ {
+  "spanish": "estropearse",
+  "id": "estropearse: to break down",
+  "row": 1740,
+  "before_analysis": "010bbe4a1c9571c48df829083ae48eb9dc20bed7",
+  "before_other": "f44d6d873c699dca5e04b1914d54a0d69a35e6fa",
+  "analysis": "Definition: Estropearse describes a machine, device, vehicle, or system ceasing to operate correctly or at all, typically due to a malfunction, damage, or wear. It means to break down or go out of order.\n\nGrammatical context: The reflexive pronoun -se is essential as it indicates that the subject itself is undergoing the action of being damaged or breaking down, contrasting with the transitive \"estropear\" which means to damage or spoil something else.\n\nSample sentence: El ascensor se estropeó y los vecinos quedaron atrapados por una hora.\n\nRoot origin: From Italian stroppiare, \"to cripple, to maim\". It was first used for injuring a person, then for damaging things, and finally for machines breaking down.\n\nRelated English words: none.\n\nRelated Spanish words: estropear (to damage, to spoil), estropicio (damage, mess), estropeado (damaged, broken, out of order).",
+  "other": null,
+  "summary": "Origin corrected: from Italian stroppiare, \"to cripple\", not from Latin for \"numb\" (torpid)."
+ },
+ {
+  "spanish": "halago",
+  "id": "halago: compliment",
+  "row": 1511,
+  "before_analysis": "552d793f09ff46cf694987bdf0ba710949f2c36f",
+  "before_other": "25c054cf7450d2e65b012866db379f63c72d8c14",
+  "analysis": "Definition: Praise or a compliment, often with a hint of flattery. It is not always insincere: \"lo tomo como un halago\" means \"I take it as a compliment\". For clearly insincere, self-serving praise, Spanish uses adulación or lisonja.\n\nGrammatical context: none.\n\nSample sentence: Sus halagos eran tan obvios que nadie le creyó sus intenciones.\n\nRoot origin: From halagar, from Hispano-Arabic ẖaláq, \"thief pigeon\": a pigeon trained to lure other people's pigeons back to its own loft. The idea of luring someone with charm became coaxing and flattering.\n\nRelated English words: none.\n\nRelated Spanish words: halagar (to flatter, to caress), halagador (flattering; a flatterer).",
+  "other": "- ★★★★★ halago: This is the natural word for a compliment or flattering remark. It can be sincere or a little self-serving, depending on context. It's widely understood without strong regional or register caveats.\n\n- ★★★★☆ adulación: Use \"adulación\" when the compliment is clearly excessive, fawning, or servile, often given with a strong ulterior motive to gain favor. It emphasizes the act of flattering someone.\n\n- ★★★★☆ lisonja: \"Lisonja\" is a good option for flattering words or praise, especially when implying they are artful, charming, or given to please, usually with a strong hint of insincerity. It's slightly more formal than \"halago\".",
+  "summary": "Origin corrected: Arabic for \"thief pigeon\", not \"throat\". Meaning: halago isn't always insincere; it can simply be a compliment."
+ },
+ {
+  "spanish": "pelón",
+  "id": "pelón: bald",
+  "row": 1065,
+  "before_analysis": "f3e77bbc9962477d49e489dad101056fd54f3b5d",
+  "before_other": "a553882fcb59eb4e92b6dc43ab205d98385c8c77",
+  "analysis": "Definition: Describes a person or animal lacking hair or fur, particularly on the head, or a surface stripped of its natural covering like vegetation. It means bald or hairless.\n\nGrammatical context: Its register can be somewhat informal, though not necessarily pejorative.\n\nSample sentence: El bebé era completamente pelón al nacer.\n\nRoot origin: From Spanish \"pelo\" (hair), augmented with the suffix \"-ón\" which often denotes a large size or intensity, ultimately deriving from Latin *pilus* (hair).\n\nRelated English words: Depilate (to remove hair from), pillose (hairy, covered with hair).\n\nRelated Spanish words: Pelo (hair), pelar (to peel, to skin, or to cut hair very short), peludo (hairy), peluca (wig), peluquero (hairdresser).",
+  "other": null,
+  "summary": "Related words: removed \"pelt\", which comes from Latin pellis (skin), not pilus (hair)."
+ },
+ {
+  "spanish": "como si",
+  "id": "como si: as if",
+  "row": 1052,
+  "before_analysis": "a2cd9f90cbda34a5cd076c2ba13d601f06920838",
+  "before_other": "812c56bb344d7376a8536daac0a3bb39c4104210",
+  "analysis": "Definition:\nThe phrase como si means \"as if\" or \"as though.\" It is used to introduce a hypothetical situation or a comparison that is presented as unreal or contrary to fact.\n\nGrammatical context:\nIt is a fixed expression that always triggers the subjunctive mood in the following clause.\n\nSample sentence:\nHabla como si lo supiera todo.\n\nRoot origin:\nThe phrase comes from the Latin adverb quomodo meaning \"how\" or \"in what manner,\" which evolved into Spanish como, and the Latin conditional conjunction si meaning \"if,\" which remained si in Spanish.\n\nRelated English words:\nmode (manner, way), modify (change the manner of).\n\nRelated Spanish words:\nmodo (way, manner), cual (which, what kind of), cuánto (how much, how many).",
+  "other": null,
+  "summary": "Related words: removed \"query\", which is unrelated (from Latin quaerere, to seek)."
+ },
+ {
+  "spanish": "tosco",
+  "id": "tosco: crude",
+  "row": 422,
+  "before_analysis": "489228d487721655dd98b8ca00615a4cd21362f4",
+  "before_other": "646fd02f9224244b71c36bef2dda3811249564e1",
+  "analysis": "Definition: Something made, formed, or executed in a rudimentary, rough, or unfinished manner, lacking refinement, polish, or sophistication. It describes objects, materials, or early forms of craft that are basic or primitive in their construction or appearance.\n\nGrammatical context: none.\n\nSample sentence: Los primeros utensilios de la edad de piedra eran toscos y funcionales, hechos sin pulir.\n\nRoot origin: From Vulgar Latin tuscus, \"Etruscan\", from the Vicus Tuscus, the Etruscan quarter of ancient Rome, which had a reputation for low-class, dissolute people. \"Like someone from that quarter\" came to mean coarse and unrefined.\n\nRelated English words: Tuscan (relating to Tuscany, a region of Italy, named after the ancient Etruscans), Etruscan (referring to the ancient civilization of Etruria).\n\nRelated Spanish words: Toscana (Tuscany, a region in Italy), Etrusco (Etruscan, referring to the ancient people or their language/culture), tosquedad (crudeness, roughness).",
+  "other": null,
+  "summary": "Origin story corrected: from Rome's disreputable Etruscan quarter, not from crude Etruscan pottery."
+ },
+ {
+  "spanish": "bostezar",
+  "id": "bostezar: to yawn",
+  "row": 213,
+  "before_analysis": "f77d9b3cee9a43cad0a5af44ada7fb059ed37ff4",
+  "before_other": "139d68fda3615f83f5ea200c5ceccf6e5fdd0b98",
+  "analysis": "Definition: To yawn, to open the mouth wide involuntarily due to tiredness, boredom, or a need for air.\n\nGrammatical context: none.\n\nSample sentence: No pudo evitar bostezar durante la aburrida conferencia de la mañana.\n\nRoot origin: From Latin oscitare, \"to yawn, to gape\". The b- at the start is often explained by the influence of boca (mouth).\n\nRelated English words: oscitation (a formal word for yawning).\n\nRelated Spanish words: bostezo (yawn, the noun)",
+  "other": null,
+  "summary": "Origin corrected: from Latin oscitare, \"to yawn\", not onomatopoeic."
+ },
+ {
+  "spanish": "reja",
+  "id": "reja: railing",
+  "row": 1141,
+  "before_analysis": "f1b254f1ae2699d3dc415c7735f4247fb6d41416",
+  "before_other": "0c1ba00aa45cdf9ab209a1ba0cbc77c79cfb3723",
+  "analysis": "Definition: A metal grill, grate, or barrier, typically composed of bars or interwoven elements, used to enclose an area, protect a window, or form a decorative or security element in a fence or gate.\n\nGrammatical context: none.\n\nSample sentence: La reja forrada de hiedra protegía el jardín de los curiosos.\n\nRoot origin: From Italian regge, the grille separating the congregation from the altar in a church, from Medieval Latin porta regia, \"royal door\". (A different word reja, a plowshare, comes from Latin regula, \"bar\".)\n\nRelated English words: regal, royal (from the same Latin rex, king).\n\nRelated Spanish words: enrejado (grille, lattice), rejilla (small grille, grate, vent), regio (royal).",
+  "other": null,
+  "summary": "Origin corrected: from Italian regge (a church grille), from \"royal door\", not Latin for \"net\"."
+ },
+ {
+  "spanish": "a fin de cuentas",
+  "id": "a fin de cuentas: at the end of the day",
+  "row": 679,
+  "before_analysis": "330dec5930e21a6c576123446752e1b1cbc82985",
+  "before_other": "617a9472ace22c2b17eeae73aa4ff95804da3604",
+  "analysis": null,
+  "other": "- ★★★★★ a fin de cuentas: This is the natural default and most idiomatic translation for \"at the end of the day\" when it means \"ultimately\" or \"when all is said and done.\" It is common and widely understood across Spanish-speaking countries.\n\n- ★★★★★ al fin y al cabo: \"Al fin y al cabo\" is virtually interchangeable with \"a fin de cuentas.\" Choose it based on personal preference; it carries the same meaning and is suitable for all common registers.\n\n- ★★★★☆ al final: Use \"al final\" for a slightly more direct or less idiomatic way of expressing \"in the end\" or \"ultimately.\" It conveys the final conclusion effectively, especially when the context is clear.",
+  "summary": "Other translations: the phrase is \"al fin y al cabo\", not \"a fin y al cabo\"."
+ },
+ {
+  "spanish": "picadera",
+  "id": "picadera: snacks",
+  "row": 326,
+  "before_analysis": "f7bd4be290c4f2f5e2bcd3e44abbeb3b7ed58785",
+  "before_other": "de85c081b7e04ac379e58b151e4167b6d1c8f012",
+  "analysis": "Definition: A variety of small dishes, snacks, or appetizers, often served communally, typically eaten before a main meal or at social gatherings. Mainly Caribbean, especially Dominican.\n\nGrammatical context: none.\n\nSample sentence: Para la fiesta de cumpleaños, mi tía preparó una mesa llena de rica picadera para los invitados.\n\nRoot origin: From the Spanish verb picar (to prick, to chop, to nibble), which itself comes from Vulgar Latin *piccare (to prick), likely of onomatopoeic origin. The suffix -dera in this context denotes a collection or a result of the action of picar.\n\nRelated English words: Piquant (having a pleasantly sharp taste or appetizing flavor; from French piquant, itself from piquer which comes from Vulgar Latin *piccare, relating to the \"sharp\" or \"stimulating\" aspect often associated with the Spanish picar), Pike (a long thrusting weapon with a pointed head; from Old French pic, directly related to the sense of \"prick\" or \"point\" from the root *piccare).\n\nRelated Spanish words: picar (to chop, to sting, to nibble at food), picante (spicy, piquant), picotear (to peck, to nibble repeatedly at food).",
+  "other": "- ★★★★☆ picadera: This is an excellent word for a selection of mixed appetizers or finger foods, especially a platter served at a gathering. It's a common default in many Caribbean countries but less widely used across all Spanish-speaking regions for every type of snack.\n\n- ★★★★☆ picoteo: In Spain, the everyday word for a spread of small things to nibble on, often with drinks.\n\n- ★★★★☆ botana: In Mexico, the usual word for snacks served with drinks or before a meal.\n\n- ★★★★☆ aperitivos: A general word for appetizers or nibbles before a meal, understood everywhere.",
+  "summary": "Other translations replaced: tentempié and merienda don't mean a spread of snacks. Added picoteo, botana and aperitivos."
+ },
+ {
+  "spanish": "asolearse",
+  "id": "asolearse: to sunbathe",
+  "row": 1032,
+  "before_analysis": "0c9abb5be3506c3a3f025d70dce5ee89411644a8",
+  "before_other": "86d51e285590c7d3d6902957552a1839a951656a",
+  "analysis": null,
+  "other": "- ★★★★☆ asolearse: Common in Latin America, especially Mexico, for \"to sunbathe\": intentionally sitting or lying in the sun for enjoyment or a tan. In Spain people say tomar el sol.\n\n- ★★★★★ tomar el sol: The general default for \"to sunbathe\" everywhere, and the usual phrase in Spain.\n\n- ★★★★☆ darse un baño de sol: This phrase literally means \"to give oneself a sunbath\" and is a very good option for \"to sunbathe.\" It often carries a connotation of a relaxing, enjoyable, or even slightly luxurious activity, akin to indulging in a literal bath.",
+  "summary": "Other translations: tomar el sol is the general default; asolearse is mainly Latin American."
+ },
+ {
+  "spanish": "parteaguas",
+  "id": "parteaguas: watershed",
+  "row": 196,
+  "before_analysis": "c1f39d2771cf1aa06872305ed0152a11363595df",
+  "before_other": "b0e4efa77b9e61f31c1bc34b746966c48c0f088e",
+  "analysis": null,
+  "other": "- ★★★★★ parteaguas: It's the natural default for \"watershed\" in the sense of a pivotal moment or critical turning point. It's the usual word in Mexico and common in much of Latin America; in Spain people more often say punto de inflexión or \"un antes y un después\".\n\n- ★★★★★ punto de inflexión: This is an excellent, very common synonym, often preferred in more analytical or formal contexts to emphasize a decisive change in direction or trend.\n\n- ★★★★☆ momento decisivo: Use this when you want to highlight the critical importance of the moment itself, emphasizing that a decision or event at that point determined future outcomes.",
+  "summary": "Other translations: parteaguas is mainly Mexican and Latin American, not used everywhere."
+ },
+ {
+  "spanish": "percatarse de",
+  "id": "percatarse de: to realize",
+  "row": 1274,
+  "before_analysis": "5ecb0c3f6c59d2882c886aff56f38a8c61bc8223",
+  "before_other": "709909515dcbd150a6ee9449041a275a0f9b9c0d",
+  "analysis": null,
+  "other": "- ★★★★☆ percatarse de: A slightly formal or literary way to say \"to realize\" or \"to notice\". In everyday speech, darse cuenta de is far more common.\n\n- ★★★★★ darse cuenta de: This is arguably the most common and versatile way to express \"to realize\" (to become aware of) in everyday Spanish. Use it when you want the most natural and frequently used option for gaining a new understanding.\n\n- ★★★★★ notar: Use this verb when the realization comes from direct observation, sensory input, or a simple recognition of something. It often implies a more immediate or less profound awareness than \"percatarse de.\"",
+  "summary": "Other translations: percatarse de is slightly formal; darse cuenta de is the everyday word."
+ },
+ {
+  "spanish": "deparar",
+  "id": "deparar: to bring",
+  "row": 264,
+  "before_analysis": "b712cca18474ab650cbce087a40a54c7e29d85ce",
+  "before_other": "3dac1110505be58e15f34d8d2111f1910e5350d3",
+  "analysis": null,
+  "other": "- ★★★★★ deparar: This is a natural choice for \"to bring\" when it means \"to offer,\" \"to provide,\" or \"to cause something to happen,\" especially regarding abstract concepts like fate, the future, or circumstances. It is somewhat literary and mostly used with subjects like fate, life or the future: lo que nos depara el futuro.\n\n- ★★★★☆ tener reservado: The everyday way to say \"to have in store\": lo que el destino nos tiene reservado (what fate has in store for us).\n\n- ★★★★☆ traer: Plain \"to bring\", used the same way in conversation: ¿qué nos traerá el futuro? (what will the future bring us?)",
+  "summary": "Other translations: deparar is somewhat literary; replaced proporcionar/ofrecer with tener reservado and traer, which fit \"what fate has in store\"."
+ },
+ {
+  "spanish": "atravesar",
+  "id": "atravesar: to go through",
+  "row": 765,
+  "before_analysis": "1d58114ca2d79520cb93371e55c64acd89d79cf3",
+  "before_other": "150dbe5c4ddbb88ab4ca54969d95f4d38213ae93",
+  "analysis": "Definition: To go across or through something from one side to the other, such as a street, a river or a forest. Figuratively, it also means to go through a difficult period (atravesar una crisis).\n\nGrammatical context: It has an e to ie stem change in the present tense.\n\nSample sentence: Tardamos dos horas en atravesar el bosque a pie.\n\nRoot origin: From the prefix a- combined with través and the verb suffix -ar, ultimately from the Latin transversus, meaning turned across or lying across.\n\nRelated English words: Traverse, transverse.\n\nRelated Spanish words: Través (crossway, mainly used in the phrase a través de meaning through), travesía (journey, crossing), travieso (naughty, mischievous).",
+  "other": null,
+  "summary": "Definition and sample now match the card's meaning (to go across); the \"going through a hard time\" sense is mentioned too."
+ },
+ {
+  "spanish": "encontrarse con",
+  "id": "encontrarse con: to find",
+  "row": 1334,
+  "before_analysis": "4927325edbddaa73063dd10eb9b25babd441c225",
+  "before_other": "1c7e339bcd0b0a6ed0ee45f498725a2f4b28cc61",
+  "analysis": "Definition: To run into someone or come across something unexpectedly.\n\nGrammatical context: This verb has an o to ue stem change in the present tense, and the reflexive pronoun emphasizes the accidental nature of the discovery compared to the non-reflexive encontrar.\n\nSample sentence: Ayer me encontré con un viejo amigo en el supermercado.\n\nRoot origin: From Vulgar Latin incontrare, formed by the prefix in- (in, towards) and contra (against).\n\nRelated English words: Encounter, contrary.\n\nRelated Spanish words: Encontrar (to find), encuentro (meeting, encounter), contra (against).",
+  "other": "- ★★★★★ encontrarse con: This is the natural default when \"to find\" means to come across something or discover it by chance or unexpectedly. It is common and widely understood.\n\n- ★★★★☆ toparse con: Very close in meaning: to bump into someone or come across something unexpectedly.\n\n- ★★★☆☆ descubrir: To discover something new or hidden. It doesn't mean bumping into something by chance.\n\n- ★★★★☆ hallar: Use this as a more general verb for \"to find\" or \"to discover,\" often when implying the result of a search or investigation, or for a more formal tone. It can be a good substitute when \"encontrarse con\" feels too casual or implies too much happenstance.",
+  "summary": "Definition and sample fixed to use \"con\" (run into, come across); descubrir rated lower; added toparse con."
+ },
+ {
+  "spanish": "apostar",
+  "id": "apostar: to bet",
+  "row": 669,
+  "before_analysis": "37a4d02dba388d6644622558e8caf323b5412491",
+  "before_other": "24373360f12408a5f54f757a4c48e11998fb3a72",
+  "analysis": null,
+  "other": "- ★★★★★ apostar: This is the natural default word for \"to bet\" or \"to wager\" in any context, from sports to card games. It is universally understood and carries no particular register or regional caveats.\n\n- ★★★★☆ jugar: While primarily meaning \"to play,\" \"jugar\" is very commonly used in the context of gambling, meaning \"to gamble\" or \"to bet.\" You would use it when referring to the activity of playing for money or stakes, such as \"jugarse dinero\" (to bet money) or \"jugar a la lotería\" (to play the lottery).",
+  "summary": "Other translations: corrected the \"jugar\" examples (\"jugar a las cartas\" just means to play cards)."
+ },
+ {
+  "spanish": "plantilla",
+  "id": "plantilla: insole",
+  "row": 1077,
+  "before_analysis": "eef43244cc47759e361c53289be23e4b679ed846",
+  "before_other": "9d7da54857aec0f07e8f5c1a9a8a402336f2d410",
+  "analysis": "Definition: A piece, usually padded or molded, that goes inside a shoe for comfort or support: an insole.\n\nGrammatical context: none.\n\nSample sentence: Necesito comprar unas plantillas nuevas para mis zapatillas de correr.\n\nRoot origin: Diminutive of Spanish planta (sole of the foot), from Latin planta (sole of the foot; sprout, plant).\n\nRelated English words: Plant (vegetation; the connection is through the Latin root planta, which could refer to the sole of the foot or a sprout/plant, both having a flat, spread-out nature or being \"planted\"), plantar (adjective: relating to the sole of the foot).\n\nRelated Spanish words: Planta (sole of the foot; plant; ground floor; blueprint, template), plantar (verb: to plant; adjective: relating to the sole of the foot).",
+  "other": null,
+  "summary": null
+ },
+ {
+  "spanish": "sostén",
+  "id": "sostén: bra",
+  "row": 840,
+  "before_analysis": "b15a9d78294a9736d33fbbaff727db16381e4c75",
+  "before_other": "2dd180d96abcee0f0a38d78b06a629f54658282f",
+  "analysis": "Definition: A woman's undergarment that supports the breasts: a bra.\n\nGrammatical context: none.\n\nSample sentence: Necesito comprar un sostén nuevo porque el viejo ya no me queda bien.\n\nRoot origin: From the verb sostener (to hold up, to support), from Latin sustinere, from sub- (under) and tenere (to hold).\n\nRelated English words: sustain (to uphold, to maintain), sustenance (food and drink regarded as a source of strength; the maintaining of someone or something in existence).\n\nRelated Spanish words: sostener (to hold, to support, to sustain), sostenible (sustainable), sustento (sustenance, livelihood).",
+  "other": "- ★★★★★ sostén: This is the natural default and widely understood word for \"bra\" in many Latin American countries. It's a standard and neutral term, making it a safe choice in most contexts.\n\n- ★★★★★ sujetador: This is the most common and natural word for \"bra\" specifically in Spain. When communicating with people from Spain, this is the preferred term to use.\n\n- ★★★★☆ brasier: Very common in Mexico and certain other Latin American countries, this is a strong alternative to \"sostén\" in those regions. It's the standard everyday word there.",
+  "summary": null
+ },
+ {
+  "spanish": "tinte",
+  "id": "tinte: dye",
+  "row": 1300,
+  "before_analysis": "2a016060629154beb1c0cf19e3603f8d663e2d03",
+  "before_other": "863ff34cbee4fe429b9a3a0f8594678322684739",
+  "analysis": "Definition: A coloring substance used to change the color of hair, fabric or fibers: a dye.\n\nGrammatical context: none.\n\nSample sentence: Compré un tinte rubio para cambiar el color de mi cabello.\n\nRoot origin: From Latin tinctus, past participle of tingere, meaning \"to dye, to color.\"\n\nRelated English words: tint (a shade or variety of a color), tinge (a slight trace of a color or quality), tincture (a solution of a medicinal substance in alcohol, often having a color; also a slight trace of a quality or color).\n\nRelated Spanish words: teñir (to dye, to color), tintar (to dye, to tint, often with a lighter application of color), tintorero (dyer), tintorería (dry cleaner's, dye house).",
+  "other": null,
+  "summary": null
+ },
+ {
+  "spanish": "lodo",
+  "id": "lodo: mud",
+  "row": 1900,
+  "before_analysis": "85ccecfb31f0d70b5fc3c6ffbcb695e615d4ab93",
+  "before_other": "5a8fe9668358de6477749c13ffc16d6c90acbbd6",
+  "analysis": "Definition: Earth mixed with water, usually soft and sticky, that forms in wet places or after rain: mud.\n\nGrammatical context: none.\n\nSample sentence: Después de la fuerte lluvia, las calles del pueblo estaban cubiertas de lodo.\n\nRoot origin: From Latin lutum (mud, clay).\n\nRelated English words: lute (a kind of cement or clay used as a sealant), lutaceous (pertaining to or resembling mud or clay).\n\nRelated Spanish words: enlodar (to cover or stain with mud), lodazal (a muddy place, a quagmire), lodoso (muddy).",
+  "other": null,
+  "summary": null
+ },
+ {
+  "spanish": "batir un récord",
+  "id": "batir un récord: to break a record",
+  "row": 134,
+  "before_analysis": "b8af47380ae94dbfc8812b756ed67d9cad2a24c7",
+  "before_other": "885343bb3ca57ef4d4af05565ab5439343575294",
+  "analysis": "Definition: To beat a previously set record or best mark, setting a new one.\n\nGrammatical context: none.\n\nSample sentence: La nadadora consiguió batir el récord nacional en su categoría con un tiempo impresionante.\n\nRoot origin: Batir comes from Latin battuere (to beat, to strike).\n\nRelated English words: Batter (to strike repeatedly), battle (a fight, originally from the act of beating), abate (to make less, originally to beat down).\n\nRelated Spanish words: Batería (battery, drum kit), batalla (battle), combate (combat, fight), abatir (to bring down, to discourage), bate (bat, as in baseball bat).",
+  "other": "- ★★★★★ batir un récord: This is the natural and most common way to express \"to break a record\" in Spanish, used across all registers and regions.\n\n- ★★★★☆ superar un récord: A very good alternative that means \"to surpass a record.\" Use this when you want to emphasize the act of overcoming or exceeding a previous mark.\n\n- ★★★★☆ romper un récord: Also common, especially in Latin America and in sports news; batir is the more traditional choice in Spain.",
+  "summary": "Other translations: romper un récord is also common, especially in Latin America (it isn't just a translation from English)."
+ },
+ {
+  "spanish": "sendero",
+  "id": "sendero: path",
+  "row": 1520,
+  "before_analysis": "e7eb5790485e4b7485c946fbaa8954a4b74a149e",
+  "before_other": "b259e75e3f0d395ca6f27aad3c2b57497c2e162f",
+  "analysis": "Definition:\nA narrow path or trail, especially one through natural terrain like forests, mountains, or fields, typically used for walking.\n\nGrammatical context: none.\n\nSample sentence:\nLos excursionistas siguieron el sendero estrecho que serpenteaba por el bosque.\n\nRoot origin:\nFrom Spanish senda, which derives from Latin semita, meaning path or narrow way.\n\nRelated English words:\nnone\n\nRelated Spanish words:\nSenda (path, track), senderismo (hiking, trekking), senderista (hiker, trekker).",
+  "other": null,
+  "summary": null
+ },
+ {
+  "spanish": "anfitrión",
+  "id": "anfitrión: host",
+  "row": 984,
+  "before_analysis": "695daa73e877eaf3efd4fd384f5bc065d9a92c7e",
+  "before_other": "60ae40c97d2b6e7d95a1a517c442b4718602593d",
+  "analysis": "Definition:\nA person who receives and entertains guests in their home or at an event.\n\nGrammatical context: none.\n\nSample sentence:\nEl anfitrión saludó a cada uno de sus invitados en la entrada de la fiesta.\n\nRoot origin:\nIt comes from Latin Amphitryo, -onis, derived from Greek Amphitrýon (Ἀμφιτρύων), the name of a Theban king. The name became a common noun in various languages, including Spanish, due to its use in classical comedies (such as Plautus's Amphitruo and Molière's Amphitryon) where the character of Amphitryon or a disguised Jupiter playing his role acts as the host.\n\nRelated English words:\nAmphitryon (a host, often a generous or grand one, though this usage is rare).\n\nRelated Spanish words:\nanfitriona (female host).",
+  "other": null,
+  "summary": null
+ },
+ {
+  "spanish": "riñón",
+  "id": "riñón: kidney",
+  "row": 824,
+  "before_analysis": "ae8e081dbf3f3500a89b70c86e4267febd5c326c",
+  "before_other": "ec2153a56c824ab1b8ed60d6965727f88ab0e712",
+  "analysis": "Definition:\nA vital organ found in humans and other vertebrates, responsible for filtering waste products from the blood, regulating blood pressure, and producing urine.\n\nGrammatical context: none.\n\nSample sentence:\nLos riñones son órganos vitales para la eliminación de toxinas del cuerpo.\n\nRoot origin:\nFrom Vulgar Latin *renio, renionis, from Latin ren, renis (kidney).\n\nRelated English words:\nRenal (relating to the kidneys), reniform (kidney-shaped), adrenal (referring to the adrenal glands, which are located near the kidneys).\n\nRelated Spanish words:\nrenal (relating to the kidneys), suprarrenal (adrenal: on top of the kidneys).",
+  "other": null,
+  "summary": null
+ },
+ {
+  "spanish": "liso",
+  "id": "liso: smooth",
+  "row": 1403,
+  "before_analysis": "8c35937eb4e6f5dba0a172bc5af9d9fc7008f4dc",
+  "before_other": "73c2c93c630947bb92883ddd4f59a61fb869f64f",
+  "analysis": "Definition: Describes a surface, texture, or material that is free of roughness, bumps, or irregularities, presenting an even and uniform feel or appearance.\n\nGrammatical context: none.\n\nSample sentence: La superficie de la mesa de mármol era tan lisa que reflejaba la luz sin distorsión.\n\nRoot origin: From Latin lissus, meaning smooth or sleek.\n\nRelated English words: none.\n\nRelated Spanish words: Alisar (to smooth, to make smooth or even), lisura (smoothness, evenness, absence of roughness).",
+  "other": null,
+  "summary": "Related words: removed \"lissom\", which is unrelated (Old English)."
+ },
+ {
+  "spanish": "sudadera con capucha",
+  "id": "sudadera con capucha: hoodie",
+  "row": 534,
+  "before_analysis": "5702623e7f5ae5dfd5225f303a9c0de848f92502",
+  "before_other": "eb33bf52ab922d4a5a332e81e9b52fa6674fc077",
+  "analysis": "Definition: A casual, often warm, garment worn on the upper body, typically made of soft material such as cotton or fleece, and featuring an attached hood. It is commonly used for comfort or athletic wear.\n\nGrammatical context: none.\n\nSample sentence: Siempre me pongo mi sudadera con capucha favorita cuando hace frío.\n\nRoot origin: The term \"sudadera\" comes from the Spanish verb \"sudar\" (to sweat) and the suffix \"-era\", indicating an object or place related to the action, thus literally meaning \"sweatshirt\". \"Capucha\" derives from the Vulgar Latin \"caputium\", meaning \"hood\" or \"cowl\", which itself stems from the Latin \"caput\", meaning \"head\". So, \"sudadera con capucha\" literally translates to \"sweatshirt with a hood\".\n\nRelated English words: sudorific (causing sweat, from Latin sudor); cap (a covering for the head, from Latin caput via Old French cappe, related to \"capucha\"); cape (a sleeveless garment or a point of land, from Latin cappa, related to \"capucha\").\n\nRelated Spanish words: sudar (to sweat); sudor (sweat, noun); capa (cape, layer, often a garment); capitán (captain, literally \"head\" of a group).",
+  "other": null,
+  "summary": "Related words: \"sweat\" isn't from sudar (it's a distant cousin); replaced with sudorific."
+ },
+ {
+  "spanish": "darse prisa",
+  "id": "darse prisa: to hurry up",
+  "row": 346,
+  "before_analysis": "9853a1dca1e64298eeb82d41a00d57d2e80f8293",
+  "before_other": "44d030d2b3134240110d5aba4da285b608dde16d",
+  "analysis": "Definition: To hurry, to rush, to speed up, or to be quick. It implies an urgency to do something within a limited timeframe.\n\nGrammatical context: This is a reflexive verbal phrase where the reflexive pronoun (-se) is essential to convey the meaning of \"to hurry\" rather than \"to give haste to someone or something else,\" representing a meaning split from the non-reflexive verb dar.\n\nSample sentence: Tienes que darte prisa si no quieres llegar tarde.\n\nRoot origin: The verb dar comes from the Latin dare, meaning \"to give.\" The noun prisa originates from the Latin pressa, the past participle of premere, meaning \"to press.\"\n\nRelated English words: For dar: data (from Latin data, \"given things\"). For prisa: press (to exert force or weight), pressure (the continuous physical force exerted on or against an object by something in contact with it), print (to produce text or images on paper or other material by applying ink to a surface bearing reversed images).\n\nRelated Spanish words: For dar: donar (to donate), dato (a piece of information, from Latin datum, \"given\"). For prisa: apresurar (to speed up, to hurry), presionar (to press), impresora (printer).",
+  "other": null,
+  "summary": "Related words: removed \"regalo\", which isn't related to dar."
+ },
+ {
+  "spanish": "destreza",
+  "id": "destreza: skill",
+  "row": 746,
+  "before_analysis": "5b63c47bf4f0e1cb5251ff69749b8636cfca9e9a",
+  "before_other": "f7d6f31297f7cffbb0bc684deedc8c09d8357141",
+  "analysis": "Definition: The ability, aptitude, or proficiency to perform a task or activity skillfully and efficiently, often developed through practice and experience. It refers to a developed talent or expertise in a particular area.\n\nGrammatical context: none.\n\nSample sentence:\nSu destreza para el diseño gráfico le abrió muchas puertas profesionales.\n\nRoot origin:\nFrom the Spanish adjective \"diestro\" (skillful, right-handed) combined with the suffix \"-eza,\" which forms abstract nouns denoting quality or state. \"Diestro\" originates from the Latin \"dexter\" meaning \"right\" or \"right-handed,\" which historically was associated with skill and good fortune.\n\nRelated English words:\nDexterity (skill, cleverness in using hands or body), dexterous (showing or having skill, especially with the hands).\n\nRelated Spanish words:\ndiestro (skillful, right-handed), diestra (right hand), ambidiestro (ambidextrous).",
+  "other": null,
+  "summary": "Related words: \"derecha\" comes from Latin directus, not dexter; replaced with diestra."
+ }
+]

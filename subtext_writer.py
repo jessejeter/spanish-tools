@@ -51,6 +51,17 @@ def other_words(text):
     return [base(m.group(1)) for m in re.finditer(r"★+☆*\s+([^:\n]+):", text or "")]
 
 
+SPANISH_RE = re.compile(r"[áéíóúñ¿¡]|\b(con|de|del|el|la|los|las|que|algo|alguien|muy|para|por|una?|se)\b", re.I)
+
+
+def english_only(text):
+    """The subtext shows on the English side: one with Spanish in it is dropped."""
+    if text and SPANISH_RE.search(text):
+        print(f"      dropped (has Spanish): {text!r}")
+        return ""
+    return text
+
+
 def make_prompt(card, first_other, sibs):
     sib_lines = "\n".join(f'- id {s["id"]!r}: {s["spanish"]} = {s["english"]} | subtext: {s["sense"] or "(none)"}'
                           for s in sibs) or "(none)"
@@ -65,7 +76,9 @@ The learner's other cards with a similar meaning:
 {sib_lines}
 
 Write the new card's subtext in the learner's style:
-- English only, lowercase, short (ideally under 10 words). No full sentences.
+- English only, lowercase, short (ideally under 10 words). No full sentences. Not a
+  single Spanish word, not even in an example or a "(con alguien)": the subtext is on
+  the English side of the card. Write "(to someone)", "as in thanks in advance", etc.
 - Say what sets this word apart: its sense, what it applies to, or how it differs from the
   cards above. A short phrase from the guide's description often works well.
 - Add a region or register tag in parentheses only when it matters, e.g. "(Spain)",
@@ -152,12 +165,12 @@ def main():
         except Exception as ex:  # tried again next night
             print(f"  {c['id']}: failed ({ex})")
             continue
-        sub = (out.get("subtext") or "").strip()
+        sub = english_only((out.get("subtext") or "").strip())
         print(f"  {c['spanish']} = {c['english']}: {c['sense']!r} -> {sub!r}  ({len(sibs)} similar)")
         if sub and sub.lower() != (c["sense"] or "").lower():
             new_subtexts[c["id"]] = sub
         for ch in out.get("sibling_changes") or []:
-            sid, st = ch.get("id"), (ch.get("subtext") or "").strip()
+            sid, st = ch.get("id"), english_only((ch.get("subtext") or "").strip())
             if sid in ids and st and st.lower() != (ids[sid]["sense"] or "").lower():
                 print(f"      suggest {ids[sid]['spanish']}: {ids[sid]['sense']!r} -> {st!r}")
                 suggestions.append({"id": sid, "t": now + n, "sense": st, "counts": True, "siblings": [c["id"]],

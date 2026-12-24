@@ -908,13 +908,16 @@ function cardForClaude(c) {
   const pos = getDisplayEdits()[c.id]?.pos || c.pos;
   const reviews = getSRS()[c.key]?.reviews || [];
   const recent = reviews.slice(-8).map(r => (r.passed ? '✓' : '✗')).join('');
-  const past = liveNotes(c).map(n => '  - ' + n.text.replace(/\s+/g, ' ').slice(0, 300));
+  const past = liveNotes(c).map(n => n.text.trim());
   return [
     `CARD: ${displaySpanish(c)} = ${displayEnglish(c)}`,
     sense ? `Note under the English: ${sense}` : '',
     pos ? `Part of speech: ${pos}` : '',
     reviews.length ? `My results: ${reviews.filter(r => r.passed).length}/${reviews.length} right, latest ${recent}` : 'My results: new card',
-    past.length ? `My earlier notes:\n${past.join('\n')}` : '',
+    past.length ? `\nMY EARLIER NOTES:\n${past.join('\n\n')}` : '',
+    // Everything else on the back of the card, so a question can point at any part of it
+    (c.otherTranslations || '').trim() ? `\nOTHER TRANSLATIONS:\n${c.otherTranslations.trim()}` : '',
+    (c.analysis || '').trim() ? `\nANALYSIS:\n${c.analysis.trim()}` : '',
     '',
     'My question:',
   ].filter((l, i, arr) => l !== '' || arr[i - 1] !== '').join('\n') + ' ';

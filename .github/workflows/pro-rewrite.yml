@@ -1,0 +1,44 @@
+name: Pro rewrite of flagged cards (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Most cards to rewrite in this run"
+        default: "3"
+      dry_run:
+        description: "Dry run: call Gemini but write nothing"
+        type: boolean
+        default: true
+
+concurrency:
+  group: sync-vocab
+
+permissions:
+  contents: write
+
+jobs:
+  rewrite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests google-auth google-api-python-client
+      - name: Rewrite
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_DAILY_BUDGET_USD: ${{ vars.GEMINI_DAILY_BUDGET_USD }}
+          GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
+        run: python -u pro_rewrite.py --limit "${{ inputs.limit }}" ${{ inputs.dry_run && '--dry-run' || '' }}
+      - name: Commit queue
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git add pro_rewrite_queue.json examples_done.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Pro rewrite: update queue"
+          git pull --rebase origin main
+          git push

@@ -117,6 +117,17 @@ jobs:
           GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
         run: python -u refresh_examples.py
 
+      # Cards flagged in the Dec 2026 audit: Gemini Pro rewrites as many as the rest
+      # of today's budget allows (pro_rewrite_queue.json); stops once the queue is empty
+      - name: Pro rewrite of flagged cards
+        if: steps.guard.outputs.skip != 'true'
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_DAILY_BUDGET_USD: ${{ vars.GEMINI_DAILY_BUDGET_USD }}
+          GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
+        run: python -u pro_rewrite.py
+
       # Real Gemini costs from the Cloud Billing export, for the Costs page
       - name: Update actual costs
         if: steps.guard.outputs.skip != 'true'
@@ -131,6 +142,7 @@ jobs:
         run: |
           git add le_checked.json
           if [ -f examples_done.json ]; then git add examples_done.json; fi
+          if [ -f pro_rewrite_queue.json ]; then git add pro_rewrite_queue.json; fi
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

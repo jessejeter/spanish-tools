@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""
+Write the subtext (the small English note under the English, "sense") for new cards.
+
+SpanishDict's sense label is often too vague to tell a card from a similar one. For each
+card added since the last run, Gemini writes a short subtext from:
+  - the card itself,
+  - the first entry of its Other Translations (where the learner used to copy phrases from),
+  - the learner's other cards with the same or an overlapping meaning ("siblings").
+The new card gets its subtext straight away (a display edit). If a sibling's subtext no
+longer tells the two apart, a change to it is *suggested* in the app (the "__suggest__"
+rows: purple banner, accept / edit / dismiss), never applied.
+
+subtext_done.json lists the card ids already handled. The first run only records the
+existing cards; older cards were reviewed by hand (Dec 2026).
+
+  python subtext_writer.py [--dry-run]
+  python subtext_writer.py --preview "trozo: piece;recaudar: to collect"   (dry run on given cards)
+"""
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+from collections import defaultdict
+from datetime import date
+from pathlib import Path
+
+from analyze_vocab import (
+    RATE_LIMIT_DELAY, BudgetExceeded, call_gemini, get_sheets_service, read_sheet, start_budget,
+)
+from apply_analysis_fixes import APPS_SCRIPT_URL, record_parts, split_parts
+from le_check import card_id, read_display_record, write_display_record
+
+DONE_FILE = Path(__file__).parent / "subtext_done.json"
+MAX_PER_RUN = 40
+
+
+def head(en):
+    en = re.sub(r"\(.*?\)|\[.*?\]", "", en.lower()).strip()
+    return re.sub(r"^(to |a |an |the )", "", en).strip(" .!?¡¿")
+
+
+def base(sp):
+    sp = re.sub(r"\(.*?\)|·.*|[¡!¿?]", "", sp.lower())
+    return re.sub(r"\s+", " ", sp).strip()
+
+
+def other_words(text):
+    return [base(m.group(1)) for m in re.finditer(r"★+☆*\s+([^:\n]+):", text or "")]
+
+
+def make_prompt(card, first_other, sibs):
+    sib_lines = "\n".join(f'- id {s["id"]!r}: {s["spanish"]} = {s["english"]} | subtext: {s["sense"] or "(none)"}'
+                          for s in sibs) or "(none)"
+    return f"""You write the subtext of a Spanish flashcard: a short English note shown under the
+English prompt, so the learner knows which Spanish word is wanted.
+
+New card: {card["spanish"]} = {card["english"]}
+Dictionary's label (often too vague): {card["sense"] or "(none)"}
+How a dictionary guide describes it: {first_other or "(none)"}
+
+The learner's other cards with a similar meaning:
+{sib_lines}
+
+Write the new card's subtext in the learner's style:
+- English only, lowercase, short (ideally under 10 words). No full sentences.
+- Say what sets this word apart: its sense, what it applies to, or how it differs from the
+  cards above. A short phrase from the guide's description often works well.
+- Add a region or register tag in parentheses only when it matters, e.g. "(Spain)",
+  "(Latin America)", "(Southern Cone)", "(formal)", "(informal)", "(vulgar)". Don't
+  single out Mexico unless the word really is mainly Mexican.
+- "(default)" when this is the go-to word among the similar cards.
+- Empty string if the English is already unambiguous and there are no similar cards.
+Examples of the learner's own subtexts: "cut into chunks, or an excerpt" vs "broken,
+torn, or just a bit of"; "about how hard it hits: evidence, arguments, blows" vs "about
+how absolute it is: refusals, denials"; "(formal) lack, deficiency, or shortage";
+"(Southern Cone)"; "bathroom" vs "kitchen".
+
+Then, for each similar card whose subtext would no longer tell it apart from the new card,
+suggest a new subtext for it in the same style. Only when it's really needed.
+
+Return JSON: {{"subtext": "...", "sibling_changes": [{{"id": "...", "subtext": "...", "reason": "one short sentence"}}]}}"""
+
+
+def main():
+    dry_run = "--dry-run" in sys.argv or "--preview" in sys.argv
+    preview = {x.strip().lower() for x in sys.argv[sys.argv.index("--preview") + 1].split(";")} if "--preview" in sys.argv else None
+    service = get_sheets_service()
+    sheet1 = read_sheet(service, "Sheet1!A:G")
+    sheet2 = read_sheet(service, "Sheet2!A:E")
+    sheet_rows, record = read_display_record(service)
+    edits = {}
+    for e in record["reviews"]:
+        if e.get("id") and (e.get("t") or 0) >= (edits.get(e["id"], {}).get("t") or 0):
+            edits[e["id"]] = e
+
+    cards = []
+    for i in range(1, len(sheet1)):
+        r = sheet1[i] + [""] * 7
+        if not r[1].strip():
+            continue
+        cid = card_id(r[1].strip(), r[2].strip())
+        e = edits.get(cid, {})
+        s2 = (sheet2[i] if i < len(sheet2) else []) + [""] * 5
+        other = s2[4] if s2[0].lower().startswith(r[1].strip().lower()) else ""
+        cards.append({"id": cid, "spanish": e.get("spanish") or r[1].strip(), "english": e.get("english") or r[2].strip(),
+                      "sense": e.get("sense") or r[5].strip(), "other": other, "edited": bool(e.get("sense"))})
+
+    if not DONE_FILE.exists():
+        DONE_FILE.write_text(json.dumps(sorted(c["id"] for c in cards), ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+        print(f"First run: recorded {len(cards)} existing cards; new cards get subtext from now on")
+        return
+    done = set(json.loads(DONE_FILE.read_text(encoding="utf-8")))
+    todo = [c for c in cards if (c["id"] in preview if preview else c["id"] not in done)][:MAX_PER_RUN]
+    print(f"{len(todo)} new cards")
+    if not todo:
+        return
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        sys.exit("Error: GEMINI_API_KEY environment variable not set")
+    start_budget(service, "subtext writer" + (" (dry run)" if dry_run else ""))
+
+    by_head, by_base = defaultdict(list), defaultdict(list)
+    for c in cards:
+        by_head[head(c["english"])].append(c)
+        by_base[base(c["spanish"])].append(c)
+    ids = {c["id"]: c for c in cards}
+
+    now = int(time.time() * 1000)
+    new_subtexts, suggestions = {}, []
+    for n, c in enumerate(todo):
+        sibs = {s["id"]: s for s in by_head.get(head(c["english"]), []) if s["id"] != c["id"]}
+        for w in other_words(c["other"])[1:]:
+            for s in by_base.get(w, []):
+                if s["id"] != c["id"] and s["id"] not in sibs:
+                    sibs[s["id"]] = s
+        # Other cards whose own guide lists this word
+        for s in cards:
+            if s["id"] != c["id"] and s["id"] not in sibs and base(c["spanish"]) in other_words(s["other"])[1:]:
+                sibs[s["id"]] = s
+        sibs = list(sibs.values())[:8]
+        first = (c["other"].split("\n")[0] if c["other"] else "").lstrip("- ")
+        try:
+            out = json.loads(call_gemini(make_prompt(c, first, sibs), api_key, json_output=True))
+        except BudgetExceeded as ex:
+            print(f"  Stopping: {ex}")
+            break
+        except Exception as ex:  # tried again next night
+            print(f"  {c['id']}: failed ({ex})")
+            continue
+        sub = (out.get("subtext") or "").strip()
+        print(f"  {c['spanish']} = {c['english']}: {c['sense']!r} -> {sub!r}  ({len(sibs)} similar)")
+        if sub and sub.lower() != (c["sense"] or "").lower():
+            new_subtexts[c["id"]] = sub
+        for ch in out.get("sibling_changes") or []:
+            sid, st = ch.get("id"), (ch.get("subtext") or "").strip()
+            if sid in ids and st and st.lower() != (ids[sid]["sense"] or "").lower():
+                print(f"      suggest {ids[sid]['spanish']}: {ids[sid]['sense']!r} -> {st!r}")
+                suggestions.append({"id": sid, "t": now + n, "sense": st, "counts": True, "siblings": [c["id"]],
+                                    "reason": (ch.get("reason") or f"New similar card: {c['spanish']}.").strip()})
+        done.add(c["id"])
+        time.sleep(RATE_LIMIT_DELAY)
+
+    if dry_run:
+        print(f"Dry run: {len(new_subtexts)} subtexts, {len(suggestions)} suggestions; nothing written")
+        return
+    if new_subtexts:
+        for cid, sub in new_subtexts.items():
+            e = edits.get(cid)
+            if e:
+                e.update(sense=sub, t=now, h=(e.get("h") or []) + [[now, "auto"]])
+            else:
+                record["reviews"].append({"id": cid, "spanish": "", "english": "", "sense": sub, "t": now, "h": [[now, "auto"]]})
+        write_display_record(service, sheet_rows, record)
+        # The analysis was written for this same card: a new subtext needs no rewrite
+        from refresh_examples import DONE_FILE as EXAMPLES_DONE
+        ex = json.loads(EXAMPLES_DONE.read_text(encoding="utf-8")) if EXAMPLES_DONE.exists() else {}
+        ex.update({cid: now for cid in new_subtexts})
+        EXAMPLES_DONE.write_text(json.dumps(ex, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    if suggestions:
+        remote = json.load(urllib.request.urlopen(APPS_SCRIPT_URL))
+        keys, entries = record_parts(remote, "__suggest__")
+        body = split_parts("__suggest__", entries + suggestions, len(keys), date.today().isoformat())
+        req = urllib.request.Request(APPS_SCRIPT_URL, data=json.dumps(body, ensure_ascii=False).encode(),
+                                     headers={"Content-Type": "text/plain"}, method="POST")
+        print("Apps Script:", urllib.request.urlopen(req).read()[:100])
+    DONE_FILE.write_text(json.dumps(sorted(done), ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+    print(f"Done: {len(new_subtexts)} subtexts written, {len(suggestions)} sibling changes suggested")
+
+
+if __name__ == "__main__":
+    main()

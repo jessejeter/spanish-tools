@@ -105,6 +105,17 @@ jobs:
           GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
         run: python -u le_check.py
 
+      # New cards: Gemini writes their subtext (the note under the English), telling them
+      # apart from similar cards, and suggests changes to those cards in the app
+      - name: Write subtext for new cards
+        if: steps.guard.outputs.skip != 'true'
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_DAILY_BUDGET_USD: ${{ vars.GEMINI_DAILY_BUDGET_USD }}
+          GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
+        run: python -u subtext_writer.py
+
       # Edited cards get their analysis rewritten for the card as it now reads
       - name: Rewrite the analysis of edited cards
         if: steps.guard.outputs.skip != 'true'
@@ -143,6 +154,7 @@ jobs:
           git add le_checked.json
           if [ -f examples_done.json ]; then git add examples_done.json; fi
           if [ -f pro_rewrite_queue.json ]; then git add pro_rewrite_queue.json; fi
+          if [ -f subtext_done.json ]; then git add subtext_done.json; fi
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

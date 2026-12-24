@@ -897,9 +897,11 @@ function deleteNote(t) {
   refreshNotesButton(currentCard);
 }
 
-// "Ask Claude": copy the card's details and open the Claude Project set up as a card coach
-// (instructions: claude_project_instructions.md). Paste, then ask in your own words.
-const CLAUDE_PROJECT_URL = '';  // the Project's link; until it's set, a new general chat opens
+// "Ask Claude": copy the card's details and open the coach chat. Paste, then ask in your own words.
+// Your one ongoing coach chat on claude.ai: every card question goes there, so they stay
+// together. Its first message sets the rules (claude_coach_chat_setup.md). Until the link is
+// set, a new chat opens and the rules are copied along with the card.
+const COACH_CHAT_URL = '';
 
 function cardForClaude(c) {
   const sense = displaySense(c);
@@ -933,17 +935,23 @@ function showToast(msg) {
   t._timer = setTimeout(() => { t.style.display = 'none'; }, 3500);
 }
 
+const COACH_RULES = "You're my Spanish flashcard coach. Talk with me about my mistake below: start from what I " +
+  "probably mixed up, keep answers short, give the real reason (grammar, etymology, patterns) and one good " +
+  'mnemonic if it helps. When I say "note", reply with only a 2-5 line plain-text note: "<word> = <meaning>", ' +
+  'then lines starting "Why:", "Trap:", "Mnemonic:", "Example:" (skip any that don\'t apply).';
+
 function askClaude() {
   if (!currentCard) return;
-  const text = cardForClaude(currentCard);
-  const projectUrl = localStorage.getItem('spanish-claude-project-url') || CLAUDE_PROJECT_URL;
+  const chatUrl = localStorage.getItem('spanish-coach-chat-url') || COACH_CHAT_URL;
+  // Without the coach chat, the rules travel with the card into a new chat
+  const text = (chatUrl ? '' : COACH_RULES + '\n\n') + cardForClaude(currentCard);
   // Open first, during the tap (Safari blocks pop-ups opened later), then copy
-  const win = window.open(projectUrl || 'https://claude.ai/new', '_blank');
+  const win = window.open(chatUrl || 'https://claude.ai/new', '_blank');
   const copy = navigator.clipboard?.writeText(text) || Promise.reject();
   copy.then(() => showToast('Card copied: paste it into the chat, then ask your question'))
       .catch(() => {
-        // Couldn't copy: a general chat can take the card in its address instead
-        if (win && !projectUrl) win.location.href = 'https://claude.ai/new?q=' + encodeURIComponent(text);
+        // Couldn't copy: a new chat can take the text in its address instead
+        if (win && !chatUrl) win.location.href = 'https://claude.ai/new?q=' + encodeURIComponent(text);
         else showToast("Couldn't copy the card. Copy it from the card back instead.");
       });
 }

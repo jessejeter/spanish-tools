@@ -87,6 +87,8 @@ Write the new card's subtext in the learner's style:
 - "(default)" when this is clearly the go-to word among the similar cards; at most one
   of them should be the default.
 - No literal meanings, etymology or explanations: only what helps pick the right word.
+- One meaning only: it clarifies the card's meaning, never adds another. No "(also) ...",
+  no second sense after ";" or "or".
 - Empty string if the English is already unambiguous and there are no similar cards.
 Examples of the learner's own subtexts: "cut into chunks, or an excerpt" vs "broken,
 torn, or just a bit of"; "about how hard it hits: evidence, arguments, blows" vs "about

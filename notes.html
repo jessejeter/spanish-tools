@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SFA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a2e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<title>All Notes</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root { --bg: #1a1a2e; --surface: #16213e; --text: #e4e4e4; --text-dim: #8888aa; --yellow: #f0c040; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg); color: var(--text); min-height: 100dvh; padding-bottom: 32px;
+  -webkit-tap-highlight-color: transparent;
+}
+.wrap { max-width: 520px; margin: 0 auto; padding: 0 16px; }
+.page-header { display: flex; align-items: center; gap: 12px; padding: 20px 0 10px; }
+.page-header a { color: var(--text-dim); text-decoration: none; font-size: 18px; opacity: 0.6; }
+.page-header h1 { font-size: 20px; font-weight: 700; flex: 1; }
+.count { font-size: 12px; color: var(--text-dim); }
+#q {
+  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #2a2a50;
+  background: var(--surface); color: var(--text); font-size: 16px; margin-bottom: 12px;
+}
+.note { background: var(--surface); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; }
+.note:active { opacity: 0.7; }
+.note-card { font-weight: 700; font-size: 15px; }
+.note-card span { font-weight: 400; color: var(--text-dim); }
+.note-date { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+.note-text { white-space: pre-wrap; font-size: 14px; line-height: 1.45; margin-top: 8px; user-select: text; }
+.empty { color: var(--text-dim); font-size: 14px; padding: 30px 0; text-align: center; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-header">
+    <a href="home.html">⌂</a>
+    <h1>📝 All Notes</h1>
+    <div class="count" id="count"></div>
+  </div>
+  <input id="q" type="search" placeholder="Search notes or cards" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div id="list"><div class="empty">Loading…</div></div>
+</div>
+
+<script>
+// Every note saved with 📝 on a card, newest first. Notes live in this device's storage and in the
+// "__notes__" sync rows (written by the flashcard page); both are read and combined here.
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx30d0mWQenHRSmE3i0KTvG0rCg9cxbWiLuT_XlLxYAFk4hGHdXikoB1SGx-t5QPQsg/exec';
+
+function readLocal(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+async function loadNotes() {
+  // card id -> { t -> note }; a deletion wins
+  const byCard = {};
+  const add = (id, n) => {
+    if (!id || !n?.t) return;
+    const m = byCard[id] || (byCard[id] = {});
+    if (!m[n.t] || (n.deleted && !m[n.t].deleted)) m[n.t] = n;
+  };
+  for (const [id, ns] of Object.entries(readLocal('spanish-flashcards-notes'))) for (const n of ns) add(id, n);
+  let display = readLocal('spanish-flashcards-display');
+  try {
+    const remote = await (await fetch(APPS_SCRIPT_URL)).json();
+    for (const [k, v] of Object.entries(remote)) {
+      if (k === '__notes__' || k.startsWith('__notes__:')) for (const r of v.reviews || []) add(r.id, r);
+      if (k === '__display__' || k.startsWith('__display__:')) {
+        for (const e of v.reviews || []) if (e?.id && (!display[e.id] || (e.t || 0) > (display[e.id].t || 0))) display = { ...display, [e.id]: e };
+      }
+    }
+  } catch (e) {
+    console.warn('Remote notes fetch failed; showing this device only', e);
+  }
+  const out = [];
+  for (const [id, m] of Object.entries(byCard)) {
+    const [sp, ...rest] = id.split(': ');
+    const shown = display[id] || {};
+    for (const n of Object.values(m)) {
+      if (n.deleted || !(n.text || '').trim()) continue;
+      out.push({ id, t: n.t, text: n.text, spanish: shown.spanish || sp, english: shown.english || rest.join(': ') });
+    }
+  }
+  return out.sort((a, b) => b.t - a.t);
+}
+
+function render(notes, q) {
+  const list = document.getElementById('list');
+  const needle = q.trim().toLowerCase();
+  const shown = needle
+    ? notes.filter(n => [n.text, n.spanish, n.english].some(x => x.toLowerCase().includes(needle)))
+    : notes;
+  document.getElementById('count').textContent = `${notes.length} note${notes.length === 1 ? '' : 's'}`;
+  if (!notes.length) {
+    list.innerHTML = '<div class="empty">No notes yet.<br>On a card\'s back, use 💬 Ask Claude, then save the note with 📝 Notes.</div>';
+    return;
+  }
+  if (!shown.length) { list.innerHTML = '<div class="empty">No matches.</div>'; return; }
+  list.innerHTML = shown.map(n => `
+    <div class="note" data-id="${escapeHtml(n.id)}">
+      <div class="note-card">${escapeHtml(n.spanish)} <span>· ${escapeHtml(n.english)}</span></div>
+      <div class="note-date">${new Date(n.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+      <div class="note-text">${escapeHtml(n.text)}</div>
+    </div>`).join('');
+  for (const el of list.querySelectorAll('.note')) {
+    el.onclick = () => { location.href = 'search.html?card=' + encodeURIComponent(el.dataset.id); };
+  }
+}
+
+(async () => {
+  const notes = await loadNotes();
+  const q = document.getElementById('q');
+  render(notes, '');
+  q.addEventListener('input', () => render(notes, q.value));
+})();
+</script>
+</body>
+</html>

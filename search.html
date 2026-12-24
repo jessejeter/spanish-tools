@@ -385,6 +385,10 @@ body {
     <div class="section-title">Review History</div>
     <div id="d-timeline" style="width:100%;margin-bottom:2px;"></div>
     <div id="d-timeline-stats" style="font-size:11px;color:var(--text-dim);opacity:0.6;text-align:right;margin-bottom:20px;"></div>
+    <div id="d-notes-wrap" style="display:none;">
+      <div class="section-title">📝 My Notes</div>
+      <div id="d-notes" class="detail-other" style="color:var(--text);margin-bottom:20px;"></div>
+    </div>
     <div id="d-other-wrap" style="display:none;">
       <div class="section-title">Other Translations</div>
       <div id="d-other" class="detail-other"></div>
@@ -1060,6 +1064,24 @@ function showResults() {
   window.scrollTo(0, 0);
 }
 
+// Notes saved with 📝 on the card (flashcard page): this device's copy plus the synced rows
+function cardNotesFor(card) {
+  const byT = {};
+  const add = n => { if (n?.t && (!byT[n.t] || (n.deleted && !byT[n.t].deleted))) byT[n.t] = n; };
+  try { for (const n of (JSON.parse(localStorage.getItem('spanish-flashcards-notes')) || {})[card.id] || []) add(n); } catch {}
+  for (const [k, v] of Object.entries(srs)) {
+    if (k === '__notes__' || k.startsWith('__notes__:')) for (const r of v.reviews || []) if (r.id === card.id) add(r);
+  }
+  return Object.values(byT).filter(n => !n.deleted && (n.text || '').trim()).sort((a, b) => b.t - a.t);
+}
+function renderDetailNotes(card) {
+  const notes = cardNotesFor(card);
+  document.getElementById('d-notes-wrap').style.display = notes.length ? '' : 'none';
+  document.getElementById('d-notes').textContent = notes
+    .map(n => `${new Date(n.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}\n${n.text}`)
+    .join('\n\n');
+}
+
 function showDetail(card) {
   document.getElementById('search-wrap').style.display = 'none';
   document.getElementById('results').style.display = 'none';
@@ -1071,6 +1093,7 @@ function showDetail(card) {
   const now = Date.now();
 
   renderDetailText(card);
+  renderDetailNotes(card);
   document.getElementById('d-pos').textContent     = getDisplayEdits()[card.id]?.pos || card.pos;
 
   const probEl = document.getElementById('d-prob');
@@ -1434,6 +1457,11 @@ async function main() {
     }
 
     renderResults('');
+
+    // ?card=<card id> opens that card's details (links from the All Notes page)
+    const cardParam = new URLSearchParams(location.search).get('card');
+    const linked = cardParam && allCards.find(c => c.id === cardParam);
+    if (linked) showDetail(linked);
 
     const input = document.getElementById('search-input');
     const clearBtn = document.getElementById('search-clear');

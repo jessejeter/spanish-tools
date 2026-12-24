@@ -1,4 +1,8 @@
 {
+ "(algo) en sí (mismo): (something) in itself": {
+  "date": "2026-12-24",
+  "kind": "none"
+ },
  "a ciencia cierta: for certain": {
   "kind": "seeded"
  },
@@ -37,6 +41,16 @@
  },
  "a mediados de: in the middle of": {
   "kind": "seeded"
+ },
+ "a medida que: as": {
+  "date": "2026-12-24",
+  "kind": "shape",
+  "result": "skipped: card already had an edit"
+ },
+ "a menos que: unless": {
+  "date": "2026-12-24",
+  "kind": "shape",
+  "result": "skipped: card already had an edit"
  },
  "a pesar de: despite": {
   "kind": "seeded"
@@ -428,6 +442,12 @@
  "aullar: to howl": {
   "kind": "seeded"
  },
+ "aunque: even if": {
+  "date": "2026-12-24",
+  "english": "even if (something happens)",
+  "kind": "shape",
+  "spanish": "aunque (algo pase)"
+ },
  "aventar: to throw out": {
   "kind": "seeded"
  },
@@ -601,6 +621,12 @@
  },
  "conformarse: to settle for": {
   "kind": "seeded"
+ },
+ "conforme: as": {
+  "date": "2026-12-24",
+  "english": "as (something happens)",
+  "kind": "shape",
+  "spanish": "conforme (algo pasa)"
  },
  "confundir: to mix up": {
   "kind": "seeded"
@@ -1390,6 +1416,10 @@
  "hacer caso de: to pay attention to": {
   "kind": "seeded"
  },
+ "hacer como que (algo pasa): to act like (something is happening)": {
+  "date": "2026-12-24",
+  "kind": "none"
+ },
  "hacer falta: to need": {
   "kind": "seeded"
  },
@@ -1591,6 +1621,10 @@
  "lo máximo: the best": {
   "kind": "seeded"
  },
+ "lo que cuenta es la intención: it's the thought that counts": {
+  "date": "2026-12-24",
+  "kind": "none"
+ },
  "lo que sea: whatever": {
   "kind": "seeded"
  },
@@ -1719,6 +1753,10 @@
   "date": "2026-12-19",
   "kind": "gustar",
   "spanish": "ocurrírsele (algo a alguien) · like gustar"
+ },
+ "ojalá: i wish": {
+  "date": "2026-12-24",
+  "kind": "none"
  },
  "opacar: to detract from": {
   "kind": "seeded"
@@ -2263,6 +2301,16 @@
  "si es así: if so": {
   "kind": "seeded"
  },
+ "siempre que: provided that": {
+  "date": "2026-12-24",
+  "kind": "shape",
+  "result": "skipped: card already had an edit"
+ },
+ "siempre que: whenever": {
+  "date": "2026-12-24",
+  "kind": "shape",
+  "result": "skipped: card already had an edit"
+ },
  "silbar: to whistle": {
   "kind": "seeded"
  },
@@ -2277,6 +2325,11 @@
  },
  "sin nada: with nothing": {
   "kind": "seeded"
+ },
+ "sin que: without": {
+  "date": "2026-12-24",
+  "kind": "shape",
+  "result": "skipped: card already had an edit"
  },
  "sin rodeos: bluntly": {
   "kind": "seeded"
@@ -2400,6 +2453,14 @@
  },
  "tergiversar: to distort (to misrepresent)": {
   "date": "2026-12-17",
+  "kind": "none"
+ },
+ "terminar con (algo): to be done with (something)": {
+  "date": "2026-12-24",
+  "kind": "none"
+ },
+ "terminar con (alguien): to break up with (someone)": {
+  "date": "2026-12-24",
   "kind": "none"
  },
  "tiempo completo: full time": {
@@ -2541,8 +2602,16 @@
  "ya está: that's it": {
   "kind": "seeded"
  },
+ "ya no querer saber nada de (algo/alguien): to want nothing more to do with (something/someone)": {
+  "date": "2026-12-24",
+  "kind": "none"
+ },
  "ya no: not anymore": {
   "kind": "seeded"
+ },
+ "ya sea: either": {
+  "date": "2026-12-24",
+  "kind": "none"
  },
  "ya veremos: we'll see": {
   "kind": "seeded"

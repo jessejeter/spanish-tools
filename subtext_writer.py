@@ -71,7 +71,9 @@ Write the new card's subtext in the learner's style:
 - Add a region or register tag in parentheses only when it matters, e.g. "(Spain)",
   "(Latin America)", "(Southern Cone)", "(formal)", "(informal)", "(vulgar)". Don't
   single out Mexico unless the word really is mainly Mexican.
-- "(default)" when this is the go-to word among the similar cards.
+- "(default)" when this is clearly the go-to word among the similar cards; at most one
+  of them should be the default.
+- No literal meanings, etymology or explanations: only what helps pick the right word.
 - Empty string if the English is already unambiguous and there are no similar cards.
 Examples of the learner's own subtexts: "cut into chunks, or an excerpt" vs "broken,
 torn, or just a bit of"; "about how hard it hits: evidence, arguments, blows" vs "about

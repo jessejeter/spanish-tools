@@ -940,20 +940,36 @@ const COACH_RULES = "You're my Spanish flashcard coach. Talk with me about my mi
   'mnemonic if it helps. When I say "note", reply with only a 2-5 line plain-text note: "<word> = <meaning>", ' +
   'then lines starting "Why:", "Trap:", "Mnemonic:", "Example:" (skip any that don\'t apply).';
 
+// Copy right away, while this page still has focus: once Claude opens in front, the browser
+// refuses clipboard writes. The old-style copy is synchronous; the Clipboard API is the backup.
+function copyNow(text) {
+  let ok = false;
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  try { ok = document.execCommand('copy'); } catch {}
+  ta.remove();
+  if (!ok) { try { navigator.clipboard?.writeText(text)?.catch(() => {}); ok = !!navigator.clipboard; } catch {} }
+  return ok;
+}
+
 function askClaude() {
   if (!currentCard) return;
   const chatUrl = localStorage.getItem('spanish-coach-chat-url') || COACH_CHAT_URL;
   // Without the coach chat, the rules travel with the card into a new chat
   const text = (chatUrl ? '' : COACH_RULES + '\n\n') + cardForClaude(currentCard);
-  // Open first, during the tap (Safari blocks pop-ups opened later), then copy
-  const win = window.open(chatUrl || 'https://claude.ai/new', '_blank');
-  const copy = navigator.clipboard?.writeText(text) || Promise.reject();
-  copy.then(() => showToast('Card copied: paste it into the chat, then ask your question'))
-      .catch(() => {
-        // Couldn't copy: a new chat can take the text in its address instead
-        if (win && !chatUrl) win.location.href = 'https://claude.ai/new?q=' + encodeURIComponent(text);
-        else showToast("Couldn't copy the card. Copy it from the card back instead.");
-      });
+  const copied = copyNow(text);
+  if (copied) {
+    showToast('Card copied: paste it into the chat, then ask your question');
+    window.open(chatUrl || 'https://claude.ai/new', '_blank');
+  } else {
+    // Couldn't copy: a new chat can take the text in its address instead
+    window.open('https://claude.ai/new?q=' + encodeURIComponent(text), '_blank');
+  }
 }
 
 // The push replaces the whole remote record, so first take in any remote edits

@@ -1,0 +1,25 @@
+name: Subtext writer preview (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      cards:
+        description: "Card ids separated by ; (e.g. trozo: piece;recaudar: to collect)"
+        required: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests google-auth google-api-python-client
+      - name: Preview
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_DAILY_BUDGET_USD: ${{ vars.GEMINI_DAILY_BUDGET_USD }}
+          GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
+          CARDS: ${{ inputs.cards }}
+        run: python -u subtext_writer.py --preview "$CARDS"

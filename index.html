@@ -361,6 +361,26 @@ body {
   background: var(--bg); color: var(--text); font-size: 15px; font-family: inherit; resize: vertical;
 }
 
+
+/* Suggested note changes (purple) */
+#suggest-banner {
+  display: none; margin: 6px auto 0; padding: 7px 14px; border-radius: 16px; font-size: 13px;
+  background: rgba(168,120,255,0.16); color: #c7a6ff; border: 1px solid rgba(168,120,255,0.5); cursor: pointer;
+}
+#suggest-modal {
+  display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6);
+  z-index: 100; align-items: center; justify-content: center; padding: 20px;
+}
+#suggest-modal.visible { display: flex; }
+#suggest-modal .edit-box { max-height: 85vh; overflow-y: auto; border: 1px solid rgba(168,120,255,0.55); }
+#suggest-modal h3 { color: #c7a6ff; }
+.sg-card { font-size: 16px; margin-top: 6px; }
+.sg-label { font-size: 11px; color: var(--text-dim); margin: 10px 0 3px; }
+.sg-old { font-size: 14px; color: var(--text-dim); text-decoration: line-through; }
+.sg-reason { font-size: 12px; color: var(--text-dim); line-height: 1.45; margin-top: 8px; }
+.sg-sib { font-size: 13px; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.04); margin-top: 4px; }
+#sg-new { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(168,120,255,0.55); background: var(--bg); color: var(--text); font-size: 16px; }
+
 /* Edit-display dialog */
 #edit-modal {
   display: none;
@@ -523,6 +543,7 @@ body {
     <span id="session-stats"></span>
     <div id="model-info" style="font-size:10px;color:var(--text-dim);opacity:0.45;margin-top:2px;"></div>
     <div id="day-timer" style="font-size:10px;color:var(--text-dim);opacity:0.45;"></div>
+    <div id="suggest-banner" onclick="openSuggestions()"></div>
   </div>
 
   <div class="card-container" id="card-container">
@@ -583,6 +604,25 @@ body {
   </div>
 </div>
 
+<div id="suggest-modal" onclick="if (event.target === this) closeSuggestions();">
+  <div class="edit-box">
+    <h3>✦ Suggested subtext change <span id="sg-count" style="font-weight:normal;font-size:12px;"></span></h3>
+    <div class="edit-note">Clearer subtext under the English, usually because another card has a similar meaning. Edit it if you like before you accept it.</div>
+    <div class="sg-card" id="sg-card"></div>
+    <div class="sg-label">Current subtext</div>
+    <div class="sg-old" id="sg-old"></div>
+    <div class="sg-label">Suggested subtext</div>
+    <input id="sg-new" autocomplete="off" autocapitalize="off" spellcheck="true">
+    <div class="sg-reason" id="sg-reason"></div>
+    <div id="sg-sibs"></div>
+    <div class="edit-actions">
+      <button onclick="decideSuggestion('later')">Later</button>
+      <button onclick="decideSuggestion('dismissed')">Dismiss</button>
+      <button class="edit-save" onclick="decideSuggestion('accepted')">Accept</button>
+    </div>
+  </div>
+</div>
+
 <div id="edit-modal" onclick="if (event.target === this) closeEditCard();">
   <div class="edit-box">
     <h3>Edit card</h3>
@@ -593,7 +633,7 @@ body {
     <label for="edit-english">English (front)</label>
     <input id="edit-english" autocomplete="off" autocapitalize="off" spellcheck="false">
     <div class="edit-orig" id="edit-english-orig"></div>
-    <label for="edit-sense">Note under English (smaller text)</label>
+    <label for="edit-sense">Subtext (smaller text under the English)</label>
     <input id="edit-sense" autocomplete="off" autocapitalize="off" spellcheck="false">
     <div class="edit-orig" id="edit-sense-orig"></div>
     <div class="edit-actions">
@@ -802,6 +842,119 @@ function showAnalysisUpdate(card, srsData) {
   box.textContent = u
     ? `◆ Analysis updated ${new Date(u.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}: ${u.summary}`
     : '';
+}
+
+
+// ---- Suggested subtext changes ----
+// The nightly subtext writer (and Claude) can suggest clearer subtext (the note under the
+// English) for a card, usually
+// because a new card shares its meaning. Entries { id, t, sense, reason, siblings?, counts }
+// live in the "__suggest__" sync rows; the app records a decision on each
+// ({ decided: "accepted" | "dismissed", dt }). Pending ones show a purple banner and open
+// on their own once per page load. Accepting sets the card's subtext (a sibling change counts
+// as a card change for the model; a pure rewording, counts: false, does not).
+const SUGGEST_SYNC_KEY = '__suggest__';
+const SUGGEST_KEY = 'spanish-flashcards-suggestions';
+let suggestPartCount = 1, suggestQueue = [], suggestShown = false;
+function isSuggestKey(k) { return k === SUGGEST_SYNC_KEY || String(k).startsWith(SUGGEST_SYNC_KEY + ':'); }
+function getSuggestions() {
+  try { return JSON.parse(localStorage.getItem(SUGGEST_KEY)) || []; } catch { return []; }
+}
+function saveSuggestions(list) { localStorage.setItem(SUGGEST_KEY, JSON.stringify(list)); }
+const sgKey = x => `${x.id}|${x.t}`;
+// Merge remote suggestions with local ones; a decision on either side wins.
+// Returns true if local has decisions the remote lacks.
+function absorbSuggestions(remote) {
+  const keys = Object.keys(remote || {}).filter(isSuggestKey);
+  if (keys.length) suggestPartCount = Math.max(suggestPartCount, keys.length);
+  const byK = new Map();
+  for (const x of keys.flatMap(k => remote[k]?.reviews || [])) if (x?.id && x.t) byK.set(sgKey(x), x);
+  let localNewer = false;
+  for (const x of getSuggestions()) {
+    const have = byK.get(sgKey(x));
+    if (!have) { byK.set(sgKey(x), x); localNewer = true; }
+    else if (x.decided && !have.decided) { byK.set(sgKey(x), { ...have, decided: x.decided, dt: x.dt, final: x.final }); localNewer = true; }
+  }
+  saveSuggestions([...byK.values()]);
+  return localNewer;
+}
+function pushSuggestions() {
+  const parts = [];
+  let cur = [], size = 0;
+  for (const r of getSuggestions()) {
+    const n = JSON.stringify(r).length + 1;
+    if (cur.length && size + n > DISPLAY_PART_CHARS) { parts.push(cur); cur = []; size = 0; }
+    cur.push(r);
+    size += n;
+  }
+  parts.push(cur);
+  while (parts.length < suggestPartCount) parts.push([]);
+  suggestPartCount = parts.length;
+  pushSRSRemote(parts.map((part, i) => ({ word: i ? `${SUGGEST_SYNC_KEY}:${i + 1}` : SUGGEST_SYNC_KEY, reviews: part, lastReview: todayStr(), retired: false })));
+}
+function pendingSuggestions() {
+  if (!allCards.length) return [];
+  const ids = new Set(allCards.map(c => c.id));
+  return getSuggestions().filter(x => !x.decided && ids.has(x.id)).sort((a, b) => a.t - b.t);
+}
+function refreshSuggestBanner(autoOpen) {
+  const n = pendingSuggestions().length;
+  const b = document.getElementById('suggest-banner');
+  if (!b) return;
+  b.style.display = n ? 'inline-block' : 'none';
+  b.textContent = `✦ ${n} suggested subtext change${n === 1 ? '' : 's'}: review`;
+  if (n && autoOpen && !suggestShown) { suggestShown = true; openSuggestions(); }
+}
+function openSuggestions() {
+  suggestQueue = pendingSuggestions();
+  if (!suggestQueue.length) return closeSuggestions();
+  showSuggestion();
+  document.getElementById('suggest-modal').classList.add('visible');
+}
+function closeSuggestions() {
+  document.getElementById('suggest-modal').classList.remove('visible');
+  refreshSuggestBanner(false);
+}
+function escapeHtml(t) { return String(t ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]); }
+function cardById(id) { return allCards.find(c => c.id === id); }
+function showSuggestion() {
+  const x = suggestQueue[0], card = cardById(x.id);
+  document.getElementById('sg-count').textContent = `(${suggestQueue.length} left)`;
+  document.getElementById('sg-card').textContent = `${displayEnglish(card)}  →  ${displaySpanish(card)}`;
+  document.getElementById('sg-old').textContent = displaySense(card) || '(none)';
+  document.getElementById('sg-new').value = x.sense || '';
+  document.getElementById('sg-reason').textContent = x.reason || '';
+  const sibs = (x.siblings || []).map(cardById).filter(Boolean);
+  document.getElementById('sg-sibs').innerHTML = sibs.length
+    ? '<div class="sg-label">Similar card' + (sibs.length > 1 ? 's' : '') + '</div>' + sibs.map(c =>
+        `<div class="sg-sib">${escapeHtml(displayEnglish(c))}${displaySense(c) ? ' <span style="color:var(--text-dim)">(' + escapeHtml(displaySense(c)) + ')</span>' : ''} → ${escapeHtml(displaySpanish(c))}</div>`).join('')
+    : '';
+}
+// Set a card's note from outside the edit dialog, keeping its other edits
+function setCardNote(card, sense, kind) {
+  const edits = getDisplayEdits();
+  const e = edits[card.id] || { spanish: '', english: '', sense: '' };
+  const now = Date.now();
+  edits[card.id] = { ...e, sense: sense === originalSense(card) ? '' : sense, t: now, h: [...editHistory(e), [now, kind]] };
+  saveDisplayEdits(edits);
+}
+function decideSuggestion(decision) {
+  const x = suggestQueue.shift();
+  if (decision !== 'later') {
+    const final = document.getElementById('sg-new').value.trim();
+    if (decision === 'accepted' && final) {
+      setCardNote(cardById(x.id), final, x.counts === false ? 'fmt' : 'app');
+      pushDisplayEdits();
+      if (currentCard?.id === x.id) refreshCardText(currentCard);
+    }
+    const list = getSuggestions();
+    const it = list.find(y => sgKey(y) === sgKey(x));
+    if (it) Object.assign(it, { decided: decision, dt: Date.now(), ...(decision === 'accepted' ? { final } : {}) });
+    saveSuggestions(list);
+    pushSuggestions();
+  }
+  if (suggestQueue.length) showSuggestion();
+  else closeSuggestions();
 }
 
 // ---- Card notes ----
@@ -1415,6 +1568,7 @@ async function loadData() {
     recomputeTodayWAA();
     recomputeAllWAAHistory();
     showApp();
+    refreshSuggestBanner(true);
   } catch (err) {
     document.getElementById('loading').style.display = 'none';
     document.getElementById('error').style.display = 'flex';
@@ -1632,7 +1786,7 @@ async function syncRemoteSRS() {
           data.firstReview = data.reviews.length > 0 ? data.reviews[0].date : '';
         }
         merged[word] = data;
-        if (word !== TODAY_SYNC_KEY && word !== TIMER_SYNC_KEY && !isDisplayKey(word) && !isNotesKey(word) && !isAnalysisKey(word)) needsPush.push({ word, ...data });
+        if (word !== TODAY_SYNC_KEY && word !== TIMER_SYNC_KEY && !isDisplayKey(word) && !isNotesKey(word) && !isAnalysisKey(word) && !isSuggestKey(word)) needsPush.push({ word, ...data });
       }
     }
 
@@ -1652,6 +1806,8 @@ async function syncRemoteSRS() {
     mergeDisplayEdits(displayReviewsFrom(remote));
     if (absorbRemoteNotes(notesFrom(remote))) pushCardNotes();
     absorbAnalysisUpdates(remote);
+    if (absorbSuggestions(remote)) pushSuggestions();
+    refreshSuggestBanner(true);
     if (currentCard) showAnalysisUpdate(currentCard, getSRS()[currentCard.key]);
     if (currentCard) refreshNotesButton(currentCard);
 

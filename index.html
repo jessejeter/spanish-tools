@@ -901,7 +901,33 @@ function pendingSuggestions() {
   if (!allCards.length) return [];
   const srs = getSRS();
   const ids = new Set(allCards.filter(c => !srs[c.key]?.retired).map(c => c.id));
-  return getSuggestions().filter(x => !x.decided && ids.has(x.id)).sort((a, b) => a.t - b.t);
+  const pend = getSuggestions().filter(x => !x.decided && ids.has(x.id)).sort((a, b) => a.t - b.t);
+  return linkedOrder(pend);
+}
+// Suggestions that point at each other (card A's lists card B as similar) come back to
+// back: each group in the order of its oldest suggestion, walked so that every
+// suggestion follows one it's linked to.
+function linkedOrder(pend) {
+  const byId = new Map();
+  for (const x of pend) { if (!byId.has(x.id)) byId.set(x.id, []); byId.get(x.id).push(x); }
+  const links = new Map(pend.map(x => [x.id, new Set()]));
+  for (const x of pend) for (const s of x.siblings || []) {
+    if (links.has(s) && s !== x.id) { links.get(x.id).add(s); links.get(s).add(x.id); }
+  }
+  const out = [], seen = new Set();
+  for (const start of pend) {
+    if (seen.has(start.id)) continue;
+    const queue = [start.id];
+    seen.add(start.id);
+    while (queue.length) {
+      const id = queue.shift();
+      out.push(...byId.get(id));
+      const next = [...links.get(id)].filter(n => !seen.has(n))
+        .sort((a, b) => byId.get(a)[0].t - byId.get(b)[0].t);
+      for (const n of next) { seen.add(n); queue.push(n); }
+    }
+  }
+  return out;
 }
 function refreshSuggestBanner(autoOpen) {
   const n = pendingSuggestions().length;

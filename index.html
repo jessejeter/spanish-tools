@@ -861,6 +861,9 @@ const SUGGEST_KEY = 'spanish-flashcards-suggestions';
 let suggestPartCount = 1, suggestQueue = [], suggestShown = false;
 // This session's decisions, newest last: { x, prevEdit, editT }
 const suggestUndo = [];
+// Once the dialog closes, undo stays offered while the card on screen then is shown;
+// moving on to the next flashcard drops it
+let undoCardId = null;
 function isSuggestKey(k) { return k === SUGGEST_SYNC_KEY || String(k).startsWith(SUGGEST_SYNC_KEY + ':'); }
 function getSuggestions() {
   try { return JSON.parse(localStorage.getItem(SUGGEST_KEY)) || []; } catch { return []; }
@@ -962,6 +965,7 @@ function openSuggestions() {
 }
 function closeSuggestions() {
   document.getElementById('suggest-modal').classList.remove('visible');
+  undoCardId = currentCard?.id || null;
   refreshSuggestBanner(false);
 }
 function escapeHtml(t) { return String(t ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]); }
@@ -2293,6 +2297,11 @@ function renderTimeline(srsData, key = null) {
 }
 
 function showCard(card) {
+  if (suggestUndo.length && !document.getElementById('suggest-modal').classList.contains('visible')
+      && undoCardId !== null && card?.id !== undoCardId) {
+    suggestUndo.length = 0;
+    refreshSuggestBanner(false);
+  }
   currentCard = card;
   isFlipped = false;
 

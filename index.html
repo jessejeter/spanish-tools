@@ -902,7 +902,10 @@ function pendingSuggestions() {
   if (!allCards.length) return [];
   const srs = getSRS();
   const ids = new Set(allCards.filter(c => !srs[c.key]?.retired).map(c => c.id));
-  const pend = getSuggestions().filter(x => !x.decided && ids.has(x.id)).sort((a, b) => a.t - b.t);
+  // A suggestion made only to tell a card apart from cards that are all retired is moot
+  const allIds = new Set(allCards.map(c => c.id));
+  const moot = x => (x.siblings || []).length > 0 && x.siblings.every(s => allIds.has(s) && !ids.has(s));
+  const pend = getSuggestions().filter(x => !x.decided && ids.has(x.id) && !moot(x)).sort((a, b) => a.t - b.t);
   return linkedOrder(pend);
 }
 // Suggestions that point at each other (card A's lists card B as similar) come back to

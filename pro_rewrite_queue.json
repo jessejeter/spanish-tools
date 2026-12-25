@@ -1,5 +1,125 @@
 [
  {
+  "id": "unidad: unit",
+  "spanish": "unidad",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Both halves rewritten so they agree. Other Translations still described \"unit\"; the card is \"unity\"."
+ },
+ {
+  "id": "gran cosa: much",
+  "spanish": "gran cosa",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Both halves rewritten so they agree. Other Translations still treated it as \"much\"; the card is \"a big deal\"."
+ },
+ {
+  "id": "escarbar: to dig",
+  "spanish": "escarbar",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Both halves rewritten so they agree. Other Translations rated escarbar 1★ for \"dig\"; the card is \"to scratch at\"."
+ },
+ {
+  "id": "redactor: editor",
+  "spanish": "redactor",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Both halves rewritten so they agree. Other Translations still described an \"editor\"; the card is \"staff writer\"."
+ },
+ {
+  "id": "estar parado: to be standing",
+  "spanish": "estar parado",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Both halves rewritten so they agree. The two halves disagreed on where \"standing\" is used (it's Latin America)."
+ },
+ {
+  "id": "cartera: wallet",
+  "spanish": "cartera",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Both halves rewritten so they agree. The two halves disagreed on wallet vs purse by region."
+ },
+ {
+  "id": "crisol: melting pot",
+  "spanish": "crisol",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Both halves rewritten so they agree. The analysis described a literal crucible; the card is the \"melting pot\" of cultures."
+ },
+ {
+  "id": "ni modo: there's no way",
+  "spanish": "ni modo",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Both halves rewritten so they agree. Other Translations treated it as a flat refusal; the card is \"ni modo que (algo pase)\"."
+ },
+ {
+  "id": "qué pedo: what's wrong",
+  "spanish": "qué pedo",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Both halves rewritten so they agree. The analysis treated it as a greeting; the card is \"what's wrong\"."
+ },
+ {
+  "id": "crack: star",
+  "spanish": "crack",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Both halves rewritten so they agree. The analysis listed three meanings; the card is only \"star\"."
+ },
+ {
+  "id": "excederse: to go too far",
+  "spanish": "excederse",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Both halves rewritten so they agree. Other Translations was written in Spanish."
+ },
+ {
+  "id": "trecho: stretch",
+  "spanish": "trecho",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Both halves rewritten so they agree. Other Translations called tramo interchangeable, against the subtext's contrast."
+ },
+ {
   "id": "desmayarse: to faint",
   "spanish": "desmayarse",
   "row": 1891,

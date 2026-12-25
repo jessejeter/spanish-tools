@@ -205,11 +205,11 @@ fetch('model_version.json?t=' + Date.now(), { cache: 'no-store' })
   .catch(() => {});
 
 // ---- GitHub Actions status ----
-// The repo is public, so its Actions runs can be read without signing in. GitHub allows
-// 60 such requests an hour, but a "nothing changed" answer (304) doesn't count, and
-// cache: 'no-cache' makes the browser ask that way by itself. So: check every 10 s while a
-// run is going and for the first minute after the page opens; the elapsed time ticks
-// every second on the phone, with no requests at all.
+// The repo is public, so its Actions runs can be read without signing in. Opening the
+// page checks once. Watching (a check every 10 s, with a countdown) starts after a force
+// refresh or a tap on the line, and lasts while anything runs, or a minute if nothing
+// does. GitHub allows 60 requests an hour, but a "nothing changed" answer doesn't count,
+// and cache: 'no-cache' makes the browser ask that way. The elapsed time ticks on the phone.
 const API = 'https://api.github.com/repos/jessejeter/spanish-tools/actions';
 const ACTION_NAMES = {
   'Sync SpanishDict Vocabulary': 'Nightly sync',
@@ -218,22 +218,29 @@ const ACTION_NAMES = {
   'Retrain SRS Model': 'Retraining model',
   'Add to Inbox': 'Adding inbox words',
 };
+const WATCH_KEY = 'sfa-watch-actions';
 const actionName = n => ACTION_NAMES[n] || n;
-const pageOpened = Date.now();
-let sawRunning = false, actionsTimer = null, tickTimer = null, running = [], steps = {};
+let watchUntil = 0, sawRunning = false, nextCheckAt = 0, actionsTimer = null, tickTimer = null;
+let running = [], steps = {}, lastText = '';
 
 function elapsed(iso) {
   const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
-function paintRunning() {
+function paint() {
   const el = document.getElementById('actions-status');
-  el.textContent = '⏳ ' + running.map(r => {
-    const step = steps[r.id] ? ` (${steps[r.id]})` : '';
-    return r.status === 'queued' || r.status === 'waiting'
-      ? `${actionName(r.name)} queued ${elapsed(r.created_at)}`
-      : `${actionName(r.name)}${step} running ${elapsed(r.run_started_at || r.created_at)}`;
-  }).join(' · ');
+  let text = lastText;
+  if (running.length) {
+    text = '⏳ ' + running.map(r => {
+      const step = steps[r.id] ? ` (${steps[r.id]})` : '';
+      return r.status === 'queued' || r.status === 'waiting'
+        ? `${actionName(r.name)} queued ${elapsed(r.created_at)}`
+        : `${actionName(r.name)}${step} running ${elapsed(r.run_started_at || r.created_at)}`;
+    }).join(' · ');
+  }
+  if (nextCheckAt) text += ` · next check ${Math.max(0, Math.ceil((nextCheckAt - Date.now()) / 1000))}s`;
+  else if (!sawRunning || running.length) text += ' · tap to watch';
+  el.textContent = text;
 }
 async function getJSON(url) {
   const res = await fetch(url, { cache: 'no-cache' });
@@ -242,19 +249,18 @@ async function getJSON(url) {
 }
 async function checkActions() {
   clearTimeout(actionsTimer);
+  nextCheckAt = 0;
   const el = document.getElementById('actions-status');
   let runs;
   try { runs = (await getJSON(`${API}/runs?per_page=15`)).workflow_runs || []; }
-  catch { actionsTimer = setTimeout(checkActions, 60000); return; }  // e.g. the hourly limit
+  catch { lastText = 'Couldn\'t reach GitHub just now'; running = []; return schedule(60000); }
   running = runs.filter(r => ['in_progress', 'queued', 'waiting'].includes(r.status)).reverse();
   el.style.display = '';
-  el.onclick = null;
-  el.style.cursor = '';
-  el.className = 'updated';
-  clearInterval(tickTimer);
+  el.style.cursor = 'pointer';
+  el.onclick = startWatching;
+  el.className = 'updated status-ok';
   if (running.length) {
     sawRunning = true;
-    // The step a long run is on (e.g. the nightly sync's Pro rewrite)
     await Promise.all(running.filter(r => r.status === 'in_progress').map(async r => {
       try {
         const jobs = (await getJSON(`${API}/runs/${r.id}/jobs`)).jobs || [];
@@ -262,32 +268,43 @@ async function checkActions() {
         steps[r.id] = step && !/^(Set up job|Run actions\/|Post )/.test(step.name) ? step.name : '';
       } catch {}
     }));
-    el.classList.add('status-ok');
-    paintRunning();
-    tickTimer = setInterval(paintRunning, 1000);
-    actionsTimer = setTimeout(checkActions, 10000);
-    return;
-  }
-  if (sawRunning) {
-    el.textContent = '✓ Update finished: tap to reload';
-    el.classList.add('status-ok');
-    el.style.cursor = 'pointer';
+    // Something is running: keep watching a minute past the last time we saw it
+    if (watchUntil) watchUntil = Math.max(watchUntil, Date.now() + 60000);
+  } else if (sawRunning) {
+    lastText = '✓ Update finished: tap to reload';
     el.onclick = hardRefresh;
-    return;
-  }
-  const sync = runs.find(r => r.name === 'Sync SpanishDict Vocabulary' && r.conclusion);
-  if (sync) {
-    const when = new Date(sync.updated_at).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
-    el.textContent = `Nightly sync ${sync.conclusion === 'success' ? 'finished' : sync.conclusion} ${when}` + (sync.conclusion === 'success' ? '' : ' ⚠');
-    el.classList.add(sync.conclusion === 'success' ? 'status-ok' : 'status-stale');
+    watchUntil = 0;
   } else {
-    el.textContent = 'No actions running';
+    const sync = runs.find(r => r.name === 'Sync SpanishDict Vocabulary' && r.conclusion);
+    if (sync) {
+      const when = new Date(sync.updated_at).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+      lastText = `Nightly sync ${sync.conclusion === 'success' ? 'finished' : sync.conclusion} ${when}` + (sync.conclusion === 'success' ? '' : ' ⚠');
+      if (sync.conclusion !== 'success') el.className = 'updated status-stale';
+    } else {
+      lastText = 'No actions running';
+    }
   }
-  // Keep watching for the first minute, in case a run is just starting
-  if (Date.now() - pageOpened < 60000) actionsTimer = setTimeout(checkActions, 10000);
+  schedule(10000);
 }
-checkActions();
-// Coming back to the page (e.g. switching apps) checks again; hidden pages don't poll
+function schedule(ms) {
+  clearInterval(tickTimer);
+  if (watchUntil && Date.now() < watchUntil && !document.hidden) {
+    nextCheckAt = Date.now() + ms;
+    actionsTimer = setTimeout(checkActions, ms);
+  } else {
+    watchUntil = 0;
+    nextCheckAt = 0;
+    sessionStorage.removeItem(WATCH_KEY);
+  }
+  paint();
+  if (nextCheckAt || running.length) tickTimer = setInterval(paint, 1000);
+}
+function startWatching() {
+  watchUntil = Date.now() + 60000;
+  checkActions();
+}
+// A force refresh asks the reloaded page to watch
+if (sessionStorage.getItem(WATCH_KEY)) startWatching(); else checkActions();
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { clearTimeout(actionsTimer); clearInterval(tickTimer); }
   else checkActions();
@@ -307,6 +324,7 @@ watchForNewVersion(() => {
 });
 
 function hardRefresh() {
+  sessionStorage.setItem(WATCH_KEY, '1');  // the reloaded page watches the Actions status
   navigator.serviceWorker.getRegistrations()
     .then(regs => Promise.all(regs.map(r => r.unregister())))
     .then(() => { location.href = location.pathname + '?v=' + Date.now(); });

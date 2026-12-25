@@ -972,8 +972,10 @@ function showSuggestion() {
   document.getElementById('sg-sibs').innerHTML = sibs.length
     ? '<div class="sg-label">Similar card' + (sibs.length > 1 ? 's' : '') + '</div>' + sibs.map(c =>
         `<div class="sg-sib"><div>${escapeHtml(displayEnglish(c))}  →  <b>${escapeHtml(displaySpanish(c))}</b></div>` +
-        `<div class="sg-sib-sub">subtext now: ${displaySense(c) ? escapeHtml(displaySense(c)) : '<i>none</i>'}</div>` +
-        (pendingFor(c.id) ? `<div class="sg-sib-sub" style="color:#c7a6ff">suggested next: ${escapeHtml(pendingFor(c.id).sense)}</div>` : '') +
+        (pendingFor(c.id)
+          ? `<div class="sg-sib-sub" style="color:#c7a6ff">subtext (suggested, up next): ${escapeHtml(pendingFor(c.id).sense)}</div>` +
+            `<div class="sg-sib-sub" style="opacity:0.6">now: ${displaySense(c) ? escapeHtml(displaySense(c)) : '<i>none</i>'}</div>`
+          : `<div class="sg-sib-sub">subtext: ${displaySense(c) ? escapeHtml(displaySense(c)) : '<i>none</i>'}</div>`) +
         `</div>`).join('')
     : '';
 }

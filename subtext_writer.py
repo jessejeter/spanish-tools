@@ -31,7 +31,7 @@ from analyze_vocab import (
     RATE_LIMIT_DELAY, BudgetExceeded, call_gemini, get_sheets_service, read_sheet, start_budget,
 )
 from apply_analysis_fixes import APPS_SCRIPT_URL, record_parts, split_parts
-from le_check import card_id, read_display_record, write_display_record
+from le_check import SRS_SHEET, card_id, read_display_record, write_display_record
 
 DONE_FILE = Path(__file__).parent / "subtext_done.json"
 MAX_PER_RUN = 40
@@ -125,6 +125,29 @@ def main():
         cards.append({"id": cid, "spanish": e.get("spanish") or r[1].strip(), "english": e.get("english") or r[2].strip(),
                       "sense": e.get("sense") or r[5].strip(), "other": other, "edited": bool(e.get("sense"))})
 
+    # Retired cards aren't similar cards: the learner no longer studies them. A card's
+    # review record is keyed by its Spanish when it owns that key (srs_keys.json), else by id
+    owners_file = Path(__file__).parent / "srs_keys.json"
+    owners = json.loads(owners_file.read_text(encoding="utf-8")) if owners_file.exists() else {}
+    retired_keys = set()
+    for row in read_sheet(service, f"{SRS_SHEET}!A:B"):
+        if len(row) > 1 and row[0] and not row[0].startswith("__"):
+            try:
+                if json.loads(row[1]).get("retired"):
+                    retired_keys.add(row[0])
+            except (ValueError, AttributeError):
+                pass
+    for i in range(1, len(sheet1)):
+        r = sheet1[i] + [""] * 7
+        if r[1].strip():
+            cid = card_id(r[1].strip(), r[2].strip())
+            key = r[1].strip() if owners.get(r[1].strip()) == cid else cid
+            if key in retired_keys:
+                for c in cards:
+                    if c["id"] == cid:
+                        c["retired"] = True
+    live = [c for c in cards if not c.get("retired")]
+
     if not DONE_FILE.exists():
         DONE_FILE.write_text(json.dumps(sorted(c["id"] for c in cards), ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
         print(f"First run: recorded {len(cards)} existing cards; new cards get subtext from now on")
@@ -140,7 +163,7 @@ def main():
     start_budget(service, "subtext writer" + (" (dry run)" if dry_run else ""))
 
     by_head, by_base = defaultdict(list), defaultdict(list)
-    for c in cards:
+    for c in live:
         by_head[head(c["english"])].append(c)
         by_base[base(c["spanish"])].append(c)
     ids = {c["id"]: c for c in cards}
@@ -154,7 +177,7 @@ def main():
                 if s["id"] != c["id"] and s["id"] not in sibs:
                     sibs[s["id"]] = s
         # Other cards whose own guide lists this word
-        for s in cards:
+        for s in live:
             if s["id"] != c["id"] and s["id"] not in sibs and base(c["spanish"]) in other_words(s["other"])[1:]:
                 sibs[s["id"]] = s
         sibs = list(sibs.values())[:8]

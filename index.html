@@ -544,6 +544,7 @@ body {
     <span id="session-stats"></span>
     <div id="model-info" style="font-size:10px;color:var(--text-dim);opacity:0.45;margin-top:2px;"></div>
     <div id="day-timer" style="font-size:10px;color:var(--text-dim);opacity:0.45;"></div>
+    <div id="new-version" style="display:none;margin:6px auto 0;padding:7px 14px;border-radius:16px;font-size:13px;background:rgba(240,192,64,0.15);color:var(--yellow);border:1px solid rgba(240,192,64,0.5);cursor:pointer;width:fit-content;">↻ App updated: tap to reload</div>
     <div id="suggest-banner"></div>
   </div>
 
@@ -2439,6 +2440,14 @@ document.addEventListener('keydown', (e) => {
 // ---- Init ----
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 loadData();
+</script>
+<script src="stale_check.js"></script>
+<script>
+watchForNewVersion(reload => {
+  const el = document.getElementById('new-version');
+  el.style.display = 'block';
+  el.onclick = reload;
+});
 </script>
 </body>
 </html>

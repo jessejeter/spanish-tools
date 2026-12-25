@@ -153,6 +153,7 @@ h1 {
     <p class="updated" id="updated" data-stale-hours="168">Updated …</p>
     <p class="updated" id="model-updated" data-stale-hours="48">Model trained …</p>
     <p class="updated" id="actions-status" style="display:none"></p>
+    <p class="updated status-stale" id="home-new-version" style="display:none;cursor:pointer">↻ App updated: tap to reload</p>
     <a class="refresh" href="notes.html" style="text-decoration:none;">📝 All notes</a>
     <button class="refresh" onclick="hardRefresh()">↺ force refresh</button>
   </div>
@@ -182,6 +183,7 @@ h1 {
 </nav>
 
 <script src="cost_alerts.js"></script>
+<script src="stale_check.js"></script>
 <script>
 showCostAlerts();
 
@@ -203,9 +205,12 @@ fetch('model_version.json?t=' + Date.now(), { cache: 'no-store' })
   .catch(() => {});
 
 // ---- GitHub Actions status ----
-// The repo is public, so its Actions runs can be read without signing in (GitHub allows
-// 60 such requests an hour). Checks once on load and every minute while a run is going.
-const RUNS_URL = 'https://api.github.com/repos/jessejeter/spanish-tools/actions/runs?per_page=15';
+// The repo is public, so its Actions runs can be read without signing in. GitHub allows
+// 60 such requests an hour, but a "nothing changed" answer (304) doesn't count, and
+// cache: 'no-cache' makes the browser ask that way by itself. So: check every 10 s while a
+// run is going and for the first minute after the page opens; the elapsed time ticks
+// every second on the phone, with no requests at all.
+const API = 'https://api.github.com/repos/jessejeter/spanish-tools/actions';
 const ACTION_NAMES = {
   'Sync SpanishDict Vocabulary': 'Nightly sync',
   'pages build and deployment': 'Publishing app update',
@@ -214,30 +219,53 @@ const ACTION_NAMES = {
   'Add to Inbox': 'Adding inbox words',
 };
 const actionName = n => ACTION_NAMES[n] || n;
-const minsAgo = iso => Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-let sawRunning = false, actionsTimer = null;
+const pageOpened = Date.now();
+let sawRunning = false, actionsTimer = null, tickTimer = null, running = [], steps = {};
 
+function elapsed(iso) {
+  const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+function paintRunning() {
+  const el = document.getElementById('actions-status');
+  el.textContent = '⏳ ' + running.map(r => {
+    const step = steps[r.id] ? ` (${steps[r.id]})` : '';
+    return r.status === 'queued' || r.status === 'waiting'
+      ? `${actionName(r.name)} queued ${elapsed(r.created_at)}`
+      : `${actionName(r.name)}${step} running ${elapsed(r.run_started_at || r.created_at)}`;
+  }).join(' · ');
+}
+async function getJSON(url) {
+  const res = await fetch(url, { cache: 'no-cache' });
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
 async function checkActions() {
+  clearTimeout(actionsTimer);
   const el = document.getElementById('actions-status');
   let runs;
-  try {
-    const res = await fetch(RUNS_URL, { cache: 'no-store' });
-    if (!res.ok) return;  // e.g. the hourly limit: just show nothing new
-    runs = (await res.json()).workflow_runs || [];
-  } catch { return; }
-  const running = runs.filter(r => r.status === 'in_progress' || r.status === 'queued' || r.status === 'waiting');
+  try { runs = (await getJSON(`${API}/runs?per_page=15`)).workflow_runs || []; }
+  catch { actionsTimer = setTimeout(checkActions, 60000); return; }  // e.g. the hourly limit
+  running = runs.filter(r => ['in_progress', 'queued', 'waiting'].includes(r.status)).reverse();
   el.style.display = '';
   el.onclick = null;
   el.style.cursor = '';
   el.className = 'updated';
+  clearInterval(tickTimer);
   if (running.length) {
     sawRunning = true;
-    // Oldest first: that's usually the one the others are waiting on
-    const parts = running.reverse().map(r => `${actionName(r.name)} ${r.status === 'queued' ? 'queued' : 'running'} · ${minsAgo(r.run_started_at || r.created_at)} min`);
-    el.textContent = '⏳ ' + parts.join(' · ');
+    // The step a long run is on (e.g. the nightly sync's Pro rewrite)
+    await Promise.all(running.filter(r => r.status === 'in_progress').map(async r => {
+      try {
+        const jobs = (await getJSON(`${API}/runs/${r.id}/jobs`)).jobs || [];
+        const step = jobs.flatMap(j => j.steps || []).find(st => st.status === 'in_progress');
+        steps[r.id] = step && !/^(Set up job|Run actions\/|Post )/.test(step.name) ? step.name : '';
+      } catch {}
+    }));
     el.classList.add('status-ok');
-    clearTimeout(actionsTimer);
-    actionsTimer = setTimeout(checkActions, 60000);
+    paintRunning();
+    tickTimer = setInterval(paintRunning, 1000);
+    actionsTimer = setTimeout(checkActions, 10000);
     return;
   }
   if (sawRunning) {
@@ -255,10 +283,28 @@ async function checkActions() {
   } else {
     el.textContent = 'No actions running';
   }
+  // Keep watching for the first minute, in case a run is just starting
+  if (Date.now() - pageOpened < 60000) actionsTimer = setTimeout(checkActions, 10000);
 }
 checkActions();
-// Coming back to the page (e.g. switching apps) checks again
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkActions(); });
+// Coming back to the page (e.g. switching apps) checks again; hidden pages don't poll
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { clearTimeout(actionsTimer); clearInterval(tickTimer); }
+  else checkActions();
+});
+
+// Tiles open the newest version of each page: the link changes with every deploy, so a
+// saved copy of an older one can't be used
+fetch('index.html?stale-check=' + Date.now(), { method: 'HEAD', cache: 'no-store' })
+  .then(res => {
+    const v = new Date(res.headers.get('last-modified') || 0).getTime();
+    if (v) for (const a of document.querySelectorAll('nav.grid a, a[href="notes.html"]')) a.href = a.getAttribute('href').split('?')[0] + '?v=' + v;
+  }).catch(() => {});
+watchForNewVersion(() => {
+  const el = document.getElementById('home-new-version');
+  el.style.display = '';
+  el.onclick = hardRefresh;
+});
 
 function hardRefresh() {
   navigator.serviceWorker.getRegistrations()

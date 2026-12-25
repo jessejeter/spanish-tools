@@ -379,6 +379,7 @@ body {
 .sg-old { font-size: 14px; color: var(--text-dim); text-decoration: line-through; }
 .sg-reason { font-size: 12px; color: var(--text-dim); line-height: 1.45; margin-top: 8px; }
 .sg-sib { font-size: 13px; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.04); margin-top: 4px; }
+.sg-sib-sub { font-size: 12px; color: var(--text-dim); margin-top: 3px; }
 #sg-new { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(168,120,255,0.55); background: var(--bg); color: var(--text); font-size: 16px; }
 
 /* Edit-display dialog */
@@ -543,7 +544,7 @@ body {
     <span id="session-stats"></span>
     <div id="model-info" style="font-size:10px;color:var(--text-dim);opacity:0.45;margin-top:2px;"></div>
     <div id="day-timer" style="font-size:10px;color:var(--text-dim);opacity:0.45;"></div>
-    <div id="suggest-banner" onclick="openSuggestions()"></div>
+    <div id="suggest-banner"></div>
   </div>
 
   <div class="card-container" id="card-container">
@@ -615,6 +616,7 @@ body {
     <input id="sg-new" autocomplete="off" autocapitalize="off" spellcheck="true">
     <div class="sg-reason" id="sg-reason"></div>
     <div id="sg-sibs"></div>
+    <button id="sg-undo" onclick="undoSuggestion()" style="display:none;margin-top:12px;background:none;border:none;color:#c7a6ff;font-size:13px;cursor:pointer;padding:4px 0;"></button>
     <div class="edit-actions">
       <button onclick="decideSuggestion('later')">Later</button>
       <button onclick="decideSuggestion('dismissed')">Dismiss</button>
@@ -856,6 +858,8 @@ function showAnalysisUpdate(card, srsData) {
 const SUGGEST_SYNC_KEY = '__suggest__';
 const SUGGEST_KEY = 'spanish-flashcards-suggestions';
 let suggestPartCount = 1, suggestQueue = [], suggestShown = false;
+// This session's decisions, newest last: { x, prevEdit, editT }
+const suggestUndo = [];
 function isSuggestKey(k) { return k === SUGGEST_SYNC_KEY || String(k).startsWith(SUGGEST_SYNC_KEY + ':'); }
 function getSuggestions() {
   try { return JSON.parse(localStorage.getItem(SUGGEST_KEY)) || []; } catch { return []; }
@@ -873,7 +877,8 @@ function absorbSuggestions(remote) {
   for (const x of getSuggestions()) {
     const have = byK.get(sgKey(x));
     if (!have) { byK.set(sgKey(x), x); localNewer = true; }
-    else if (x.decided && !have.decided) { byK.set(sgKey(x), { ...have, decided: x.decided, dt: x.dt, final: x.final }); localNewer = true; }
+    // The later decision wins (an undo is a decision too: decided: null, with its time)
+    else if ((x.dt || 0) > (have.dt || 0)) { byK.set(sgKey(x), { ...have, decided: x.decided ?? null, dt: x.dt, final: x.final }); localNewer = true; }
   }
   saveSuggestions([...byK.values()]);
   return localNewer;
@@ -902,8 +907,11 @@ function refreshSuggestBanner(autoOpen) {
   const n = pendingSuggestions().length;
   const b = document.getElementById('suggest-banner');
   if (!b) return;
-  b.style.display = n ? 'inline-block' : 'none';
-  b.textContent = `✦ ${n} suggested subtext change${n === 1 ? '' : 's'}: review`;
+  const undo = suggestUndo.length;
+  b.style.display = n || undo ? 'inline-block' : 'none';
+  b.textContent = n ? `✦ ${n} suggested subtext change${n === 1 ? '' : 's'}: review`
+                    : '↶ Undo last subtext decision';
+  b.onclick = n ? openSuggestions : undoSuggestion;
   if (n && autoOpen && !suggestShown) { suggestShown = true; openSuggestions(); }
 }
 function openSuggestions() {
@@ -921,6 +929,10 @@ function cardById(id) { return allCards.find(c => c.id === id); }
 function showSuggestion() {
   const x = suggestQueue[0], card = cardById(x.id);
   document.getElementById('sg-count').textContent = `(${suggestQueue.length} left)`;
+  const last = suggestUndo[suggestUndo.length - 1];
+  const ub = document.getElementById('sg-undo');
+  ub.style.display = last ? 'block' : 'none';
+  if (last) ub.textContent = `↶ Undo ${last.editT ? 'accept' : 'dismiss'}: ${displaySpanish(cardById(last.x.id))}`;
   document.getElementById('sg-card').textContent = `${displayEnglish(card)}  →  ${displaySpanish(card)}`;
   document.getElementById('sg-old').textContent = displaySense(card) || '(none)';
   document.getElementById('sg-new').value = x.sense || '';
@@ -928,10 +940,41 @@ function showSuggestion() {
   const srsNow = getSRS();
   const sibs = (x.siblings || []).map(cardById).filter(c => c && !srsNow[c.key]?.retired);
   document.getElementById('sg-sibs').innerHTML = sibs.length
-    ? '<div class="sg-label">Similar card' + (sibs.length > 1 ? 's' : '') + '</div>' + sibs.map(c =>
-        `<div class="sg-sib">${escapeHtml(displayEnglish(c))}${displaySense(c) ? ' <span style="color:var(--text-dim)">(' + escapeHtml(displaySense(c)) + ')</span>' : ''} → ${escapeHtml(displaySpanish(c))}</div>`).join('')
+    ? '<div class="sg-label">Similar card' + (sibs.length > 1 ? 's' : '') + ' (what each one shows now)</div>' + sibs.map(c =>
+        `<div class="sg-sib"><div>${escapeHtml(displayEnglish(c))}  →  <b>${escapeHtml(displaySpanish(c))}</b></div>` +
+        `<div class="sg-sib-sub">subtext: ${displaySense(c) ? escapeHtml(displaySense(c)) : '<i>none</i>'}</div></div>`).join('')
     : '';
 }
+// Undo this session's last accept or dismiss: put the card's subtext back (the change
+// is re-tagged "fmt", so it no longer counts for the model) and show the suggestion again.
+function undoSuggestion() {
+  const u = suggestUndo.pop();
+  if (!u) return;
+  if (u.editT) {
+    const edits = getDisplayEdits();
+    const cur = edits[u.x.id];
+    const base = u.prevEdit || { spanish: '', english: '', sense: '' };
+    const now = Date.now();
+    edits[u.x.id] = { ...base, ...(cur?.pos ? { pos: cur.pos } : {}), t: now,
+      h: editHistory(cur).map(h => h[0] === u.editT ? [h[0], 'fmt'] : h) };
+    saveDisplayEdits(edits);
+    pushDisplayEdits();
+    const card = cardById(u.x.id);
+    if (currentCard?.id === u.x.id) refreshCardText(currentCard);
+    showToast(`Undone: ${displaySpanish(card)} is back to "${displaySense(card) || 'no subtext'}"`);
+  } else {
+    showToast('Undone: the suggestion is back in the queue');
+  }
+  const list = getSuggestions();
+  const it = list.find(y => sgKey(y) === sgKey(u.x));
+  if (it) { it.decided = null; it.dt = Date.now(); delete it.final; }
+  saveSuggestions(list);
+  pushSuggestions();
+  suggestQueue = [it || u.x, ...suggestQueue.filter(y => sgKey(y) !== sgKey(u.x))];
+  showSuggestion();
+  document.getElementById('suggest-modal').classList.add('visible');
+}
+
 // Set a card's note from outside the edit dialog, keeping its other edits
 function setCardNote(card, sense, kind) {
   const edits = getDisplayEdits();
@@ -944,8 +987,12 @@ function decideSuggestion(decision) {
   const x = suggestQueue.shift();
   if (decision !== 'later') {
     const final = document.getElementById('sg-new').value.trim();
+    const prev = getDisplayEdits()[x.id];
+    const undo = { x, prevEdit: prev ? JSON.parse(JSON.stringify(prev)) : null, editT: null };
+    suggestUndo.push(undo);
     if (decision === 'accepted' && final) {
       setCardNote(cardById(x.id), final, x.counts === false ? 'fmt' : 'app');
+      undo.editT = getDisplayEdits()[x.id].t;
       pushDisplayEdits();
       if (currentCard?.id === x.id) refreshCardText(currentCard);
     }
@@ -1202,11 +1249,13 @@ function editHistory(e) {
 
 // One entry per edit time. If two copies disagree on the source, "auto" wins: the app
 // only ever records its own edits as "app", but an untagged older copy defaults to "app".
+// "fmt" beats "app": an accepted subtext suggestion that was undone becomes a no-change.
+const SOURCE_RANK = { app: 0, fmt: 1, auto: 2 };
 function mergeHistory(a, b) {
   const byT = new Map();
   for (const x of [...a, ...b]) {
     const have = byT.get(x[0]);
-    if (!have || (have[1] !== 'auto' && x[1] === 'auto')) byT.set(x[0], x);
+    if (!have || (SOURCE_RANK[x[1]] ?? 0) > (SOURCE_RANK[have[1]] ?? 0)) byT.set(x[0], x);
   }
   return [...byT.values()].sort((p, q) => p[0] - q[0]);
 }

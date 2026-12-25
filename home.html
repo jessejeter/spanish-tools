@@ -238,7 +238,7 @@ function paint() {
         : `${actionName(r.name)}${step} running ${elapsed(r.run_started_at || r.created_at)}`;
     }).join(' · ');
   }
-  if (nextCheckAt) text += ` · next check ${Math.max(0, Math.ceil((nextCheckAt - Date.now()) / 1000))}s`;
+  if (nextCheckAt) text += ` · next check ${Math.max(0, Math.ceil((nextCheckAt - Date.now()) / 1000))}s · tap to stop`;
   else if (!sawRunning || running.length) text += ' · tap to watch';
   el.textContent = text;
 }
@@ -257,7 +257,7 @@ async function checkActions() {
   running = runs.filter(r => ['in_progress', 'queued', 'waiting'].includes(r.status)).reverse();
   el.style.display = '';
   el.style.cursor = 'pointer';
-  el.onclick = startWatching;
+  el.onclick = toggleWatching;
   el.className = 'updated status-ok';
   if (running.length) {
     sawRunning = true;
@@ -302,6 +302,15 @@ function schedule(ms) {
 function startWatching() {
   watchUntil = Date.now() + 60000;
   checkActions();
+}
+function stopWatching() {
+  watchUntil = 0;
+  clearTimeout(actionsTimer);
+  sessionStorage.removeItem(WATCH_KEY);
+  schedule(0);  // clears the countdown and repaints; the elapsed time keeps ticking
+}
+function toggleWatching() {
+  if (watchUntil) stopWatching(); else startWatching();
 }
 // A force refresh asks the reloaded page to watch
 if (sessionStorage.getItem(WATCH_KEY)) startWatching(); else checkActions();

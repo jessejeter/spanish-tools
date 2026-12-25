@@ -752,9 +752,18 @@ def make_other_translations_prompt(spanish, english, sense='', trans_ctx=''):
         f'it clarifies which sense of "{english}" we mean, not a second anchor. '
         f'"{english}" is the core concept.'
     ) if sense_str else ''
+    # A region or register tag in the card's subtext ("(Mexico, colloquial)", "(Spain)",
+    # "(general)", "esp. ...") describes the card's word; it is not a place to rate within
+    tags = (
+        " If that info includes a region or register tag such as \"(Mexico)\", \"(Spain)\", "
+        "\"(Southern Cone)\", \"(informal)\", \"(general)\" or \"esp. ...\", it describes "
+        f"\"{spanish}\" itself, not where the learner is: rate every entry for Spanish in "
+        "general and say where each one is used. If \"" + spanish + "\" is regional, always "
+        "include the widely used general word as a synonym."
+    ) if sense_str else ''
 
     return (
-        f"A Spanish learner wants to express \"{english}\" in Spanish.{clarification} "
+        f"A Spanish learner wants to express \"{english}\" in Spanish.{clarification}{tags} "
         f"Produce a short translation guide covering \"{spanish}\" and its closest synonyms.\n\n"
         f"Always include \"{spanish}\" as the first entry. Then add 1 to 2 synonyms if "
         f"meaningful ones exist — skip this if there are none. A synonym must pass the "

@@ -884,7 +884,17 @@ function absorbSuggestions(remote) {
   saveSuggestions([...byK.values()]);
   return localNewer;
 }
-function pushSuggestions() {
+// The push replaces the whole remote list, so first take in remote changes made since
+// this page synced (new suggestions, rewordings from Claude): remote wording wins for
+// undecided ones, and the later decision wins.
+async function pushSuggestions() {
+  if (!remoteEnabled()) return;
+  try {
+    const res = await fetchWithTimeout(APPS_SCRIPT_URL);
+    if (res.ok) absorbSuggestions(await res.json());
+  } catch (e) {
+    console.warn('Suggestions fetch before push failed:', e);
+  }
   const parts = [];
   let cur = [], size = 0;
   for (const r of getSuggestions()) {

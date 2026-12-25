@@ -129,7 +129,9 @@ def main():
         s2 = (sheet2[i] if i < len(sheet2) else []) + [""] * 5
         other = s2[4] if s2[0].lower().startswith(r[1].strip().lower()) else ""
         cards.append({"id": cid, "spanish": e.get("spanish") or r[1].strip(), "english": e.get("english") or r[2].strip(),
-                      "sense": e.get("sense") or r[5].strip(), "other": other, "edited": bool(e.get("sense"))})
+                      "sense": e.get("sense") or r[5].strip(), "other": other, "edited": bool(e.get("sense")),
+                      # Inbox cards have no SpanishDict popularity (col E): their sense is the learner's own
+                      "own_sense": not r[4].strip() and bool(r[5].strip())})
 
     # Retired cards aren't similar cards: the learner no longer studies them. A card's
     # review record is keyed by its Spanish when it owns that key (srs_keys.json), else by id
@@ -197,6 +199,8 @@ def main():
             print(f"  {c['id']}: failed ({ex})")
             continue
         sub = english_only((out.get("subtext") or "").strip())
+        if c["own_sense"]:
+            sub = ""  # written by the learner in their Inbox note: keep it (siblings still get suggestions)
         print(f"  {c['spanish']} = {c['english']}: {c['sense']!r} -> {sub!r}  ({len(sibs)} similar)")
         if sub and sub.lower() != (c["sense"] or "").lower():
             new_subtexts[c["id"]] = sub

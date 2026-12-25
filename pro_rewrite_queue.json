@@ -1,5 +1,15 @@
 [
  {
+  "id": "derribar: to overthrow",
+  "spanish": "derribar",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Card changed from \"to overthrow\" to \"to knock down\" (derrocar is the overthrow word); both halves rewritten to match."
+ },
+ {
   "id": "unidad: unit",
   "spanish": "unidad",
   "row": 0,

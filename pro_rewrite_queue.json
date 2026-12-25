@@ -1,5 +1,15 @@
 [
  {
+  "id": "cacho: horn",
+  "spanish": "cacho",
+  "row": 0,
+  "parts": [
+   "other",
+   "analysis"
+  ],
+  "summary": "Rewritten again so the back agrees with itself: Other Translations still called cacho a \"piece of horn\" after the analysis was fixed; both now use the current subtext."
+ },
+ {
   "id": "desmayarse: to faint",
   "spanish": "desmayarse",
   "row": 1891,

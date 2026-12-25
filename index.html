@@ -925,7 +925,8 @@ function showSuggestion() {
   document.getElementById('sg-old').textContent = displaySense(card) || '(none)';
   document.getElementById('sg-new').value = x.sense || '';
   document.getElementById('sg-reason').textContent = x.reason || '';
-  const sibs = (x.siblings || []).map(cardById).filter(Boolean);
+  const srsNow = getSRS();
+  const sibs = (x.siblings || []).map(cardById).filter(c => c && !srsNow[c.key]?.retired);
   document.getElementById('sg-sibs').innerHTML = sibs.length
     ? '<div class="sg-label">Similar card' + (sibs.length > 1 ? 's' : '') + '</div>' + sibs.map(c =>
         `<div class="sg-sib">${escapeHtml(displayEnglish(c))}${displaySense(c) ? ' <span style="color:var(--text-dim)">(' + escapeHtml(displaySense(c)) + ')</span>' : ''} → ${escapeHtml(displaySpanish(c))}</div>`).join('')

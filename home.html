@@ -152,6 +152,7 @@ h1 {
   <div class="status">
     <p class="updated" id="updated" data-stale-hours="168">Updated …</p>
     <p class="updated" id="model-updated" data-stale-hours="48">Model trained …</p>
+    <p class="updated" id="actions-status" style="display:none"></p>
     <a class="refresh" href="notes.html" style="text-decoration:none;">📝 All notes</a>
     <button class="refresh" onclick="hardRefresh()">↺ force refresh</button>
   </div>
@@ -200,6 +201,64 @@ fetch('model_version.json?t=' + Date.now(), { cache: 'no-store' })
   .then(r => r.json())
   .then(d => showTimestamp(document.getElementById('model-updated'), 'Model trained ' + d.model_trained, d.model_trained_iso))
   .catch(() => {});
+
+// ---- GitHub Actions status ----
+// The repo is public, so its Actions runs can be read without signing in (GitHub allows
+// 60 such requests an hour). Checks once on load and every minute while a run is going.
+const RUNS_URL = 'https://api.github.com/repos/jessejeter/spanish-tools/actions/runs?per_page=15';
+const ACTION_NAMES = {
+  'Sync SpanishDict Vocabulary': 'Nightly sync',
+  'pages build and deployment': 'Publishing app update',
+  'Update version.json': 'Stamping new version',
+  'Retrain SRS Model': 'Retraining model',
+  'Add to Inbox': 'Adding inbox words',
+};
+const actionName = n => ACTION_NAMES[n] || n;
+const minsAgo = iso => Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+let sawRunning = false, actionsTimer = null;
+
+async function checkActions() {
+  const el = document.getElementById('actions-status');
+  let runs;
+  try {
+    const res = await fetch(RUNS_URL, { cache: 'no-store' });
+    if (!res.ok) return;  // e.g. the hourly limit: just show nothing new
+    runs = (await res.json()).workflow_runs || [];
+  } catch { return; }
+  const running = runs.filter(r => r.status === 'in_progress' || r.status === 'queued' || r.status === 'waiting');
+  el.style.display = '';
+  el.onclick = null;
+  el.style.cursor = '';
+  el.className = 'updated';
+  if (running.length) {
+    sawRunning = true;
+    // Oldest first: that's usually the one the others are waiting on
+    const parts = running.reverse().map(r => `${actionName(r.name)} ${r.status === 'queued' ? 'queued' : 'running'} · ${minsAgo(r.run_started_at || r.created_at)} min`);
+    el.textContent = '⏳ ' + parts.join(' · ');
+    el.classList.add('status-ok');
+    clearTimeout(actionsTimer);
+    actionsTimer = setTimeout(checkActions, 60000);
+    return;
+  }
+  if (sawRunning) {
+    el.textContent = '✓ Update finished: tap to reload';
+    el.classList.add('status-ok');
+    el.style.cursor = 'pointer';
+    el.onclick = hardRefresh;
+    return;
+  }
+  const sync = runs.find(r => r.name === 'Sync SpanishDict Vocabulary' && r.conclusion);
+  if (sync) {
+    const when = new Date(sync.updated_at).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    el.textContent = `Nightly sync ${sync.conclusion === 'success' ? 'finished' : sync.conclusion} ${when}` + (sync.conclusion === 'success' ? '' : ' ⚠');
+    el.classList.add(sync.conclusion === 'success' ? 'status-ok' : 'status-stale');
+  } else {
+    el.textContent = 'No actions running';
+  }
+}
+checkActions();
+// Coming back to the page (e.g. switching apps) checks again
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkActions(); });
 
 function hardRefresh() {
   navigator.serviceWorker.getRegistrations()

@@ -10,6 +10,16 @@
   "summary": "Card changed from \"to overthrow\" to \"to knock down\" (derrocar is the overthrow word); both halves rewritten to match."
  },
  {
+  "id": "umbral: threshold",
+  "spanish": "umbral",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Rewritten to cover the figurative threshold too (pain threshold, poverty line), not just the doorway; subtext is now \"literal or figurative, as in English\"."
+ },
+ {
   "id": "unidad: unit",
   "spanish": "unidad",
   "row": 0,

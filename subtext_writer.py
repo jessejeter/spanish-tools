@@ -89,7 +89,9 @@ Write the new card's subtext in the learner's style:
   specialty starts with "esp." and says where it's the natural pick, e.g. acabarse
   "(general) run out, come to an end" vs agotarse "esp. stock, supplies: sell out, be
   depleted"; roto "(general)" vs quebrado "esp. bones, (Latin America)". At most one
-  "(general)" per group. Never write "(default)".
+  "(general)" per group. Never write "(default)". If a word is strictly limited to one
+  use (not just especially), say so plainly instead of "esp.", e.g. dar de baja
+  "only subscriptions, services, memberships".
 - No literal meanings, etymology or explanations: only what helps pick the right word.
 - One meaning only: it clarifies the card's meaning, never adds another. No "(also) ...",
   no second sense after ";" or "or".

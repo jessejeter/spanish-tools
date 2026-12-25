@@ -91,7 +91,8 @@ def main(preview=None):
         if preview is not None:
             if spanish.lower() not in preview:
                 continue
-        elif not e or not (e.get("spanish") or e.get("english")) or done.get(cid) in (e.get("t"), last_real_edit(e)):
+        # Any change to what the card shows counts, the subtext alone included
+        elif not e or not (e.get("spanish") or e.get("english") or e.get("sense")) or done.get(cid) in (e.get("t"), last_real_edit(e)):
             continue
         e = e or {}
         # Sheet2 row i+1 pairs with Sheet1 row i+1; its col A label starts with the word

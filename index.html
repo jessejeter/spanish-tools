@@ -777,12 +777,14 @@ function cardEdits(key) {
   return _editTimes[key] || [];
 }
 
-// [any edit, an edit made outside the app] after `sinceIso` and at or before `untilMs`
+// [any edit, an edit made outside the app, an accepted subtext suggestion] after
+// `sinceIso` and at or before `untilMs`: the model's "changed since last review" inputs
 function changesSince(key, sinceIso, untilMs = Infinity) {
   const from = new Date(sinceIso).getTime();
   // "fmt" edits only reformat the card (e.g. adding "(algo)"): they don't count as changes
   const hits = cardEdits(key).filter(([t, src]) => t > from && t <= untilMs && src !== 'fmt');
-  return [hits.length ? 1 : 0, hits.some(([, src]) => src === 'auto') ? 1 : 0];
+  return [hits.length ? 1 : 0, hits.some(([, src]) => src === 'auto') ? 1 : 0,
+          hits.some(([, src]) => src === 'sugg') ? 1 : 0];
 }
 
 // The edit record is split over several sync rows ("__display__", "__display__:2", ...):
@@ -1048,7 +1050,7 @@ function decideSuggestion(decision) {
     const undo = { x, prevEdit: prev ? JSON.parse(JSON.stringify(prev)) : null, editT: null };
     suggestUndo.push(undo);
     if (decision === 'accepted' && final) {
-      setCardNote(cardById(x.id), final, x.counts === false ? 'fmt' : 'app');
+      setCardNote(cardById(x.id), final, x.counts === false ? 'fmt' : 'sugg');
       undo.editT = getDisplayEdits()[x.id].t;
       pushDisplayEdits();
       if (currentCard?.id === x.id) refreshCardText(currentCard);
@@ -1296,8 +1298,9 @@ function mergeDisplayEdits(remoteReviews) {
   if (absorbRemoteDisplayEdits(remoteReviews)) pushDisplayEdits();
 }
 
-// Each edit keeps its history: h = [[time (ms), "app" | "auto" | "fmt"], ...]. "app" is an
-// edit made with the ✎ button; "auto" one made outside the app (the nightly check, Claude);
+// Each edit keeps its history: h = [[time (ms), "app" | "auto" | "fmt" | "sugg"], ...]. "app"
+// is an edit made with the ✎ button; "sugg" an accepted subtext suggestion; "auto" one made
+// outside the app (the nightly check, Claude);
 // "fmt" a format-only edit made outside the app (e.g. adding "(algo)"), which counts as no change.
 function editHistory(e) {
   if (Array.isArray(e?.h)) return e.h.filter(x => Array.isArray(x) && x[0]);
@@ -1306,8 +1309,9 @@ function editHistory(e) {
 
 // One entry per edit time. If two copies disagree on the source, "auto" wins: the app
 // only ever records its own edits as "app", but an untagged older copy defaults to "app".
-// "fmt" beats "app": an accepted subtext suggestion that was undone becomes a no-change.
-const SOURCE_RANK = { app: 0, fmt: 1, auto: 2 };
+// "sugg" (an accepted subtext suggestion) beats "app": older copies tagged it "app".
+// "fmt" beats both: an accepted suggestion that was undone becomes a no-change.
+const SOURCE_RANK = { app: 0, sugg: 1, fmt: 2, auto: 3 };
 function mergeHistory(a, b) {
   const byT = new Map();
   for (const x of [...a, ...b]) {

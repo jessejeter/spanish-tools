@@ -84,13 +84,16 @@ def fetch_srs(url: str, retries: int = 3, timeout: int = 60) -> dict:
 #                                        the previous review (a card being relearned)
 #   7: changed_outside_app             — 1 if one of those edits was made outside the
 #                                        app (nightly check, Claude), not by the learner
+#   8: changed_by_accepted_suggestion  — 1 if one of those edits was a subtext suggestion
+#                                        the learner accepted in the app (often a sibling
+#                                        card's clarification, which may barely affect recall)
 # ---------------------------------------------------------------------------
 
-N_FEATURES = 8
+N_FEATURES = 9
 
 
 def card_edit_times(all_srs: dict) -> dict:
-    """{srs key: [(edit time (ms), "app" | "auto"), ...]} from the app's display edits
+    """{srs key: [(edit time (ms), "app" | "auto" | "sugg"), ...]} from the app's display edits
     (the __display__ record; each entry's "h" history, else its latest edit as "app").
     Edits are stored per card id ("spanish: english"); the meaning that owns a legacy
     Spanish-only review record (srs_keys.json) is keyed by its Spanish word."""
@@ -99,6 +102,14 @@ def card_edit_times(all_srs: dict) -> dict:
     except (OSError, ValueError):
         owners = {}
     key_for_id = {card_id: spanish for spanish, card_id in owners.items()}
+    # Accepted subtext suggestions ("__suggest__" rows): their edit is the one made within a
+    # few seconds before the decision. Older app copies tagged those edits "app".
+    accepted = {}
+    for k, v in all_srs.items():
+        if k == "__suggest__" or k.startswith("__suggest__:"):
+            for s in (v or {}).get("reviews") or []:
+                if isinstance(s, dict) and s.get("decided") == "accepted" and s.get("counts") is not False and s.get("dt"):
+                    accepted.setdefault(s.get("id"), []).append(int(s["dt"]))
     edits = {}
     # The edit record may be split over several rows ("__display__", "__display__:2", ...)
     parts = [v for k, v in all_srs.items() if k == "__display__" or k.startswith("__display__:")]
@@ -111,13 +122,16 @@ def card_edit_times(all_srs: dict) -> dict:
             if not (isinstance(h, list) and h and h[0]):
                 continue
             src = h[1] if len(h) > 1 else "app"
+            if src == "app" and any(0 <= dt - int(h[0]) <= 5000 for dt in accepted.get(e["id"], [])):
+                src = "sugg"
             if src == "fmt":  # format-only edit (e.g. adding "(algo)"): not a change to the card
                 continue
             same = [i for i, (t, _) in enumerate(out) if t == int(h[0])]
+            rank = {"app": 0, "sugg": 1, "auto": 3}  # copies disagree: see index.html mergeHistory
             if not same:
                 out.append((int(h[0]), src))
-            elif src == "auto":  # copies disagree: "auto" wins (see index.html mergeHistory)
-                out[same[0]] = (int(h[0]), "auto")
+            elif rank.get(src, 0) > rank.get(out[same[0]][1], 0):
+                out[same[0]] = (int(h[0]), src)
     return edits
 
 
@@ -125,7 +139,8 @@ REVIEW_TZ = ZoneInfo("America/New_York")  # review dates are the phone's local t
 
 
 def changed_between(edit_times: list, start: datetime, end: datetime) -> list:
-    """[any edit, an edit made outside the app] after start and at or before end, as
+    """[any edit, an edit made outside the app, an accepted subtext suggestion] after start
+    and at or before end, as
     0/1. Edit times are UTC ms; review dates without an offset are read as Eastern."""
     if start.tzinfo is None:
         start = start.replace(tzinfo=REVIEW_TZ)
@@ -133,7 +148,7 @@ def changed_between(edit_times: list, start: datetime, end: datetime) -> list:
         end = end.replace(tzinfo=REVIEW_TZ)
     s, e = start.timestamp() * 1000, end.timestamp() * 1000
     hits = [src for t, src in edit_times if s < t <= e]
-    return [1.0 if hits else 0.0, 1.0 if "auto" in hits else 0.0]
+    return [1.0 if hits else 0.0, 1.0 if "auto" in hits else 0.0, 1.0 if "sugg" in hits else 0.0]
 
 
 def build_dataset(srs: dict, edits: dict | None = None) -> list[tuple[list[float], int]]:
@@ -233,6 +248,7 @@ def train(rows: list, name: str) -> dict:
             "log1p_days_since_first",
             "changed_since_last_review",
             "changed_outside_app",
+            "changed_by_accepted_suggestion",
         ],
         # Top level holds the first member so older cached pages still work;
         # current pages average everything in "ensemble".

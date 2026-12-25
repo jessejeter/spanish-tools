@@ -951,6 +951,10 @@ function closeSuggestions() {
   refreshSuggestBanner(false);
 }
 function escapeHtml(t) { return String(t ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]); }
+// The pending suggestion for a card, other than the one on screen
+function pendingFor(id) {
+  return suggestQueue.slice(1).find(y => y.id === id) || pendingSuggestions().find(y => y.id === id && y !== suggestQueue[0]);
+}
 function cardById(id) { return allCards.find(c => c.id === id); }
 function showSuggestion() {
   const x = suggestQueue[0], card = cardById(x.id);
@@ -966,9 +970,11 @@ function showSuggestion() {
   const srsNow = getSRS();
   const sibs = (x.siblings || []).map(cardById).filter(c => c && !srsNow[c.key]?.retired);
   document.getElementById('sg-sibs').innerHTML = sibs.length
-    ? '<div class="sg-label">Similar card' + (sibs.length > 1 ? 's' : '') + ' (what each one shows now)</div>' + sibs.map(c =>
+    ? '<div class="sg-label">Similar card' + (sibs.length > 1 ? 's' : '') + '</div>' + sibs.map(c =>
         `<div class="sg-sib"><div>${escapeHtml(displayEnglish(c))}  →  <b>${escapeHtml(displaySpanish(c))}</b></div>` +
-        `<div class="sg-sib-sub">subtext: ${displaySense(c) ? escapeHtml(displaySense(c)) : '<i>none</i>'}</div></div>`).join('')
+        `<div class="sg-sib-sub">subtext now: ${displaySense(c) ? escapeHtml(displaySense(c)) : '<i>none</i>'}</div>` +
+        (pendingFor(c.id) ? `<div class="sg-sib-sub" style="color:#c7a6ff">suggested next: ${escapeHtml(pendingFor(c.id).sense)}</div>` : '') +
+        `</div>`).join('')
     : '';
 }
 // Undo this session's last accept or dismiss: put the card's subtext back (the change

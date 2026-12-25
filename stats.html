@@ -477,7 +477,8 @@ function buildEditTimes(cards, srs) {
     for (const x of hist(e)) {
       if (!Array.isArray(x) || !x[0]) continue;
       const have = byT.get(x[0]);
-      if (!have || (have[1] !== 'auto' && x[1] === 'auto')) byT.set(x[0], x);  // "auto" wins
+      const rank = { app: 0, sugg: 1, fmt: 2, auto: 3 };  // same as index.html mergeHistory
+      if (!have || (rank[x[1]] ?? 0) > (rank[have[1]] ?? 0)) byT.set(x[0], x);
     }
     edits[id] = [...byT.values()];
   };
@@ -508,9 +509,10 @@ function getPRecallAt(data, refTime, key = null) {
     const from = new Date(lastReview).getTime();
     const hits = (key && editsByKey[key] || []).filter(([t, src]) => t > from && t <= refTime && src !== 'fmt');
     const changed = hits.length ? 1 : 0, changedAuto = hits.some(([, src]) => src === 'auto') ? 1 : 0;
+    const changedSugg = hits.some(([, src]) => src === 'sugg') ? 1 : 0;
     return nnForward([
       Math.log1p(daysSinceLast), n_correct, n_wrong, accuracy,
-      Math.log1p(reviews.length), Math.log1p(daysSinceFirst), changed, changedAuto,
+      Math.log1p(reviews.length), Math.log1p(daysSinceFirst), changed, changedAuto, changedSugg,
     ], srsModel);
   }
 

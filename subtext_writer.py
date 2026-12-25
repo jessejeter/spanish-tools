@@ -84,13 +84,17 @@ Write the new card's subtext in the learner's style:
 - Add a region or register tag in parentheses only when it matters, e.g. "(Spain)",
   "(Latin America)", "(Southern Cone)", "(formal)", "(informal)", "(vulgar)". Don't
   single out Mexico unless the word really is mainly Mexican.
-- "(default)" when this is clearly the go-to word among the similar cards; at most one
-  of them should be the default.
+- General vs specialized: when one of the similar words is the broad, catch-all one you
+  can use almost anywhere, its subtext starts with "(general)"; a word with a narrower
+  specialty starts with "esp." and says where it's the natural pick, e.g. acabarse
+  "(general) run out, come to an end" vs agotarse "esp. stock, supplies: sell out, be
+  depleted"; roto "(general)" vs quebrado "esp. bones, (Latin America)". At most one
+  "(general)" per group. Never write "(default)".
 - No literal meanings, etymology or explanations: only what helps pick the right word.
 - One meaning only: it clarifies the card's meaning, never adds another. No "(also) ...",
   no second sense after ";" or "or".
 - Empty string if the English is already unambiguous and there are no similar cards.
-Examples of the learner's own subtexts: "cut into chunks, or an excerpt" vs "broken,
+Examples of subtexts the learner liked: "cut into chunks, or an excerpt" vs "broken,
 torn, or just a bit of"; "about how hard it hits: evidence, arguments, blows" vs "about
 how absolute it is: refusals, denials"; "(formal) lack, deficiency, or shortage";
 "(Southern Cone)"; "bathroom" vs "kitchen".

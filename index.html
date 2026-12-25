@@ -980,7 +980,12 @@ function showSuggestion() {
   document.getElementById('sg-card').textContent = `${displayEnglish(card)}  →  ${displaySpanish(card)}`;
   document.getElementById('sg-old').textContent = displaySense(card) || '(none)';
   document.getElementById('sg-new').value = x.sense || '';
-  document.getElementById('sg-reason').textContent = x.reason || '';
+  // Without similar cards, the suggestion only adds a region/register tag or clearer
+  // wording; words named in its reason are what other places say, not cards in the deck
+  const solo = !(x.siblings || []).length;
+  document.getElementById('sg-reason').textContent = solo
+    ? `No similar card: this only clarifies the subtext (region, register or wording). ${x.reason ? 'Note: ' + x.reason : ''}`
+    : (x.reason || '');
   const srsNow = getSRS();
   const sibs = (x.siblings || []).map(cardById).filter(c => c && !srsNow[c.key]?.retired);
   document.getElementById('sg-sibs').innerHTML = sibs.length

@@ -1,5 +1,25 @@
 [
  {
+  "id": "trazar: to draw",
+  "spanish": "trazar",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Card changed to \"to map out (something)\": a line, a route, a plan (drawing a picture is dibujar). Both halves rewritten to match."
+ },
+ {
+  "id": "gestor: agent",
+  "spanish": "gestor",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Card changed to \"paperwork agent\": handles your taxes, permits, forms (esp. Spain); \"agent\" in general is agente. Both halves rewritten to match."
+ },
+ {
   "id": "gran cosa: much",
   "spanish": "gran cosa",
   "row": 0,

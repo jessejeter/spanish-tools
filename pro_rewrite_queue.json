@@ -1,5 +1,15 @@
 [
  {
+  "id": "transcurrir: to go by (time)",
+  "spanish": "transcurrir",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Card changed to \"to elapse\" (formal, time passing by); the everyday word is pasar. Both halves rewritten to match."
+ },
+ {
   "id": "trazar: to draw",
   "spanish": "trazar",
   "row": 0,

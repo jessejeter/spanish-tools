@@ -16,7 +16,9 @@ for its "credit running low" estimate, and the bookkeeping for the nightly sync:
   failed-run email goes out at most once a day.
 
 `python billing_alert.py finish` is the sync's last step: it records the finished sync
-and, after a 402, fails the run (once a day) so GitHub emails the owner.
+and, after a 402 (once a day), sets the step outputs email=true and queued=N. The workflow
+then runs a job named "Gemini credit ran out, N cards queued ..." that fails, so GitHub's
+failed-run email shows that message itself (an email lists the failed jobs by name).
 
 For tests: GEMINI_SIMULATE_402=1 makes every Gemini call act as a 402 without calling
 Google, and BILLING_RECORD_KEY points the record at a test key instead of "__billing__".
@@ -110,9 +112,17 @@ def on_success():
         print(f"  Couldn't check the billing alert ({e})")
 
 
+def set_output(**kv):
+    path = os.environ.get("GITHUB_OUTPUT")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            for k, v in kv.items():
+                f.write(f"{k}={v}\n")
+
+
 def finish():
-    """Last step of the nightly sync. Returns the exit code: 1 (fail the run, so GitHub
-    emails) after a 402, at most once a day; otherwise 0."""
+    """Last step of the nightly sync. After a 402, at most once a day, sets the outputs
+    that make the workflow fail the run (so GitHub emails). Returns the exit code (0)."""
     day = today_et()
     try:
         rec = read_record()
@@ -145,7 +155,8 @@ def finish():
         print(f"::warning title=Gemini credit ran out::{msg} (already emailed today)")
         return 0
     print(f"::error title=Gemini credit ran out::{msg}")
-    return 1
+    set_output(email="true", queued=n)
+    return 0
 
 
 if __name__ == "__main__":

@@ -9,15 +9,32 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    outputs:
+      billing_email: ${{ steps.billing.outputs.email }}
+      queued: ${{ steps.billing.outputs.queued }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Report Gemini billing problem (simulated 402)
+        id: billing
         env:
           BILLING_RECORD_KEY: __billing_test__
           GEMINI_402_FLAG: /tmp/gemini_402
         run: |
           echo simulated > /tmp/gemini_402
+          python -c "import billing_alert as b; r = b.read_record(); r.pop('emailed_on', None); b.write_record(r)"
           python -u billing_alert.py finish
+
+  # After a Gemini 402 (once a day): a job whose name is the message, failed on purpose,
+  # so GitHub's failed-run email reads "Gemini credit ran out, N cards queued ..."
+  billing_email:
+    needs: test
+    if: needs.test.outputs.billing_email == 'true'
+    name: "Gemini credit ran out, ${{ needs.test.outputs.queued }} cards queued. Add credit at aistudio.google.com/billing"
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error title=Gemini credit ran out::${{ needs.test.outputs.queued }} cards are still queued; the rest of the sync's work is saved. Add credit: https://aistudio.google.com/billing"
+          exit 1

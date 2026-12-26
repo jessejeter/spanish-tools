@@ -1,0 +1,23 @@
+name: Billing email test
+
+# Manual test of the "Gemini credit ran out" email: runs the nightly sync's last step as if
+# Gemini had answered 402, against a test record (__billing_test__), so the run fails and
+# GitHub sends its failed-run email. Touches nothing the app or the sync uses.
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Report Gemini billing problem (simulated 402)
+        env:
+          BILLING_RECORD_KEY: __billing_test__
+          GEMINI_402_FLAG: /tmp/gemini_402
+        run: |
+          echo simulated > /tmp/gemini_402
+          python -u billing_alert.py finish

@@ -32,7 +32,9 @@ jobs:
 
     steps:
       # Don't re-sort the sheet mid-day while it's being reviewed: scheduled runs
-      # stop once any run (scheduled or dispatched) has succeeded today (ET).
+      # stop once any run (scheduled or dispatched) has succeeded today (ET), or
+      # finished today but was marked failed only to email a Gemini billing problem
+      # (billing_alert.py records "sync_done_on" in the app's sync store).
       - name: Skip if today's sync already happened
         id: guard
         if: github.event_name == 'schedule'
@@ -48,6 +50,12 @@ jobs:
               break
             fi
           done
+          DONE=$(curl -sfL "https://script.google.com/macros/s/AKfycbx30d0mWQenHRSmE3i0KTvG0rCg9cxbWiLuT_XlLxYAFk4hGHdXikoB1SGx-t5QPQsg/exec" \
+                   | jq -r '.__billing__.reviews[0].sync_done_on // empty' 2>/dev/null || true)
+          if [ "$DONE" = "$TODAY" ]; then
+            echo "Sync already finished on $TODAY (marked failed for a billing email); nothing to do"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/checkout@v4
         if: steps.guard.outputs.skip != 'true'
@@ -161,3 +169,11 @@ jobs:
           git commit -m "Update le check record"
           git pull --rebase origin main
           git push
+
+      # Last step, after everything is saved: records that today's sync finished and,
+      # if Gemini answered 402 Payment Required, marks the run failed so GitHub emails
+      # "Gemini credit ran out, N cards queued" (at most once a day). Later backup
+      # slots see sync_done_on and stop, so nothing runs twice; tomorrow runs as usual.
+      - name: Report Gemini billing problem
+        if: steps.guard.outputs.skip != 'true'
+        run: python -u billing_alert.py finish

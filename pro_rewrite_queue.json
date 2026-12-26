@@ -1,5 +1,25 @@
 [
  {
+  "id": "inquietante: disturbing",
+  "spanish": "inquietante",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Card changed to \"unsettling\" (a vague unease); perturbador is now \"disturbing\". Both halves rewritten to match."
+ },
+ {
+  "id": "perturbador: unsettling",
+  "spanish": "perturbador",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Card changed to \"disturbing\" (deeply upsetting); inquietante is now \"unsettling\". Both halves rewritten to match."
+ },
+ {
   "id": "derribar: to overthrow",
   "spanish": "derribar",
   "row": 0,

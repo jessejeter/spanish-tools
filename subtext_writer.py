@@ -232,6 +232,14 @@ def main():
     if suggestions:
         remote = json.load(urllib.request.urlopen(APPS_SCRIPT_URL))
         keys, entries = record_parts(remote, "__suggest__")
+        # Skip a card that already has a suggestion waiting, or one decided in the last week
+        # (e.g. written by hand the same day): two in a row for one card only confuse
+        week = 7 * 86400000
+        busy = {e.get("id") for e in entries if not e.get("decided") or now - (e.get("dt") or 0) < week}
+        skipped = [s["id"] for s in suggestions if s["id"] in busy]
+        suggestions = [s for s in suggestions if s["id"] not in busy]
+        if skipped:
+            print(f"  Skipped (already has a recent suggestion): {', '.join(skipped)}")
         body = split_parts("__suggest__", entries + suggestions, len(keys), date.today().isoformat())
         req = urllib.request.Request(APPS_SCRIPT_URL, data=json.dumps(body, ensure_ascii=False).encode(),
                                      headers={"Content-Type": "text/plain"}, method="POST")

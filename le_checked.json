@@ -1,4 +1,9 @@
 {
+ "(a alguien) acabársele (algo): to run out of (something)": {
+  "date": "2026-12-26",
+  "kind": "gustar",
+  "spanish": "(a alguien) acabársele (algo) · like gustar"
+ },
  "(algo) en sí (mismo): (something) in itself": {
   "date": "2026-12-24",
   "kind": "none"
@@ -1170,6 +1175,10 @@
  "enterarse: to find out": {
   "kind": "seeded"
  },
+ "enterrar (algo/a alguien): to bury (something/someone)": {
+  "date": "2026-12-26",
+  "kind": "none"
+ },
  "entorpecer: to hinder": {
   "kind": "seeded"
  },
@@ -1198,6 +1207,10 @@
  },
  "envidiar: to envy": {
   "kind": "seeded"
+ },
+ "equivocarse de (algo): to get the wrong (something)": {
+  "date": "2026-12-26",
+  "kind": "none"
  },
  "equivocarse: to make a mistake": {
   "date": "2026-12-17",
@@ -2008,6 +2021,10 @@
  "quedarse dormido: to fall asleep": {
   "kind": "seeded"
  },
+ "quedarse sin (algo): to run out of (something) (end up without it)": {
+  "date": "2026-12-26",
+  "kind": "none"
+ },
  "quedarse: to go": {
   "kind": "seeded"
  },
@@ -2419,6 +2436,10 @@
  },
  "tartamudear: to stutter": {
   "kind": "seeded"
+ },
+ "tejer: to knit": {
+  "date": "2026-12-26",
+  "kind": "none"
  },
  "temblar: to tremble": {
   "kind": "seeded"

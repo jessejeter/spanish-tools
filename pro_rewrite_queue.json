@@ -1,55 +1,5 @@
 [
  {
-  "id": "inquietante: disturbing",
-  "spanish": "inquietante",
-  "row": 0,
-  "parts": [
-   "analysis",
-   "other"
-  ],
-  "summary": "Card changed to \"unsettling\" (a vague unease); perturbador is now \"disturbing\". Both halves rewritten to match."
- },
- {
-  "id": "perturbador: unsettling",
-  "spanish": "perturbador",
-  "row": 0,
-  "parts": [
-   "analysis",
-   "other"
-  ],
-  "summary": "Card changed to \"disturbing\" (deeply upsetting); inquietante is now \"unsettling\". Both halves rewritten to match."
- },
- {
-  "id": "derribar: to overthrow",
-  "spanish": "derribar",
-  "row": 0,
-  "parts": [
-   "analysis",
-   "other"
-  ],
-  "summary": "Card changed from \"to overthrow\" to \"to knock down\" (derrocar is the overthrow word); both halves rewritten to match."
- },
- {
-  "id": "umbral: threshold",
-  "spanish": "umbral",
-  "row": 0,
-  "parts": [
-   "analysis",
-   "other"
-  ],
-  "summary": "Rewritten to cover the figurative threshold too (pain threshold, poverty line), not just the doorway; subtext is now \"literal or figurative, as in English\"."
- },
- {
-  "id": "unidad: unit",
-  "spanish": "unidad",
-  "row": 0,
-  "parts": [
-   "analysis",
-   "other"
-  ],
-  "summary": "Both halves rewritten so they agree. Other Translations still described \"unit\"; the card is \"unity\"."
- },
- {
   "id": "gran cosa: much",
   "spanish": "gran cosa",
   "row": 0,
@@ -734,15 +684,6 @@
    "analysis"
   ],
   "summary": "Rewritten by Gemini Pro. Flagged: from Catalan moll, from Latin moles (mass, breakwater), not mollis (soft, which gave muelle = spring); mollify/emollient/mollusc and mollera links wrong"
- },
- {
-  "id": "valentía: bravery",
-  "spanish": "valentía",
-  "row": 898,
-  "parts": [
-   "analysis"
-  ],
-  "summary": "Rewritten by Gemini Pro. Flagged: \"Grammatical context:\" printed twice"
  },
  {
   "id": "superficie: surface",

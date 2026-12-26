@@ -19,6 +19,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import requests
+
+import billing_alert
 from google.oauth2.service_account import Credentials
 from googleapiclient.discovery import build
 
@@ -77,6 +79,11 @@ EST_TOKENS_PER_CALL = (1000, 1500)  # (input, output+thinking); real use average
 
 class BudgetExceeded(Exception):
     """Raised before a Gemini call that would take today's estimated spend over budget."""
+
+
+class BillingRefused(BudgetExceeded):
+    """Gemini answered 402 Payment Required (credit ran out): no more calls this run.
+    A kind of BudgetExceeded, so every loop that stops at the budget stops here too."""
 
 
 _budget = {"service": None, "job": "", "spent_before": None, "usage": {}, "notified": False,
@@ -374,14 +381,24 @@ def call_gemini(prompt, api_key, json_output=False, model=None):
     if json_output:
         body["generationConfig"] = {"responseMimeType": "application/json"}
     url = GEMINI_URL if model is None else GEMINI_URL.replace(GEMINI_MODEL, model)
+    if billing_alert.blocked():
+        raise BillingRefused("Gemini refused payment earlier in this run (402)")
     check_budget(model or GEMINI_MODEL)
     for attempt in range(MAX_RETRIES):
-        response = requests.post(
-            url,
-            params={"key": api_key},
-            json=body,
-            timeout=180,  # Pro thinks before answering, so allow longer
-        )
+        if billing_alert.simulate_402():  # tests: act as if Google answered 402
+            response = requests.Response()
+            response.status_code = 402
+        else:
+            response = requests.post(
+                url,
+                params={"key": api_key},
+                json=body,
+                timeout=180,  # Pro thinks before answering, so allow longer
+            )
+        if response.status_code == 402:  # credit ran out: stop all Gemini work this run
+            _budget["note"] = "Gemini refused: 402 Payment Required"
+            billing_alert.on_402(_budget["job"])
+            raise BillingRefused("Gemini answered 402 Payment Required (credit ran out)")
         if response.status_code in (429, 503):
             wait = RATE_LIMIT_DELAY * (2 ** attempt)  # 5, 10, 20, 40, 80s
             label = "Rate limited" if response.status_code == 429 else "Service unavailable"
@@ -403,6 +420,7 @@ def call_gemini(prompt, api_key, json_output=False, model=None):
         response.raise_for_status()
         data = response.json()
         log_usage(model or GEMINI_MODEL, data.get("usageMetadata", {}))
+        billing_alert.on_success()
         return data["candidates"][0]["content"]["parts"][0]["text"]
     raise Exception("Rate limited after all retries")
 

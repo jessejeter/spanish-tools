@@ -1891,6 +1891,7 @@ async function syncRemoteSRS() {
     const res = await fetchWithTimeout(APPS_SCRIPT_URL);
     if (!res.ok) return;
     const remote = await res.json();
+    if (typeof showBillingBanners === 'function') showBillingBanners(remote);  // billing_banner.js
     const local = getSRS();
 
     const merged = { ...remote };
@@ -2472,6 +2473,8 @@ document.addEventListener('keydown', (e) => {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 loadData();
 </script>
+<script src="cost_alerts.js"></script>
+<script src="billing_banner.js"></script>
 <script src="stale_check.js"></script>
 <script>
 watchForNewVersion(reload => {

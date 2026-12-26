@@ -13,6 +13,7 @@
 <title>Gemini Costs</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script src="cost_alerts.js"></script>
+<script src="billing_banner.js"></script>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 :root {
@@ -74,6 +75,22 @@ td.flag.critical { color: var(--accent); }
   <div id="content">
     <div class="section-title">Alerts</div>
     <div class="alerts" id="alerts"></div>
+
+    <div class="section-title">Gemini credit (estimate)</div>
+    <div class="stat-card" id="credit-card" style="margin-bottom:16px">
+      <div class="stat-value" id="credit-left">—</div>
+      <div class="stat-label">Estimated credit left</div>
+      <div class="stat-sub" id="credit-sub">Enter your last top-up to track it.</div>
+      <form id="topup-form" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
+        <label style="font-size:13px">Last top-up $<input id="topup-amount" type="number" min="0" step="0.01"
+          inputmode="decimal" style="width:80px"></label>
+        <label style="font-size:13px">on <input id="topup-date" type="date"></label>
+        <button type="submit">Save</button>
+        <span id="topup-status" style="font-size:12px;opacity:0.7"></span>
+      </form>
+      <div class="stat-sub" style="margin-top:6px">An estimate: the top-up minus the Usage tab's estimated
+        spend since then. Under $3, a yellow banner shows at the top of the app.</div>
+    </div>
 
     <div class="section-title">Spending (estimated)</div>
     <div class="stats-grid">
@@ -287,6 +304,40 @@ async function load() {
 
 load();
 showCostAlerts();
+
+// ---- Estimated credit (billing_banner.js) ----
+function renderCredit({ rec, credit }) {
+  const top = rec.topup;
+  if (top) {
+    document.getElementById('topup-amount').value = top.amount;
+    document.getElementById('topup-date').value = top.time.slice(0, 10);
+  } else {
+    document.getElementById('topup-date').value = etDateStr();
+  }
+  if (credit) {
+    document.getElementById('credit-left').textContent = fmtUSD(Math.max(credit.left, 0));
+    document.getElementById('credit-sub').textContent =
+      `${fmtUSD(credit.amount)} top-up on ${credit.since.slice(0, 10)}, minus ${fmtUSD(credit.spent)} estimated since`;
+  }
+}
+showBillingBanners().then(renderCredit);
+document.getElementById('topup-form').onsubmit = async e => {
+  e.preventDefault();
+  const amount = Number(document.getElementById('topup-amount').value);
+  const day = document.getElementById('topup-date').value;
+  const status = document.getElementById('topup-status');
+  if (!(amount > 0) || !day) { status.textContent = 'Enter an amount and a date'; return; }
+  // Topped up today: count spend from now on; an earlier day: from that day's start
+  const time = day === etDateStr() ? etStamp() : day + ' 00:00';
+  status.textContent = 'Saving…';
+  try {
+    await saveBillingRecord({ topup: { amount, time } });
+    status.textContent = 'Saved';
+    renderCredit(await showBillingBanners());
+  } catch (err) {
+    status.textContent = "Couldn't save (" + err.message + ')';
+  }
+};
 </script>
 </body>
 </html>

@@ -90,3 +90,8 @@ Previews without writing: `le-check-preview.yml`, `subtext-preview.yml`,
 Serve the repo locally and drive it with Playwright: preinstalled, no install needed. Route
 script.google.com to inject test data, and stub the Chart.js CDN, which the sandbox
 blocks. Don't push test data to the real sync store.
+
+## The learner's to-do list
+Features they want and things to check later live in the sync store's `__todo__` record
+(home page, "☑ To do"): entries `{id, text, done, t}`. Add an item there when they
+postpone something; tick it off (done = time in ms) when it's finished.

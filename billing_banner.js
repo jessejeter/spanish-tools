@@ -44,12 +44,22 @@ function etStamp(d = new Date()) {
   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
 }
 
-// Estimated credit left: the last top-up minus the estimated spend logged since it.
-// null when no top-up was entered.
-function estimatedCredit(rec, usageRows) {
+// Estimated credit left: the last top-up minus what was spent since it. Whole days after
+// the top-up day use Google's billed cost from the billing export ("Actual costs" tab)
+// when it has them; the top-up day and days not exported yet (about a day behind) use the
+// Usage tab's estimates. null when no top-up was entered. (Google offers no way to read
+// the prepaid balance itself, so this is always an estimate.)
+function estimatedCredit(rec, usageRows, actual = {}) {
   const top = rec?.topup;
   if (!top || !(Number(top.amount) > 0) || !top.time) return null;
-  const spent = usageRows.filter(r => r.time >= top.time).reduce((s, r) => s + r.cost, 0);
+  const topDay = top.time.slice(0, 10);
+  let spent = 0;
+  for (const [day, a] of Object.entries(actual)) if (day > topDay) spent += a.cost;
+  for (const r of usageRows) {
+    if (r.time < top.time) continue;
+    if (r.date > topDay && actual[r.date]) continue;  // that day's billed cost is counted
+    spent += r.cost;
+  }
   return { left: Number(top.amount) - spent, spent, amount: Number(top.amount), since: top.time };
 }
 
@@ -106,12 +116,14 @@ async function showBillingBanners(remote) {
   let rec = cachedBillingRecord();
   let rows = [];
   const usage = fetchUsage().catch(() => []);
+  const actualP = typeof fetchActual === 'function' ? fetchActual() : Promise.resolve({});
   renderBillingBanners(rec, null);
   try {
     rec = remote ? billingRecordFrom(remote) : await fetchBillingRecord();
     localStorage.setItem(BILLING_CACHE, JSON.stringify(rec));
   } catch {}
   rows = await usage;
-  renderBillingBanners(rec, estimatedCredit(rec, rows));
-  return { rec, credit: estimatedCredit(rec, rows) };
+  const credit = estimatedCredit(rec, rows, await actualP);
+  renderBillingBanners(rec, credit);
+  return { rec, credit };
 }

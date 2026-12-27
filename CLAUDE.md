@@ -1,0 +1,73 @@
+# Spanish flashcards: working notes for Claude
+
+The learner (the repo owner) studies Spanish with a flashcard PWA served from GitHub Pages
+(jessejeter.github.io/spanish-tools). Most requests are about individual cards: tell two
+words apart, fix a card's English or subtext, add new cards. Some are about the app or the
+nightly Gemini jobs.
+
+## How to work with the learner
+- When they approve a change, carry it out and merge it to main yourself: branch, commit,
+  open a PR with `gh api -X POST repos/jessejeter/spanish-tools/pulls`, then squash-merge
+  with `gh api -X PUT .../pulls/N/merge -f merge_method=squash`. Don't stop at an open PR.
+- When they ask "should we...?", give your recommendation and why; don't answer with a question.
+- Be succinct. Be honest about mistakes; they check details closely and catch slips.
+- Spanish explanations: general usage first. Don't over-anchor to Mexico; tag a region only
+  when you're sure, and as precisely as is true.
+- Before you tell them a card exists or is missing, check Sheet1 and the display edits.
+
+## Card style
+Every card you write or edit follows `card_style.md` (the nightly Gemini prompts use it too).
+Read it before writing cards. The rules people forget most:
+- Show what follows in both languages: (algo)/(something), (a alguien)/(someone),
+  (+ infinitivo), (+ gerundio). A phrase ending in a preposition shows its object:
+  al borde de (algo) / on the verge of (something).
+- Subtext (the note under the English) is English only, one meaning, no "(also)".
+  "(general)" = the broad word, "esp. ..." = a narrower specialty, "only ..." = a strict limit.
+- Keep "Grammatical context: none." in analyses. Don't add second prepositions.
+
+## Where the data lives
+- Google Sheet `14oqOzF2MXMDvhp8XbZo1fa3yFHTW3anVgfFrHvK4tNc`, readable without login as CSV:
+  `https://docs.google.com/spreadsheets/d/<id>/gviz/tq?tqx=out:csv&sheet=<name>`
+  - Sheet1: Date, Spanish, English, POS, Pop, Sense (the subtext), TransCtx. Rows synced
+    from SpanishDict, plus Inbox cards (empty Pop).
+  - Sheet2: label, AI analysis, Reviewed, date, Other Translations. A new card reaches the
+    app only after the learner reviews its Sheet2 row.
+  - Inbox: notes waiting to become cards. Usage: Gemini spend per run.
+- The sync store (Apps Script, URL in `card_tools.py`): GET returns every record, POST
+  upserts records `[{word, reviews, lastReview, retired}]`. It holds review histories
+  (keyed by the Spanish word if `srs_keys.json` says that card owns it, else by the card id)
+  and these records, each split into parts of at most ~40,000 characters:
+  - `__display__`: how a card shows (spanish, english, sense) plus edit history
+  - `__suggest__`: subtext suggestions the learner accepts or dismisses in the app
+  - `__analysis__`: "analysis updated" notes (blue outline until the next review)
+  - `__notes__`, `__billing__` (Gemini billing alert, top-up, sync bookkeeping)
+- A card id is "<Spanish>: <English>" from the raw Sheet1 row, lowercased.
+- Retire a card by POSTing its review record with `retired: true` (keep its reviews).
+
+## Changing cards
+Use `card_tools.py` (`show`, `edit_card`, `suggest`, `withdraw_suggestions`):
+- `kind="fmt"`: format-only (object slots, rewording, region tags). It doesn't affect the
+  model's recall predictions and doesn't trigger an analysis rewrite.
+- `kind="auto"`: a real change of what the card asks (new English, new meaning). The card
+  comes up for review. Also put it first in `pro_rewrite_queue.json` with
+  `parts: ["analysis", "other"]` and a one-line summary, and set its id in
+  `examples_done.json` to the edit time so it isn't rewritten twice.
+- Distinguishing a card from a similar one: `suggest(...)` with `siblings`, so the learner
+  decides in the app. Linked suggestions are shown back to back.
+- New cards: the `add-inbox.yml` workflow (notes separated by ";"), each note written as
+  `spanish = english. Note under the English: subtext`. That form is kept word for word.
+  `old => new` replaces a note that hasn't been processed yet.
+
+## Nightly sync (`sync_vocab.yml`, about 3:30 AM ET)
+sync_vocab → analyze_vocab (Inbox, new analyses) → le_check → subtext_writer →
+refresh_examples (edited cards) → pro_rewrite (queue) → actual_costs → commit →
+billing_alert finish. Gemini budget: $5/day (`analyze_vocab.py`, `budget_overrides.json`).
+On a Gemini 402, the run stops calling Gemini, the app shows a red banner, and a failing
+`billing_email` job makes GitHub email the learner (once a day).
+Previews without writing: `le-check-preview.yml`, `subtext-preview.yml`,
+`pro-rewrite.yml` (dry_run).
+
+## Testing app changes
+Serve the repo locally and drive it with Playwright: preinstalled, no install needed. Route
+script.google.com to inject test data, and stub the Chart.js CDN, which the sandbox
+blocks. Don't push test data to the real sync store.

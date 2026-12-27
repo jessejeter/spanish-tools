@@ -517,6 +517,10 @@
  "cachar: to catch in the act": {
   "kind": "seeded"
  },
+ "cada vez más: increasingly": {
+  "date": "2026-12-27",
+  "kind": "none"
+ },
  "caducar: to expire": {
   "kind": "seeded"
  },
@@ -1408,6 +1412,10 @@
  "gozar de: to enjoy": {
   "kind": "seeded"
  },
+ "gradualmente: gradually": {
+  "date": "2026-12-27",
+  "kind": "none"
+ },
  "gran cosa: much": {
   "kind": "seeded"
  },
@@ -1817,6 +1825,10 @@
  "pasar por: to go through": {
   "kind": "seeded"
  },
+ "pasar: to go by (time)": {
+  "date": "2026-12-27",
+  "kind": "none"
+ },
  "pase lo que pase: no matter what": {
   "kind": "seeded"
  },
@@ -1828,6 +1840,10 @@
  },
  "patrocinar: to sponsor": {
   "kind": "seeded"
+ },
+ "paulatinamente: gradually": {
+  "date": "2026-12-27",
+  "kind": "none"
  },
  "pedir algo (a alguien): to ask (someone) for something": {
   "date": "2026-12-19",
@@ -1884,6 +1900,10 @@
  },
  "pocas veces: few times": {
   "kind": "seeded"
+ },
+ "poco a poco: little by little": {
+  "date": "2026-12-27",
+  "kind": "none"
  },
  "poco interesante: uninteresting": {
   "kind": "seeded"

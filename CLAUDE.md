@@ -58,6 +58,25 @@ Use `card_tools.py` (`show`, `edit_card`, `suggest`, `withdraw_suggestions`):
   `spanish = english. Note under the English: subtext`. That form is kept word for word.
   `old => new` replaces a note that hasn't been processed yet.
 
+## What affects recall predictions (the model, retrained nightly)
+- Counts as "card changed": a real change of what the card asks (`auto`/`app`) and an
+  accepted subtext suggestion that tells it apart from a similar card (`sugg`, its own
+  model input). The learner wants these to count: disentangling a word from a new
+  sibling really does affect recall. The card then comes up for review.
+- Never counts: format-only edits (`fmt`), and Gemini rewrites of a card's back (analysis,
+  Other Translations). An analysis rewrite only shows a blue outline and note until the
+  card's next review.
+- Any change to a card's text, the subtext alone included, gets its analysis rewritten
+  once by refresh_examples (60 a night).
+
+## Before suggesting or changing cards
+- Skip retired cards, and never name one as a similar card (check `retired` in its review
+  record). A suggestion whose similar cards are all retired is hidden in the app.
+- Near-duplicate cards: retire the copy with fewer reviews.
+- In the app, the 💬 button copies the whole card for the learner's coach chat (a claude.ai
+  chat set up from `claude_coach_chat_setup.md`; `COACH_CHAT_URL` in index.html), and
+  notes.html lists every card note.
+
 ## Nightly sync (`sync_vocab.yml`, about 3:30 AM ET)
 sync_vocab → analyze_vocab (Inbox, new analyses) → le_check → subtext_writer →
 refresh_examples (edited cards) → pro_rewrite (queue) → actual_costs → commit →

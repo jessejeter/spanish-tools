@@ -22,7 +22,15 @@ CARD STYLE (how this learner's flashcards are written; follow it exactly):
        como si (algo pasara) / as if (something were happening)
        como si (algo hubiera pasado) / as if (something had happened)
        hace mucho tiempo que no (algo pasa) / it's been a long time since (something happened)
+   - A grammar pattern with a gerund: "(+ gerundio)" / "(doing something)":
+       ir (+ gerundio) / to gradually (do something); seguir (+ gerundio) / to keep (doing something)
 3. A preposition the verb needs is part of the Spanish: aferrarse a (algo), quedar (con alguien).
+   A phrase or preposition that ends in a preposition shows its object in both languages,
+   so neither side is left hanging ("on the verge of" what?):
+       al borde de (algo) / on the verge of (something); pese a (algo) / in spite of (something);
+       a mediados de (algo) / in the middle of (something); vete a (algún lugar) / go to (somewhere)
+   When the object is nearly always one kind of thing, name it on both sides:
+       desempeñar (un papel) / to play (a role)
 4. "le":
    - gustar-type (the thing is the subject, the person the indirect object): "(a alguien)"
      first, le attached: (a alguien) costarle / to be hard (for someone). When the English
@@ -37,6 +45,13 @@ CARD STYLE (how this learner's flashcards are written; follow it exactly):
    - Never le for a person who is a direct object (castigar, regañar, arrullar).
 5. The note ("sense") is shown on the English side of the card, so it is English only:
    never a Spanish word, example or hint that would give the answer away.
+   It pins down one meaning, often against a similar card:
+   - "(general)" marks the broad, catch-all word; "esp. ..." a narrower specialty that can
+     stretch; "only ..." a strict limit. Never "(default)".
+   - One meaning only: no "(also) ..." second meaning.
+   - Register in parentheses first: "(formal)", "(informal)", "(vulgar)", "(colloquial)".
+   - A region tag only when the word really is regional, and as precisely as is true
+     ("(Southern Cone)", "(much of Latin America)"); don't assume Mexico.
 6. English: one meaning only, never two joined by ";". "(someone)"/"(something)" go where
    natural English puts them: to run (someone) over.
 7. If the learner's note already follows this style (parentheses, le, "(a alguien)",

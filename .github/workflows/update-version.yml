@@ -12,6 +12,13 @@ on:
     types: [completed]
     branches: [main]
 
+# One at a time: two runs started seconds apart (e.g. after the sync and the retrain)
+# raced to push and one failed, emailing a false alarm. A queued run starts from the
+# newest main, and its check below skips if that commit is already stamped.
+concurrency:
+  group: update-version
+  cancel-in-progress: false
+
 jobs:
   update-version:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
@@ -32,18 +39,22 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Write version.json and stamp sw.js cache version
-        if: steps.check.outputs.skip == 'false'
-        run: |
-          echo "{\"updated\": \"$(TZ='America/New_York' date '+%b %-d, %Y %-I:%M %p ET')\", \"updated_iso\": \"$(date -u '+%Y-%m-%dT%H:%M:%SZ')\"}" > version.json
-          SHA=$(git rev-parse --short HEAD)
-          sed -i "s/const CACHE = 'spanish-flashcards-[^']*'/const CACHE = 'spanish-flashcards-${SHA}'/" sw.js
-
-      - name: Commit and push
+      - name: Stamp version.json and sw.js, then push
         if: steps.check.outputs.skip == 'false'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add version.json sw.js
-          git commit -m "Update version.json and sw.js cache version [skip ci]"
-          git push
+          # main can move while this runs (another bot push or a merge): start over
+          # from the new main, up to 4 times
+          for i in 1 2 3 4; do
+            echo "{\"updated\": \"$(TZ='America/New_York' date '+%b %-d, %Y %-I:%M %p ET')\", \"updated_iso\": \"$(date -u '+%Y-%m-%dT%H:%M:%SZ')\"}" > version.json
+            SHA=$(git rev-parse --short HEAD)
+            sed -i "s/const CACHE = 'spanish-flashcards-[^']*'/const CACHE = 'spanish-flashcards-${SHA}'/" sw.js
+            git add version.json sw.js
+            git commit -m "Update version.json and sw.js cache version [skip ci]"
+            git push && exit 0
+            echo "main moved; retrying ($i)"
+            sleep $((i * 5))
+            git fetch origin main && git reset --hard origin/main
+          done
+          exit 1

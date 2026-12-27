@@ -942,9 +942,25 @@ def interpret_inbox_note(note, api_key):
     if (re.search(r"[áéíóúñ¿¡]", out["sense"]) or any(w[:5] in stems for w in sense_words if len(w) > 4)
             or spanish_only & set(sense_words)):
         out["sense"] = ""
+    # A fully spelled-out note ("spanish = english. Note under the English: subtext",
+    # the form Claude writes after agreeing a card with the learner) is kept word for
+    # word: Gemini only supplies the part of speech and any flag
+    exact = exact_inbox_card(note)
+    if exact:
+        out.update(exact)
     if not out["spanish"] or not out["english"]:
         raise ValueError(f"incomplete entry: {raw[:200]}")
     return out
+
+
+EXACT_NOTE = re.compile(r"^\s*(?P<spanish>.+?)\s+=\s+(?P<english>.+?)\.\s*Note under the English:\s*(?P<sense>.+?)\.?\s*$", re.S)
+
+
+def exact_inbox_card(note):
+    """{spanish, english, sense} from a note in the exact form
+    "spanish = english. Note under the English: subtext", else None."""
+    m = EXACT_NOTE.match(note or "")
+    return {k: m.group(k).strip() for k in ("spanish", "english", "sense")} if m else None
 
 
 def ensure_inbox_sheet(service):

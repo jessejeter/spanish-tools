@@ -132,6 +132,10 @@
  "acuñar: to coin": {
   "kind": "seeded"
  },
+ "acá: here": {
+  "date": "2026-12-28",
+  "kind": "none"
+ },
  "adivinar: to guess": {
   "kind": "seeded"
  },
@@ -200,6 +204,14 @@
  "ahí está: there it is": {
   "kind": "seeded"
  },
+ "ahí nos vemos: see you around": {
+  "date": "2026-12-28",
+  "kind": "none"
+ },
+ "ahí: there": {
+  "date": "2026-12-28",
+  "kind": "none"
+ },
  "al borde de: on the verge of": {
   "kind": "seeded"
  },
@@ -238,6 +250,18 @@
  },
  "aliarse: to join forces": {
   "kind": "seeded"
+ },
+ "allá tú: suit yourself": {
+  "date": "2026-12-28",
+  "kind": "none"
+ },
+ "allá: over there": {
+  "date": "2026-12-28",
+  "kind": "none"
+ },
+ "allí: there": {
+  "date": "2026-12-28",
+  "kind": "none"
  },
  "almacenar: to store": {
   "kind": "seeded"
@@ -345,6 +369,18 @@
  },
  "apuntarse: to be up for it": {
   "kind": "seeded"
+ },
+ "aquí tienes: here you go": {
+  "date": "2026-12-28",
+  "kind": "none"
+ },
+ "aquí y allá: here and there": {
+  "date": "2026-12-28",
+  "kind": "none"
+ },
+ "aquí: here": {
+  "date": "2026-12-28",
+  "kind": "none"
  },
  "arar: to plow": {
   "kind": "seeded"
@@ -817,6 +853,14 @@
  },
  "de antemano: beforehand": {
   "kind": "seeded"
+ },
+ "de aquí a (+ tiempo): (a time) from now": {
+  "date": "2026-12-28",
+  "kind": "none"
+ },
+ "de aquí en adelante: from now on": {
+  "date": "2026-12-28",
+  "kind": "none"
  },
  "de broma: joking": {
   "kind": "seeded"
@@ -1931,6 +1975,14 @@
  },
  "por adelantado: in advance": {
   "kind": "seeded"
+ },
+ "por ahí: somewhere around": {
+  "date": "2026-12-28",
+  "kind": "none"
+ },
+ "por aquí: around here": {
+  "date": "2026-12-28",
+  "kind": "none"
  },
  "por casualidad: by accident": {
   "kind": "seeded"

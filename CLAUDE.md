@@ -26,6 +26,8 @@ Read it before writing cards. The rules people forget most:
   al borde de (algo) / on the verge of (something).
 - Subtext (the note under the English) is English only, one meaning, no "(also)".
   "(general)" = the broad word, "esp. ..." = a narrower specialty, "only ..." = a strict limit.
+- Parentheses in the English are only for slots to fill; hints, register and nuance go in
+  the subtext (pasar / to go by, not "to go by (time)").
 - Keep "Grammatical context: none." in analyses. Don't add second prepositions.
 - Nouns whose gender the ending doesn't show (-e, most consonants, -o/-a exceptions) show
   el/la on the Spanish side only: el umbral / threshold. `noun_article.py` decides;

@@ -702,8 +702,25 @@ def clean_analysis(text):
     return "\n\n".join(out)
 
 
-def make_analysis_prompt(spanish_word, english=None, sense=None):
-    """Build the Gemini prompt for AI Analysis (Sheet2 col B)."""
+GENDER_INSTRUCTIONS = (
+    "Gender: (nouns only) Why the noun has its gender, and a way to remember it, in one "
+    "or two short sentences. Say whether it follows the usual pattern for its ending "
+    "(-o masculine, -a feminine; -e and consonant endings give no reliable clue). Give "
+    "the etymological reason where there is a real one: e.g. Greek -ma words are "
+    "masculine (el problema), shortened words keep the full word's gender (la foto, from "
+    "fotografía), feminine nouns starting with a stressed a- take el in the singular "
+    "(el agua), Latin -tas/-tio words give feminine -dad/-ción. Only state a reason you "
+    "are sure of; if the gender is simply conventional, say so. Then, unless the noun is "
+    "a regular -o masculine or -a feminine, add a short memory hook starting "
+    "\"Mnemonic:\" that ties the word to its gender (a related word of the same "
+    "gender, an image, or a contrast).\n\n"
+)
+
+
+def make_analysis_prompt(spanish_word, english=None, sense=None, pos=None):
+    """Build the Gemini prompt for AI Analysis (Sheet2 col B). For nouns (pos starting
+    with "noun"), adds a Gender section (new analyses only, Dec 2026)."""
+    is_noun = (pos or "").strip().lower().startswith(("noun", "plural noun"))
     if sense:
         intro = (
             f"For the Spanish word \"{spanish_word}\" in the \"{sense}\" sense "
@@ -738,6 +755,7 @@ def make_analysis_prompt(spanish_word, english=None, sense=None):
         + REDUNDANT_LE_INSTRUCTIONS +
         "Sample sentence: One Spanish sentence only — no English translation.\n\n"
         "Root origin: Etymology.\n\n"
+        + (GENDER_INSTRUCTIONS if is_noun else "") +
         "Related English words: Closest etymologically related English words (one to "
         "three). Define rare ones in parentheses. Explain non-obvious relationships "
         "or meaning/phonetic drift in parentheses. Write 'none' if none exist.\n\n"
@@ -747,7 +765,9 @@ def make_analysis_prompt(spanish_word, english=None, sense=None):
         "no headers, no bullet points, no numbered lists. Write in flowing prose. "
         "Be concise. Use section labels: \"Definition:\", \"Grammatical context:\", "
         "\"Redundant le:\" (only when it applies), "
-        "\"Sample sentence:\", \"Root origin:\", \"Related English words:\", "
+        "\"Sample sentence:\", \"Root origin:\", "
+        + ("\"Gender:\", " if is_noun else "") +
+        "\"Related English words:\", "
         "\"Related Spanish words:\". Separate each "
         "section with a blank line. For the sample sentence, write only the Spanish "
         "sentence — no English translation."
@@ -1267,6 +1287,7 @@ def main():
                     "english": english,
                     "sense": sense,
                     "trans_ctx": trans_ctx,
+                    "pos": s1_row[3],
                     "need_analysis": need_analysis,
                     "need_other": need_other,
                 }
@@ -1299,7 +1320,8 @@ def main():
 
             if word["need_analysis"]:
                 try:
-                    result = clean_analysis(call_gemini(make_analysis_prompt(spanish, english, sense), gemini_key))
+                    result = clean_analysis(call_gemini(
+                        make_analysis_prompt(spanish, english, sense, word.get("pos")), gemini_key))
                     pending_updates.append({"range": f"Sheet2!B{s2_row}", "values": [[result]]})
                     print(f"  Analysis generated ({len(result)} chars)")
                 except BudgetExceeded:

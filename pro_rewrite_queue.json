@@ -1,5 +1,15 @@
 [
  {
+  "id": "(a alguien) acabársele (algo): to run out of (something)",
+  "spanish": "acabársele",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Card changed to \"(something) to run out on (someone)\": the thing is the subject (se me acabó la gasolina); \"to run out of\" is now quedarse sin. Both halves rewritten to match."
+ },
+ {
   "id": "bistec: steak",
   "spanish": "bistec",
   "row": 366,

@@ -60,6 +60,10 @@ CARD STYLE (how this learner's flashcards are written; follow it exactly):
      ("(Southern Cone)", "(much of Latin America)"); don't assume Mexico.
 6. English: one meaning only, never two joined by ";". "(someone)"/"(something)" go where
    natural English puts them: to run (someone) over.
+   Parentheses in the English are only for slots the learner fills ("(something)",
+   "(someone)", "(to do something)", "(a number)"). A hint, register or nuance goes in
+   the subtext instead: pasar / to go by (subtext: time passing), not "to go by (time)";
+   ahondar (en algo) / to delve into (something) (subtext: (formal) ...), not "... (formal)".
 7. If the learner's note already follows this style (parentheses, le, "(a alguien)",
    "(algo)"), keep their Spanish and English exactly as typed. Change them only to fix a
    real mistake, and then say so in "flag". A note without those markings is not "already

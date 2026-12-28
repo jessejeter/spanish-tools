@@ -95,3 +95,9 @@ blocks. Don't push test data to the real sync store.
 Features they want and things to check later live in the sync store's `__todo__` record
 (home page, "☑ To do"): entries `{id, title, detail, done, t}`. Add an item there when they
 postpone something; tick it off (done = time in ms) when it's finished.
+
+## Looking up and adding words in the app
+Search page: "🔍 Ask Claude" opens claude.ai/new with a prefilled lookup prompt
+(`lookup.js`, includes related deck cards); "＋ Inbox" saves a note to the sync store's
+`__inbox_queue__`, which `analyze_vocab.import_app_inbox` copies into the Inbox tab each
+night. Looking a word up never adds it.

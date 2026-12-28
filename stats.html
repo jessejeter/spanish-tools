@@ -272,10 +272,6 @@ a.stat-card:active { opacity: 0.6; }
       <div class="stat-value" id="s-low-recall">—</div>
       <div class="stat-label">P(recall) &lt; 90%</div>
     </a>
-    <a href="costs.html" class="stat-card" id="credit-stat" title="Last top-up (entered on the Costs page) minus spend since">
-      <div class="stat-value" id="s-credit">—</div>
-      <div class="stat-label">Gemini credit (est.)</div>
-    </a>
     <div class="stat-card">
       <div class="stat-value" id="s-time-today">—</div>
       <div class="stat-label">Time Today</div>
@@ -2185,15 +2181,6 @@ async function main() {
 }
 
 main();
-</script>
-<script>
-// Gemini credit: red under $10 (billing_banner.js; the top-up is entered on the Costs page)
-showBillingBanners().then(({ credit }) => {
-  const el = document.getElementById('s-credit');
-  if (!credit) { el.textContent = 'set'; el.style.color = 'var(--text-dim)'; el.title = 'Enter your last top-up on the Costs page'; return; }
-  el.textContent = fmtUSD(Math.max(credit.left, 0));
-  el.style.color = credit.left < 10 ? '#e94560' : '#4ecca3';
-}).catch(() => {});
 </script>
 </body>
 </html>

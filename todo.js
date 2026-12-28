@@ -1,6 +1,8 @@
 // To-do list for the app's own wishlist (features to build, things to check), opened from
 // the home page. Kept in the sync store's "__todo__" record, so Claude can add to it too:
-// entries { id, text, done, t } (t: when added, ms; done: false or when ticked off, ms).
+// entries { id, title, detail, done, t } (detail: optional longer notes, shown when the
+// item is tapped; t: when added, ms; done: false or when ticked off, ms). Older entries
+// have "text" instead of "title".
 const TODO_KEY = '__todo__';
 const TODO_CACHE = 'spanish-todo';
 const TODO_STORE_URL = 'https://script.google.com/macros/s/AKfycbx30d0mWQenHRSmE3i0KTvG0rCg9cxbWiLuT_XlLxYAFk4hGHdXikoB1SGx-t5QPQsg/exec';
@@ -10,7 +12,7 @@ let todoItems = (() => { try { return JSON.parse(localStorage.getItem(TODO_CACHE
 async function fetchTodos() {
   const res = await fetch(TODO_STORE_URL + '?t=' + Date.now(), { cache: 'no-store' });
   const data = await res.json();
-  return (data?.[TODO_KEY]?.reviews || []).filter(x => x && x.id && typeof x.text === 'string');
+  return (data?.[TODO_KEY]?.reviews || []).filter(x => x && x.id && typeof (x.title ?? x.text) === 'string');
 }
 
 async function saveTodos(change) {
@@ -46,8 +48,16 @@ function todoStyle() {
     .todo-panel h2 button { background: none; border: none; color: #8888aa; font-size: 20px; cursor: pointer; }
     .todo-item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 14px; line-height: 1.4; }
     .todo-item input { margin-top: 3px; width: 18px; height: 18px; flex-shrink: 0; }
-    .todo-item span { flex: 1; }
-    .todo-item.done span { opacity: 0.45; text-decoration: line-through; }
+    .todo-item .body { flex: 1; min-width: 0; }
+    .todo-item .title { cursor: pointer; }
+    .todo-item .title.has-detail::after { content: ' ▸'; opacity: 0.5; font-size: 12px; }
+    .todo-item.open .title.has-detail::after { content: ' ▾'; }
+    .todo-item .detail { display: none; white-space: pre-wrap; font-size: 13px; opacity: 0.8; margin-top: 6px;
+      padding: 8px 10px; background: rgba(255,255,255,0.04); border-radius: 8px; line-height: 1.45; }
+    .todo-item.open .detail { display: block; }
+    .todo-item.done .title { opacity: 0.45; text-decoration: line-through; }
+    .todo-add textarea { display: block; width: 100%; margin-top: 6px; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid #1d4f8a; background: #0f3460; color: #e4e4e4; font-size: 13px; min-height: 60px; font-family: inherit; }
     .todo-item .del { background: none; border: none; color: #8888aa; cursor: pointer; font-size: 16px; padding: 0 4px; }
     .todo-add { display: flex; gap: 8px; margin-top: 12px; }
     .todo-add input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #1d4f8a; background: #0f3460; color: #e4e4e4; font-size: 14px; }
@@ -70,8 +80,19 @@ function renderTodos() {
     cb.type = 'checkbox';
     cb.checked = !!x.done;
     cb.onchange = () => saveTodos(items => items.map(y => y.id === x.id ? { ...y, done: cb.checked ? Date.now() : false } : y));
-    const span = document.createElement('span');
-    span.textContent = x.text;
+    const span = document.createElement('div');
+    span.className = 'body';
+    const title = document.createElement('div');
+    title.className = 'title' + (x.detail ? ' has-detail' : '');
+    title.textContent = x.title ?? x.text;
+    span.append(title);
+    if (x.detail) {
+      const det = document.createElement('div');
+      det.className = 'detail';
+      det.textContent = x.detail;
+      span.append(det);
+      title.onclick = () => div.classList.toggle('open');
+    }
     const del = document.createElement('button');
     del.className = 'del';
     del.textContent = '×';
@@ -100,18 +121,22 @@ function openTodos() {
     back.innerHTML = `<div class="todo-panel" role="dialog" aria-labelledby="todo-title">
         <h2><span id="todo-title">To do</span><button aria-label="Close" id="todo-close">×</button></h2>
         <div id="todo-list"></div>
-        <form class="todo-add" id="todo-add"><input id="todo-new" placeholder="Add an item" autocomplete="off"><button>Add</button></form>
+        <form id="todo-add" style="margin-top:12px">
+          <div class="todo-add" style="margin-top:0"><input id="todo-new" placeholder="Add an item (title)" autocomplete="off"><button>Add</button></div>
+          <textarea id="todo-new-detail" placeholder="Details (optional)"></textarea>
+        </form>
       </div>`;
     document.body.append(back);
     back.onclick = e => { if (e.target === back) back.classList.remove('visible'); };
     back.querySelector('#todo-close').onclick = () => back.classList.remove('visible');
     back.querySelector('#todo-add').onsubmit = e => {
       e.preventDefault();
-      const inp = document.getElementById('todo-new');
-      const text = inp.value.trim();
-      if (!text) return;
-      inp.value = '';
-      const item = { id: 'td' + Date.now().toString(36), text, done: false, t: Date.now() };
+      const inp = document.getElementById('todo-new'), det = document.getElementById('todo-new-detail');
+      const title = inp.value.trim();
+      if (!title) return;
+      const detail = det.value.trim();
+      inp.value = ''; det.value = '';
+      const item = { id: 'td' + Date.now().toString(36), title, detail, done: false, t: Date.now() };
       saveTodos(items => items.some(y => y.id === item.id) ? items : [...items, item]);
     };
   }

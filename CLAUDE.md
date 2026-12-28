@@ -93,5 +93,5 @@ blocks. Don't push test data to the real sync store.
 
 ## The learner's to-do list
 Features they want and things to check later live in the sync store's `__todo__` record
-(home page, "☑ To do"): entries `{id, text, done, t}`. Add an item there when they
+(home page, "☑ To do"): entries `{id, title, detail, done, t}`. Add an item there when they
 postpone something; tick it off (done = time in ms) when it's finished.

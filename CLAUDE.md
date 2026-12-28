@@ -14,6 +14,9 @@ nightly Gemini jobs.
 - Spanish explanations: general usage first. Don't over-anchor to Mexico; tag a region only
   when you're sure, and as precisely as is true.
 - Before you tell them a card exists or is missing, check Sheet1 and the display edits.
+- When a new rule is agreed (card format, subtext, analysis content, nightly behavior),
+  write it into `card_style.md` and/or this file, and into the nightly code if it should
+  apply automatically, in the same turn, without being asked. Then say where it went.
 
 ## Card style
 Every card you write or edit follows `card_style.md` (the nightly Gemini prompts use it too).

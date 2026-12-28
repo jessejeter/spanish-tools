@@ -703,17 +703,17 @@ def clean_analysis(text):
 
 
 GENDER_INSTRUCTIONS = (
-    "Gender: (nouns only) Why the noun has its gender, and a way to remember it, in one "
-    "or two short sentences. Say whether it follows the usual pattern for its ending "
-    "(-o masculine, -a feminine; -e and consonant endings give no reliable clue). Give "
-    "the etymological reason where there is a real one: e.g. Greek -ma words are "
-    "masculine (el problema), shortened words keep the full word's gender (la foto, from "
-    "fotografía), feminine nouns starting with a stressed a- take el in the singular "
-    "(el agua), Latin -tas/-tio words give feminine -dad/-ción. Only state a reason you "
-    "are sure of; if the gender is simply conventional, say so. Then, unless the noun is "
-    "a regular -o masculine or -a feminine, add a short memory hook starting "
-    "\"Mnemonic:\" that ties the word to its gender (a related word of the same "
-    "gender, an image, or a contrast).\n\n"
+    "Gender: (nouns only) Help the learner remember this noun's ending and gender: they "
+    "often mix up which ending a noun has (tornillo or tornilla?). In one or two short "
+    "sentences, give the reason it has this ending and gender where there is a real one: "
+    "e.g. the Latin or other source word's own gender or ending, Greek -ma words being "
+    "masculine (el problema), shortened words keeping the full word's gender (la foto, "
+    "from fotografía), stressed a- taking el (el agua), Latin -tas/-tio giving feminine "
+    "-dad/-ción. Only state a reason you are sure of; if it is simply conventional, say "
+    "so. Then always add a short memory hook starting \"Mnemonic:\" that ties the word "
+    "to its exact ending and gender, even for a regular -o or -a noun: e.g. a related "
+    "word with the same ending that the learner may know, a vivid image, or a contrast "
+    "with the wrong ending.\n\n"
 )
 
 

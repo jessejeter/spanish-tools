@@ -1021,6 +1021,41 @@ def add_inbox_notes(notes):
     print(f"Added {len(new)} notes; they become cards on the next nightly sync.")
 
 
+APP_INBOX_KEY = "__inbox_queue__"
+
+
+def import_app_inbox(service):
+    """Notes saved with the app's "+ Inbox" button wait in the sync store's
+    "__inbox_queue__" record ({id, text, t, imported}); copy the new ones into the
+    Inbox tab and mark them imported. Never blocks the rest of the run."""
+    try:
+        from card_tools import fetch_store, record_parts, write_record
+        keys, entries = record_parts(fetch_store(), APP_INBOX_KEY)
+        new = [e for e in entries if isinstance(e, dict) and (e.get("text") or "").strip() and not e.get("imported")]
+        if not new:
+            return
+        existing = {(r[0].strip().lower() if r else "") for r in read_sheet(service, f"{INBOX_SHEET}!A:A")[1:]}
+        rows = []
+        for e in new:
+            text = e["text"].strip()
+            if text.lower() not in existing:
+                rows.append([text])
+                existing.add(text.lower())
+            print(f"  From the app: {text}")
+        if rows:
+            execute_with_retry(service.spreadsheets().values().append(
+                spreadsheetId=SPREADSHEET_ID, range=f"{INBOX_SHEET}!A:A", valueInputOption="RAW",
+                insertDataOption="INSERT_ROWS", body={"values": rows},
+            ))
+        now = int(time.time() * 1000)
+        for e in new:
+            e["imported"] = now
+        write_record(APP_INBOX_KEY, entries, len(keys))
+        print(f"Inbox: {len(rows)} notes added from the app")
+    except Exception as e:
+        print(f"  Couldn't import notes saved in the app ({e}); they stay queued for tomorrow")
+
+
 def process_inbox(service, api_key, dry_run=False, notes=None):
     """
     Turn new Inbox notes into Sheet1 rows. With dry_run, print the entries
@@ -1028,6 +1063,8 @@ def process_inbox(service, api_key, dry_run=False, notes=None):
     """
     if notes is None:
         ensure_inbox_sheet(service)
+        if not dry_run:
+            import_app_inbox(service)
         rows = read_sheet(service, f"{INBOX_SHEET}!A:E")
         pending, backfill = [], [{"range": f"{INBOX_SHEET}!E1", "values": [[INBOX_HEADER[4]]]}]
         for i, row in enumerate(rows[1:], start=2):  # sheet row numbers, after header

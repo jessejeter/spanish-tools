@@ -104,6 +104,15 @@ body {
   padding-top: 8px;
 }
 #search-wrap-inner { position: relative; }
+#lookup-bar { display: none; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+#lookup-bar button { border: none; border-radius: 8px; padding: 8px 12px; font-size: 13px; cursor: pointer; font: inherit; font-size: 13px; }
+#lookup-ask { background: var(--card); color: var(--text); flex: 1; text-align: left; }
+#lookup-add-btn { background: var(--surface); color: var(--text-dim); }
+#lookup-add { display: none; margin-top: 8px; }
+#lookup-add form { display: flex; gap: 8px; }
+#lookup-add input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #1d4f8a; background: var(--surface); color: var(--text); font-size: 14px; }
+#lookup-add button { border: none; border-radius: 8px; padding: 8px 12px; background: var(--accent); color: #fff; font-size: 13px; }
+#lookup-add-status, #lookup-add .hint { font-size: 12px; color: var(--text-dim); margin-top: 5px; }
 #search-input {
   width: 100%;
   background: var(--surface);
@@ -357,6 +366,18 @@ body {
         autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       <button id="search-clear" onclick="clearSearch()">×</button>
     </div>
+    <div id="lookup-bar">
+      <button id="lookup-ask" onclick="askClaudeLookup(document.getElementById('search-input').value)">🔍 Ask Claude</button>
+      <button id="lookup-add-btn" onclick="openLookupAdd()">＋ Inbox</button>
+    </div>
+    <div id="lookup-add">
+      <form onsubmit="submitLookupAdd(event)">
+        <input id="lookup-add-text" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button>Add</button>
+      </form>
+      <div class="hint">Paste Claude's suggested card line here, or keep just the word.</div>
+      <div id="lookup-add-status"></div>
+    </div>
     <div id="filter-chip" style="display:none;margin-top:7px;display:none;align-items:center;gap:6px;
       font-size:12px;color:var(--text-dim);background:var(--surface);
       border-radius:8px;padding:5px 10px;width:fit-content;">
@@ -425,6 +446,7 @@ body {
   </div>
 </div>
 
+<script src="lookup.js"></script>
 <script>
 const SPREADSHEET_ID = '14oqOzF2MXMDvhp8XbZo1fa3yFHTW3anVgfFrHvK4tNc';
 const SHEET1_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=Sheet1&headers=1`;
@@ -906,11 +928,19 @@ function filterCards(query) {
 }
 
 function renderResults(query) {
+  if (typeof renderLookupBar === 'function') renderLookupBar(query);  // lookup.js
   const matches = filterCards(query);
   const container = document.getElementById('results');
   container.innerHTML = '';
 
   const q = query.trim();
+  if (!deckLoaded) {
+    const hint = document.createElement('div');
+    hint.className = 'result-hint';
+    hint.textContent = 'Loading your deck…';
+    container.appendChild(hint);
+    return;
+  }
   if (!q && !activeFilter && allCards.length > 50) {
     const hint = document.createElement('div');
     hint.className = 'result-hint';
@@ -1434,6 +1464,7 @@ function buildProbChart(data, key = null) {
 
 // ---- Clear search ----
 function clearSearch() {
+  document.getElementById('lookup-add').style.display = 'none';
   const input = document.getElementById('search-input');
   input.value = '';
   input.focus();
@@ -1442,11 +1473,23 @@ function clearSearch() {
 }
 
 // ---- Main ----
+let deckLoaded = false;
 async function main() {
+  // The search box works right away (lookups don't need the deck); deck matches fill in
+  // once it has loaded
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('page').style.display    = 'block';
+  const earlyInput = document.getElementById('search-input');
+  const earlyQ = new URLSearchParams(location.search).get('q');
+  if (earlyQ) earlyInput.value = earlyQ;
+  const earlyListener = () => renderResults(earlyInput.value);
+  earlyInput.addEventListener('input', earlyListener);
+  renderResults(earlyInput.value);
+  earlyInput.focus();
   try {
     await loadData();
-    document.getElementById('loading').style.display = 'none';
-    document.getElementById('page').style.display    = 'block';
+    deckLoaded = true;
+    earlyInput.removeEventListener('input', earlyListener);
 
     // Apply URL filter param
     const urlFilter = new URLSearchParams(location.search).get('filter');
@@ -1457,7 +1500,7 @@ async function main() {
       chip.style.display = 'flex';
     }
 
-    renderResults('');
+    renderResults(earlyInput.value);
 
     // ?card=<card id> opens that card's details (links from the All Notes page)
     const cardParam = new URLSearchParams(location.search).get('card');
@@ -1479,6 +1522,7 @@ async function main() {
     });
     input.focus();
   } catch (err) {
+    document.getElementById('page').style.display = 'none';
     document.getElementById('loading').style.display = 'none';
     document.getElementById('error').style.display   = 'flex';
     document.getElementById('error-msg').textContent = err.message;

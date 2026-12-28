@@ -67,7 +67,8 @@ Use `card_tools.py` (`show`, `edit_card`, `suggest`, `withdraw_suggestions`):
   decides in the app. Linked suggestions are shown back to back.
 - New cards: the `add-inbox.yml` workflow (notes separated by ";"), each note written as
   `spanish = english. Note under the English: subtext`. That form is kept word for word.
-  `old => new` replaces a note that hasn't been processed yet.
+  `old => new` replaces a note that hasn't been processed yet (`old => ` blanks a stray note).
+  Never put ";" inside a note: it splits the note in two. Use "," or ":" in subtexts.
 
 ## What affects recall predictions (the model, retrained nightly)
 - Counts as "card changed": a real change of what the card asks (`auto`/`app`) and an

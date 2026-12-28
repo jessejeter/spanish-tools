@@ -24,6 +24,10 @@ Read it before writing cards. The rules people forget most:
 - Subtext (the note under the English) is English only, one meaning, no "(also)".
   "(general)" = the broad word, "esp. ..." = a narrower specialty, "only ..." = a strict limit.
 - Keep "Grammatical context: none." in analyses. Don't add second prepositions.
+- Nouns whose gender the ending doesn't show (-e, most consonants, -o/-a exceptions) show
+  el/la on the Spanish side only: el umbral / threshold. `noun_article.py` decides;
+  subtext_writer adds it to new cards each night. New noun analyses get a "Gender:"
+  section with the reason and a mnemonic (always, even for regular -o/-a).
 
 ## Where the data lives
 - Google Sheet `14oqOzF2MXMDvhp8XbZo1fa3yFHTW3anVgfFrHvK4tNc`, readable without login as CSV:

@@ -27,6 +27,7 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
+from noun_article import needs_article, with_article
 from analyze_vocab import (
     RATE_LIMIT_DELAY, BudgetExceeded, call_gemini, get_sheets_service, read_sheet, start_budget,
 )
@@ -130,6 +131,7 @@ def main():
         other = s2[4] if s2[0].lower().startswith(r[1].strip().lower()) else ""
         cards.append({"id": cid, "spanish": e.get("spanish") or r[1].strip(), "english": e.get("english") or r[2].strip(),
                       "sense": e.get("sense") or r[5].strip(), "other": other, "edited": bool(e.get("sense")),
+                      "pos": r[3].strip(),
                       # Inbox cards have no SpanishDict popularity (col E): their sense is the learner's own
                       "own_sense": not r[4].strip() and bool(r[5].strip())})
 
@@ -178,6 +180,10 @@ def main():
 
     now = int(time.time() * 1000)
     new_subtexts, suggestions = {}, []
+    # Nouns whose gender the ending doesn't show get their article on the card (el umbral)
+    new_articles = {c["id"]: with_article(c["spanish"], c["pos"]) for c in todo if needs_article(c["spanish"], c["pos"])}
+    for cid, sp in new_articles.items():
+        print(f"  article: {sp}")
     for n, c in enumerate(todo):
         sibs = {s["id"]: s for s in by_head.get(head(c["english"]), []) if s["id"] != c["id"]}
         for w in other_words(c["other"])[1:]:
@@ -216,6 +222,17 @@ def main():
     if dry_run:
         print(f"Dry run: {len(new_subtexts)} subtexts, {len(suggestions)} suggestions; nothing written")
         return
+    if new_articles:
+        for cid, sp in new_articles.items():
+            e = edits.get(cid)
+            if e:
+                e.update(spanish=sp, t=now, h=(e.get("h") or []) + [[now, "fmt"]])
+            else:
+                e = {"id": cid, "spanish": sp, "english": "", "sense": "", "t": now, "h": [[now, "fmt"]]}
+                record["reviews"].append(e)
+                edits[cid] = e
+        if not new_subtexts:
+            write_display_record(service, sheet_rows, record)
     if new_subtexts:
         for cid, sub in new_subtexts.items():
             e = edits.get(cid)

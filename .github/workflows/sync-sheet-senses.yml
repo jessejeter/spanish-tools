@@ -1,0 +1,28 @@
+name: Copy app subtexts to the sheet
+
+# For cards whose subtext was fixed in the app: Sheet1's Sense column and Sheet2's first
+# line then show the same subtext as the app. Input: card ids separated by ";".
+on:
+  workflow_dispatch:
+    inputs:
+      cards:
+        description: 'Card ids ("spanish: english", from the sheet), separated by ";"'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install google-auth google-api-python-client requests
+      - name: Copy subtexts
+        env:
+          GOOGLE_SHEETS_CREDENTIALS: ${{ secrets.GOOGLE_SHEETS_CREDENTIALS }}
+          CARDS: ${{ inputs.cards }}
+        run: python -u sync_sheet_senses.py "$CARDS"

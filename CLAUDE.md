@@ -33,6 +33,8 @@ Read it before writing cards. The rules people forget most:
   - Sheet2: label, AI analysis, Reviewed, date, Other Translations. A new card reaches the
     app only after the learner reviews its Sheet2 row.
   - Inbox: notes waiting to become cards. Usage: Gemini spend per run.
+- Each night `sort_sheets` copies app subtexts (display edits) into Sheet1 Sense and adds an
+  "App shows: …" line in Sheet2 when the Spanish or English was edited in the app.
 - The sync store (Apps Script, URL in `card_tools.py`): GET returns every record, POST
   upserts records `[{word, reviews, lastReview, retired}]`. It holds review histories
   (keyed by the Spanish word if `srs_keys.json` says that card owns it, else by the card id)

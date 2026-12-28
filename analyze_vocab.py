@@ -1397,6 +1397,30 @@ def sort_sheets(service):
         print("No data rows to sort")
         return
 
+    # What the app shows: subtexts edited in the app (display edits) go into Sheet1's
+    # Sense column, so Sheet2 shows them too; an edited Spanish or English (which can't
+    # change in the sheet: it's the card's identity) gets an "App shows:" line in Sheet2
+    try:
+        from card_tools import card_id, fetch_store, record_parts
+        shown = {e["id"]: e for e in record_parts(fetch_store(), "__display__")[1] if e.get("id")}
+    except Exception as e:
+        print(f"  Couldn't read the app's card edits ({e}); the sheet keeps its own text")
+        shown = {}
+    app_line = {}
+    copied = 0
+    for s1, _ in pairs:
+        e = shown.get(card_id(s1[1], s1[2])) if shown else None
+        if not e:
+            continue
+        if e.get("sense") and e["sense"] != s1[5]:
+            s1[5] = e["sense"]
+            copied += 1
+        sp, en = e.get("spanish") or s1[1], e.get("english") or s1[2]
+        if (sp, en) != (s1[1], s1[2]):
+            app_line[id(s1)] = f"App shows: {sp} = {en}"
+    if shown:
+        print(f"  App subtexts copied into the sheet: {copied}; cards with an 'App shows' line: {len(app_line)}")
+
     n_rows = len(pairs)
     last_row = n_rows + 1  # last data row number (1-indexed, since data starts at row 2)
 
@@ -1439,7 +1463,8 @@ def sort_sheets(service):
         line1     = f'{spanish}: {english} ({sense})' if sense else f'{spanish}: {english}'
         if trans_ctx:
             line1 += f' [{trans_ctx}]'
-        return f'{line1}\n\n{date_str}\n\nPOS: {pos}\n\nPop: {pop}'
+        extra = f'\n\n{app_line[id(s1)]}' if id(s1) in app_line else ''
+        return f'{line1}{extra}\n\n{date_str}\n\nPOS: {pos}\n\nPop: {pop}'
 
     all_s2 = [
         [

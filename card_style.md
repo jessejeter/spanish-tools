@@ -35,8 +35,9 @@ CARD STYLE (how this learner's flashcards are written; follow it exactly):
        el umbral / the threshold; la mesa / the table; los modales / the manners
    Feminine nouns with a stressed a- take el and say so on the Spanish side:
        el arma · feminine / the weapon
-   One form for both genders: el/la albañil / the bricklayer. Person nouns that change
-   form use the masculine: el despistado / the scatterbrain. (noun_article.py applies this.)
+   One form for both genders: el/la albañil · either gender / the bricklayer. Person nouns
+   that change form show both: el despistado / la despistada = the scatterbrain.
+   (noun_article.py applies this.)
 4. "le":
    - gustar-type (the thing is the subject, the person the indirect object): "(a alguien)"
      first, le attached: (a alguien) costarle / to be hard (for someone). When the English

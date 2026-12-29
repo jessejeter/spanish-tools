@@ -248,6 +248,10 @@
  "alfabetizar: to teach to read and write": {
   "kind": "seeded"
  },
+ "algo es algo: something is better than nothing": {
+  "date": "2026-12-29",
+  "kind": "none"
+ },
  "aliarse: to join forces": {
   "kind": "seeded"
  },
@@ -1334,6 +1338,10 @@
  "estar hecho: to be done": {
   "kind": "seeded"
  },
+ "estar ido/a: to be out of it": {
+  "date": "2026-12-29",
+  "kind": "none"
+ },
  "estar metido(a) en algo: to be involved in something": {
   "date": "2026-12-17",
   "kind": "none"
@@ -1550,6 +1558,10 @@
  "hurgar: to dig around in": {
   "kind": "seeded"
  },
+ "ida y vuelta: round trip": {
+  "date": "2026-12-29",
+  "kind": "none"
+ },
  "impartir: to give": {
   "kind": "seeded"
  },
@@ -1728,6 +1740,10 @@
  "media naranja: soulmate": {
   "kind": "seeded"
  },
+ "medio (adjetivo): kind of (adjective)": {
+  "date": "2026-12-29",
+  "kind": "none"
+ },
  "medir: to be": {
   "kind": "seeded"
  },
@@ -1787,6 +1803,10 @@
  },
  "más adelante: later": {
   "kind": "seeded"
+ },
+ "más que (algo/alguien): more than (something/someone)": {
+  "date": "2026-12-29",
+  "kind": "none"
  },
  "más que nada: more than anything": {
   "kind": "seeded"
@@ -2238,6 +2258,10 @@
  },
  "remontarse a: to go back to": {
   "kind": "seeded"
+ },
+ "rendir: to perform": {
+  "date": "2026-12-29",
+  "kind": "none"
  },
  "rendirse: to give up": {
   "kind": "seeded"
@@ -2715,8 +2739,16 @@
  "zarpar: to set sail": {
   "kind": "seeded"
  },
+ "¿a que no (haces algo)?: bet you can't (do something)!": {
+  "date": "2026-12-29",
+  "kind": "none"
+ },
  "¿cómo así?: what do you mean?": {
   "kind": "seeded"
+ },
+ "¿qué le vas a hacer?: what can you do?": {
+  "date": "2026-12-29",
+  "kind": "none"
  },
  "¿qué rollo?: what's up?": {
   "kind": "seeded"

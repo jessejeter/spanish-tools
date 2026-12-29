@@ -27,7 +27,7 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
-from noun_article import needs_article, with_article
+from noun_article import with_article, with_the
 from analyze_vocab import (
     RATE_LIMIT_DELAY, BudgetExceeded, call_gemini, get_sheets_service, read_sheet, start_budget,
 )
@@ -180,10 +180,13 @@ def main():
 
     now = int(time.time() * 1000)
     new_subtexts, suggestions = {}, []
-    # Nouns whose gender the ending doesn't show get their article on the card (el umbral)
-    new_articles = {c["id"]: with_article(c["spanish"], c["pos"]) for c in todo if needs_article(c["spanish"], c["pos"])}
-    for cid, sp in new_articles.items():
-        print(f"  article: {sp}")
+    # Every noun shows its article in both languages (el umbral / the threshold)
+    new_articles = {}
+    for c in todo:
+        sp, en = with_article(c["spanish"], c["pos"]), with_the(c["english"], c["pos"])
+        if (sp, en) != (c["spanish"], c["english"]):
+            new_articles[c["id"]] = (sp, en)
+            print(f"  article: {sp} = {en}")
     for n, c in enumerate(todo):
         sibs = {s["id"]: s for s in by_head.get(head(c["english"]), []) if s["id"] != c["id"]}
         for w in other_words(c["other"])[1:]:
@@ -223,12 +226,12 @@ def main():
         print(f"Dry run: {len(new_subtexts)} subtexts, {len(suggestions)} suggestions; nothing written")
         return
     if new_articles:
-        for cid, sp in new_articles.items():
+        for cid, (sp, en) in new_articles.items():
             e = edits.get(cid)
             if e:
-                e.update(spanish=sp, t=now, h=(e.get("h") or []) + [[now, "fmt"]])
+                e.update(spanish=sp, english=en, t=now, h=(e.get("h") or []) + [[now, "fmt"]])
             else:
-                e = {"id": cid, "spanish": sp, "english": "", "sense": "", "t": now, "h": [[now, "fmt"]]}
+                e = {"id": cid, "spanish": sp, "english": en, "sense": "", "t": now, "h": [[now, "fmt"]]}
                 record["reviews"].append(e)
                 edits[cid] = e
         if not new_subtexts:

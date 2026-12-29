@@ -30,7 +30,8 @@ Read it before writing cards. The rules people forget most:
   the subtext (pasar / to go by, not "to go by (time)").
 - Keep "Grammatical context: none." in analyses. Don't add second prepositions.
 - Every noun shows its article in both languages: el umbral / the threshold (agreed Dec 29;
-  format-only). Stressed-a feminine: "el arma · feminine". `noun_article.py` decides;
+  format-only). Stressed-a feminine: "el arma · feminine"; one form for both genders:
+  "el/la albañil · either gender"; person nouns that change form: "el despistado / la despistada". `noun_article.py` decides;
   subtext_writer adds it to new cards each night, and Inbox notes should include it.
   New noun analyses get a "Gender:" section with the reason and a mnemonic (always).
 

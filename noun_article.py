@@ -1,58 +1,66 @@
-"""Which nouns show their article (el/la) on the card: the ones whose gender an
-upper-intermediate learner can't tell from the ending.
+"""Articles on noun cards (agreed Dec 29 2026): every noun shows its article in both
+languages, so the learner always produces it: el umbral / the threshold, la mesa / the
+table, los modales / the manners.
 
-Shown with the article:
-- nouns ending in -e, except reliable suffixes (-umbre feminine, -aje masculine)
-- nouns ending in a consonant, except reliable suffixes (-ción/-sión/-dad/-tad/-tud/
-  -ez/-itis/-sis feminine; -or/-ón masculine) and plurals in -os/-as
-- exceptions to the -o/-a pattern (la mano, el mapa, el problema)
-Not shown: regular -o masculine / -a feminine nouns, reliable suffixes, people nouns
-whose gender follows the person (no single gender in the part of speech).
+Spanish article from the part of speech:
+- noun (M) -> el, noun (F) -> la; plural noun (M/F) -> los/las
+- noun (FX): feminine with a stressed a- -> el (el agua, el aula, el arma)
+- noun (CH): person nouns that change form by gender (despistado/despistada) -> el,
+  the dictionary's masculine form
+- noun (CO): one form for both genders (el/la albañil, el/la testigo) -> el/la
+A few common-gender entries in the sheet are really one gender; FIXED_ARTICLE overrides.
 """
 
 import re
 
-FEM_SUFFIXES = ("ción", "sión", "dad", "tad", "tud", "umbre", "ez", "eza", "itis", "sis")
-MASC_SUFFIXES = ("aje", "or", "ón")
+FIXED_ARTICLE = {"coliflor": "la", "portátil": "el"}
+_HAS_ES = re.compile(r"^(el|la|los|las|el/la|lo)\s", re.I)
+_HAS_EN = re.compile(r"^(the|a|an)\s", re.I)
 
 
-def gender_of(pos):
-    pos = (pos or "").lower()
-    if "(m)" in pos and "(f)" not in pos:
-        return "M"
-    if "(f)" in pos and "(m)" not in pos:
-        return "F"
+def is_noun(pos):
+    return (pos or "").strip().lower().startswith(("noun", "plural noun"))
+
+
+def spanish_article(spanish, pos):
+    p = (pos or "").strip().lower()
+    word = (spanish or "").strip().lower()
+    if word in FIXED_ARTICLE:
+        return FIXED_ARTICLE[word]
+    plural = p.startswith("plural")
+    if "(fx)" in p:
+        return "el"
+    if "(co)" in p:
+        return "el/la"
+    if "(f)" in p:
+        return "las" if plural else "la"
+    if "(m)" in p or "(ch)" in p:
+        return "los" if plural else "el"
     return None
 
 
-def head_word(spanish):
-    """The noun itself: drop a leading article and anything after the first word."""
-    w = re.sub(r"^(el|la|los|las)\s+", "", (spanish or "").strip().lower())
-    return w.split()[0] if w else ""
-
-
-def needs_article(spanish, pos):
-    g = gender_of(pos)
-    if not g or not (pos or "").lower().lstrip().startswith(("noun", "plural noun")):
-        return False
-    w = head_word(spanish)
-    if not w or re.match(r"^(el|la|los|las)\s", (spanish or "").strip().lower()):
-        return False  # already shows its article
-    if w.endswith(("os", "as")):
-        return False
-    if w.endswith("o"):
-        return g == "F"
-    if w.endswith("a"):
-        return g == "M" and not w.endswith(("eza",))
-    if g == "F" and w.endswith(FEM_SUFFIXES):
-        return False
-    if g == "M" and w.endswith(MASC_SUFFIXES):
-        return False
-    return True
-
-
 def with_article(spanish, pos):
-    """'umbral' -> 'el umbral'; plural nouns get los/las."""
-    plural = (pos or "").lower().startswith("plural")
-    art = {("M", False): "el", ("F", False): "la", ("M", True): "los", ("F", True): "las"}[(gender_of(pos), plural)]
-    return f"{art} {spanish.strip()}"
+    """'umbral' -> 'el umbral'; unchanged if it already has an article or isn't a noun.
+    A feminine noun that takes el (stressed a-) says so on the Spanish side:
+    'el arma · feminine'."""
+    s = (spanish or "").strip()
+    if not is_noun(pos) or not s or _HAS_ES.match(s):
+        return s
+    art = spanish_article(s, pos)
+    if not art:
+        return s
+    note = " · feminine" if "(fx)" in (pos or "").lower() else ""
+    return f"{art} {s}{note}"
+
+
+def with_the(english, pos):
+    """'threshold' -> 'the threshold'; unchanged if it already has an article."""
+    e = (english or "").strip()
+    if not is_noun(pos) or not e or _HAS_EN.match(e):
+        return e
+    return f"the {e}"
+
+
+# Kept for older callers: every noun now shows its article
+def needs_article(spanish, pos):
+    return is_noun(pos) and with_article(spanish, pos) != (spanish or "").strip()

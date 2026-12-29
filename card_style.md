@@ -31,12 +31,12 @@ CARD STYLE (how this learner's flashcards are written; follow it exactly):
        a mediados de (algo) / in the middle of (something); vete a (algún lugar) / go to (somewhere)
    When the object is nearly always one kind of thing, name it on both sides:
        desempeñar (un papel) / to play (a role)
-   A noun whose gender the ending doesn't show gets its article on the Spanish side only
-   (English stays bare): -e endings and most consonant endings, and exceptions to -o/-a:
-       el umbral / threshold; la fuente / fountain; el puente / bridge; el mapa / map
-   Not for regular -o masculine / -a feminine nouns, reliable suffixes (-ción, -dad, -tud,
-   -umbre, -eza feminine; -aje, -or, -ón masculine) or people nouns (el/la asesor).
-   Use el/la (los/las for plural nouns), never un/una. (noun_article.py applies this rule.)
+   Every noun shows its article in both languages, so the learner always produces it:
+       el umbral / the threshold; la mesa / the table; los modales / the manners
+   Feminine nouns with a stressed a- take el and say so on the Spanish side:
+       el arma · feminine / the weapon
+   One form for both genders: el/la albañil / the bricklayer. Person nouns that change
+   form use the masculine: el despistado / the scatterbrain. (noun_article.py applies this.)
 4. "le":
    - gustar-type (the thing is the subject, the person the indirect object): "(a alguien)"
      first, le attached: (a alguien) costarle / to be hard (for someone). When the English

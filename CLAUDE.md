@@ -29,10 +29,10 @@ Read it before writing cards. The rules people forget most:
 - Parentheses in the English are only for slots to fill; hints, register and nuance go in
   the subtext (pasar / to go by, not "to go by (time)").
 - Keep "Grammatical context: none." in analyses. Don't add second prepositions.
-- Nouns whose gender the ending doesn't show (-e, most consonants, -o/-a exceptions) show
-  el/la on the Spanish side only: el umbral / threshold. `noun_article.py` decides;
-  subtext_writer adds it to new cards each night. New noun analyses get a "Gender:"
-  section with the reason and a mnemonic (always, even for regular -o/-a).
+- Every noun shows its article in both languages: el umbral / the threshold (agreed Dec 29;
+  format-only). Stressed-a feminine: "el arma · feminine". `noun_article.py` decides;
+  subtext_writer adds it to new cards each night, and Inbox notes should include it.
+  New noun analyses get a "Gender:" section with the reason and a mnemonic (always).
 
 ## Where the data lives
 - Google Sheet `14oqOzF2MXMDvhp8XbZo1fa3yFHTW3anVgfFrHvK4tNc`, readable without login as CSV:

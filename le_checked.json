@@ -2341,6 +2341,10 @@
  "rociar: to spray": {
   "kind": "seeded"
  },
+ "romperse: to break": {
+  "date": "2026-12-30",
+  "kind": "none"
+ },
  "roncar: to snore": {
   "kind": "seeded"
  },
@@ -2738,6 +2742,14 @@
  },
  "zarpar: to set sail": {
   "kind": "seeded"
+ },
+ "¡anímate!: go for it!": {
+  "date": "2026-12-30",
+  "kind": "none"
+ },
+ "¡pasa! (tú) / ¡pase! (usted) / ¡pasen! (ustedes): after you!": {
+  "date": "2026-12-30",
+  "kind": "none"
  },
  "¿a que no (haces algo)?: bet you can't (do something)!": {
   "date": "2026-12-29",

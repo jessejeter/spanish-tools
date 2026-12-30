@@ -73,5 +73,11 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "Update SRS model weights and review forecast"
           # Other bot workflows (version stamp, vocab sync) may have pushed meanwhile
-          git pull --rebase origin main
-          git push
+          # Retry: GitHub can briefly be unreachable, or another bot may have pushed meanwhile
+          for i in 1 2 3 4; do
+            git pull --rebase origin main && git push && exit 0
+            echo "push failed; retrying in $((i * 15)) s ($i/4)"
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 15))
+          done
+          exit 1

@@ -28,7 +28,9 @@ CARD STYLE (how this learner's flashcards are written; follow it exactly):
    A phrase or preposition that ends in a preposition shows its object in both languages,
    so neither side is left hanging ("on the verge of" what?):
        al borde de (algo) / on the verge of (something); pese a (algo) / in spite of (something);
-       a mediados de (algo) / in the middle of (something); vete a (algún lugar) / go to (somewhere)
+       a mediados de (un periodo) / in the middle of (a period); vete a (algún lugar) / go to (somewhere)
+   This holds even when the English is one word: a pesar de (algo) / despite (something),
+   alrededor de (una hora) / around (a time).
    When the object is nearly always one kind of thing, name it on both sides:
        desempeñar (un papel) / to play (a role)
    Every noun shows its article in both languages, so the learner always produces it:

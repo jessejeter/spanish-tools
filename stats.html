@@ -1211,6 +1211,8 @@ async function main() {
         continue;
       }
       activeCount++;
+      const snoozeUntil = (srs.__snooze__?.reviews || []).find(x => x.id === `${card.spanish}: ${card.english}`.toLowerCase())?.until;
+      if (snoozeUntil && today < snoozeUntil) continue;  // still active, but not due: held back until a date (see index.html)
       // Counted like the flashcard page's "<90%": not cards first seen today, not cards
       // in the 2-minute holdout after a miss, and a miss within the hour counts as low
       if (card.dateReviewed === today) continue;

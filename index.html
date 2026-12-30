@@ -823,6 +823,23 @@ function isAnalysisKey(k) { return k === ANALYSIS_SYNC_KEY || String(k).startsWi
 function getAnalysisUpdates() {
   try { return JSON.parse(localStorage.getItem(ANALYSIS_UPDATES_KEY)) || {}; } catch { return {}; }
 }
+// ---- Snoozed cards ----
+// Cards held back until a date ("__snooze__" sync record, entries { id, until: "YYYY-MM-DD" },
+// written by Claude at the learner's request): not picked and not counted as due before then.
+const SNOOZE_KEY = 'spanish-flashcards-snooze';
+function getSnoozes() {
+  try { return JSON.parse(localStorage.getItem(SNOOZE_KEY)) || {}; } catch { return {}; }
+}
+function absorbSnoozes(remote) {
+  const out = {};
+  for (const e of remote?.__snooze__?.reviews || []) if (e?.id && e.until) out[e.id] = e.until;
+  localStorage.setItem(SNOOZE_KEY, JSON.stringify(out));
+}
+function isSnoozed(card) {
+  const until = getSnoozes()[card?.id];
+  return !!until && todayStr() < until;
+}
+
 function absorbAnalysisUpdates(remote) {
   const ups = getAnalysisUpdates();
   for (const k of Object.keys(remote || {}).filter(isAnalysisKey)) {
@@ -1775,7 +1792,7 @@ function updateCounter() {
   const now = Date.now();
   const inHoldout = c => recentFails[c.key] && now - recentFails[c.key] < 2 * 60 * 1000;
   const holdout = allCards.filter(inHoldout).length;
-  const under90 = allCards.filter(c => !srs[c.key]?.retired && c.dateReviewed !== todayStr() && srs[c.key]?.reviews?.length > 0 && !inHoldout(c) && getPRecall(srs[c.key], false, c.key) < 0.9).length;
+  const under90 = allCards.filter(c => !srs[c.key]?.retired && !isSnoozed(c) && c.dateReviewed !== todayStr() && srs[c.key]?.reviews?.length > 0 && !inHoldout(c) && getPRecall(srs[c.key], false, c.key) < 0.9).length;
   parts.push(`<90%: ${under90}`);
   parts.push(`Holdout: ${holdout}`);
   // Daily WAA stays hidden (greyed) so it can't be played to; a tap shows it
@@ -1926,6 +1943,7 @@ async function syncRemoteSRS() {
     mergeDisplayEdits(displayReviewsFrom(remote));
     if (absorbRemoteNotes(notesFrom(remote))) pushCardNotes();
     absorbAnalysisUpdates(remote);
+    absorbSnoozes(remote);
     if (absorbSuggestions(remote)) pushSuggestions();
     refreshSuggestBanner(true);
     if (currentCard) showAnalysisUpdate(currentCard, getSRS()[currentCard.key]);
@@ -2144,6 +2162,7 @@ function pickNextCard() {
   // not the just-graded card, not in the 2-minute fail holdout
   const eligible = allCards.filter(c => {
     if (srs[c.key]?.retired) return false;
+    if (isSnoozed(c)) return false;
     if (c.dateAdded === today) return false;
     if (c.dateReviewed === today) return false;
     if (c.spanish === currentCard?.spanish) return false;  // not even another meaning of the same word

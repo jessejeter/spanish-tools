@@ -104,6 +104,11 @@ Serve the repo locally and drive it with Playwright: preinstalled, no install ne
 script.google.com to inject test data, and stub the Chart.js CDN, which the sandbox
 blocks. Don't push test data to the real sync store.
 
+## Holding cards back
+`__snooze__` sync record: entries `{id, until: "YYYY-MM-DD"}`. Before that date the app
+doesn't pick the card or count it as due (index.html `isSnoozed`, stats.html). Use it when
+the learner asks to hold cards out until a day; the whole record is replaced on write.
+
 ## The learner's to-do list
 Features they want and things to check later live in the sync store's `__todo__` record
 (home page, "☑ To do"): entries `{id, title, detail, done, t}`. Add an item there when they

@@ -30,7 +30,9 @@ Read it before writing cards. The rules people forget most:
   the subtext (pasar / to go by, not "to go by (time)").
 - Exclamations/questions: ¡…! / ¿…? on the Spanish side whenever the English has ! or ?.
   Anything said to someone notes the addressee in the subtext: "(to one person, informal)".
-- Keep "Grammatical context: none." in analyses. Don't add second prepositions.
+- Keep "Grammatical context: none." in analyses. Don't list alternative prepositions for
+  the same slot ("a/con" when either works); a second slot with its own role is fine:
+  hacer quedar mal (a alguien) (con otra persona) / to make (someone) look bad (to someone else).
 - Every noun shows its article in both languages: el umbral / the threshold (agreed Dec 29;
   format-only). Stressed-a feminine: "el arma · feminine"; one form for both genders:
   "el/la albañil · either gender"; person nouns that change form: "el despistado / la despistada". `noun_article.py` decides;

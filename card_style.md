@@ -25,6 +25,9 @@ CARD STYLE (how this learner's flashcards are written; follow it exactly):
    - A grammar pattern with a gerund: "(+ gerundio)" / "(doing something)":
        ir (+ gerundio) / to gradually (do something); seguir (+ gerundio) / to keep (doing something)
 3. A preposition the verb needs is part of the Spanish: aferrarse a (algo), quedar (con alguien).
+   Don't list alternative prepositions for the same slot ("a/con" when either works). A second
+   slot with its own role is fine: hacer quedar mal (a alguien) (con otra persona) /
+   to make (someone) look bad (to someone else).
    A phrase or preposition that ends in a preposition shows its object in both languages,
    so neither side is left hanging ("on the verge of" what?):
        al borde de (algo) / on the verge of (something); pese a (algo) / in spite of (something);

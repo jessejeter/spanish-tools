@@ -28,6 +28,8 @@ Read it before writing cards. The rules people forget most:
   "(general)" = the broad word, "esp. ..." = a narrower specialty, "only ..." = a strict limit.
 - Parentheses in the English are only for slots to fill; hints, register and nuance go in
   the subtext (pasar / to go by, not "to go by (time)").
+- Exclamations/questions: ¡…! / ¿…? on the Spanish side whenever the English has ! or ?.
+  Anything said to someone notes the addressee in the subtext: "(to one person, informal)".
 - Keep "Grammatical context: none." in analyses. Don't add second prepositions.
 - Every noun shows its article in both languages: el umbral / the threshold (agreed Dec 29;
   format-only). Stressed-a feminine: "el arma · feminine"; one form for both genders:

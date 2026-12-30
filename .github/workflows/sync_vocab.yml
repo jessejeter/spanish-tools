@@ -85,9 +85,14 @@ jobs:
           git add spanishdict_vocab.csv
           git commit -m "Update vocabulary data"
           # Other bot workflows (version stamp, retrain) may have pushed meanwhile
-          git pull --rebase origin main
-          git push
-
+          # Retry: GitHub can briefly be unreachable, or another bot may have pushed meanwhile
+          for i in 1 2 3 4; do
+            git pull --rebase origin main && git push && exit 0
+            echo "push failed; retrying in $((i * 15)) s ($i/4)"
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 15))
+          done
+          exit 1
       - name: Install analysis dependencies
         if: steps.guard.outputs.skip != 'true'
         run: pip install google-auth google-api-python-client
@@ -170,9 +175,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git commit -m "Update le check record"
-          git pull --rebase origin main
-          git push
-
+          # Retry: GitHub can briefly be unreachable, or another bot may have pushed meanwhile
+          for i in 1 2 3 4; do
+            git pull --rebase origin main && git push && exit 0
+            echo "push failed; retrying in $((i * 15)) s ($i/4)"
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 15))
+          done
+          exit 1
       # Last step, after everything is saved: records that today's sync finished and,
       # if Gemini answered 402 Payment Required, has the billing_email job below fail the
       # run so GitHub emails "Gemini credit ran out, N cards queued" (at most once a day). Later backup

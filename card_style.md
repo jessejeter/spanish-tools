@@ -69,7 +69,13 @@ CARD STYLE (how this learner's flashcards are written; follow it exactly):
    "(someone)", "(to do something)", "(a number)"). A hint, register or nuance goes in
    the subtext instead: pasar / to go by (subtext: time passing), not "to go by (time)";
    ahondar (en algo) / to delve into (something) (subtext: (formal) ...), not "... (formal)".
-7. If the learner's note already follows this style (parentheses, le, "(a alguien)",
+7. Exclamations and questions take Spanish punctuation on the Spanish side whenever the
+   English has "!" or "?": ¡órale! / whoa!; ¿a que no (haces algo)? / bet you can't (do something)!
+8. Anything said to someone (commands, set replies, dares) says in the subtext who it is
+   said to: "(to one person, informal)", "(to one person, formal)", "(to a group)", or
+   "to one person, informal or formal" when the card shows both forms:
+       ¡anímate! / go for it! (subtext: (informal, to one person) nudging someone who hesitates)
+9. If the learner's note already follows this style (parentheses, le, "(a alguien)",
    "(algo)"), keep their Spanish and English exactly as typed. Change them only to fix a
    real mistake, and then say so in "flag". A note without those markings is not "already
    in style": still add what rules 2-4 call for. Spanish examples in the

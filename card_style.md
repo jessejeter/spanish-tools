@@ -33,6 +33,8 @@ CARD STYLE (how this learner's flashcards are written; follow it exactly):
    alrededor de (una hora) / around (a time).
    When the object is nearly always one kind of thing, name it on both sides:
        desempeñar (un papel) / to play (a role)
+   When any noun fits, use a generic slot, never a sample word: (cosa) / (thing):
+       por más (cosa) que (alguien haga) / no matter how much (thing) (someone does)
    Every noun shows its article in both languages, so the learner always produces it:
        el umbral / the threshold; la mesa / the table; los modales / the manners
    Feminine nouns with a stressed a- take el and say so on the Spanish side:

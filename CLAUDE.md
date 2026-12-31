@@ -37,6 +37,8 @@ Read it before writing cards. The rules people forget most:
   format-only). Stressed-a feminine: "el arma · feminine"; one form for both genders:
   "el/la albañil · either gender"; person nouns that change form: "el despistado / la despistada". `noun_article.py` decides;
   subtext_writer adds it to new cards each night, and Inbox notes should include it.
+  SpanishDict sometimes tags a noun phrase as "phrase" (ritmo cardíaco, media naranja), which
+  the nightly rule skips: when you see one, add the article by hand (format-only).
   New noun analyses get a "Gender:" section with the reason and a mnemonic (always).
 
 ## Where the data lives

@@ -45,6 +45,10 @@ CARD STYLE (how this learner's flashcards are written; follow it exactly):
    One form for both genders: el/la albañil · either gender / the bricklayer. Person nouns
    that change form show both: el despistado / la despistada = the scatterbrain.
    (noun_article.py applies this.)
+   An intransitive -se verb (the thing does it to itself) whose English verb could also take
+   an object shows the subject in English, so it can't be read as "you do it to something":
+       romperse / (something) to break; derretirse / (something) to melt
+   Not for verbs where the person acts on themselves (despertarse / to wake up).
 4. "le":
    - gustar-type (the thing is the subject, the person the indirect object): "(a alguien)"
      first, le attached: (a alguien) costarle / to be hard (for someone). When the English

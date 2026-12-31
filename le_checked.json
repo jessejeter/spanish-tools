@@ -4,6 +4,11 @@
   "kind": "gustar",
   "spanish": "(a alguien) acabársele (algo) · like gustar"
  },
+ "(a alguien) olvidársele (algo): to forget (something)": {
+  "date": "2026-12-31",
+  "kind": "gustar",
+  "spanish": "(a alguien) olvidársele (algo) · like gustar"
+ },
  "(algo) en sí (mismo): (something) in itself": {
   "date": "2026-12-24",
   "kind": "none"
@@ -1260,6 +1265,12 @@
  "envidiar: to envy": {
   "kind": "seeded"
  },
+ "equilibrar: to balance": {
+  "date": "2026-12-31",
+  "english": "to balance (something)",
+  "kind": "shape",
+  "spanish": "equilibrar (algo)"
+ },
  "equivocarse de (algo): to get the wrong (something)": {
   "date": "2026-12-26",
   "kind": "none"
@@ -1631,6 +1642,10 @@
  },
  "juzgar: to judge": {
   "kind": "seeded"
+ },
+ "la parte de abajo: the bottom part": {
+  "date": "2026-12-31",
+  "kind": "none"
  },
  "lagrimear: to tear up": {
   "kind": "seeded"
@@ -2207,6 +2222,10 @@
  },
  "recopilar: to compile": {
   "kind": "seeded"
+ },
+ "recordar (algo): to remember (something)": {
+  "date": "2026-12-31",
+  "kind": "none"
  },
  "recordar: to remind": {
   "kind": "seeded"

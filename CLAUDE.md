@@ -28,6 +28,8 @@ Read it before writing cards. The rules people forget most:
   "(general)" = the broad word, "esp. ..." = a narrower specialty, "only ..." = a strict limit.
 - Parentheses in the English are only for slots to fill; hints, register and nuance go in
   the subtext (pasar / to go by, not "to go by (time)").
+- An intransitive -se verb whose English verb could also take an object shows the subject:
+  romperse / (something) to break (not for despertarse / to wake up).
 - Exclamations/questions: ¡…! / ¿…? on the Spanish side whenever the English has ! or ?.
   Anything said to someone notes the addressee in the subtext: "(to one person, informal)".
 - Keep "Grammatical context: none." in analyses. Don't list alternative prepositions for

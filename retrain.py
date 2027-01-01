@@ -258,6 +258,69 @@ def train(rows: list, name: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# Model shift: how many cards are due (P(recall) < 90%) right now under the previous model
+# vs the new one, for the Stats page. Same inputs as the app; retired and snoozed cards left out.
+# ---------------------------------------------------------------------------
+SHIFT_FILE = OUTPUT_DIR / "model_shift.json"
+
+
+def forward(X: np.ndarray, model: dict) -> np.ndarray:
+    if model.get("ensemble"):
+        return np.mean([forward(X, m) for m in model["ensemble"]], axis=0)
+    n = len(model["scaler_mean"])
+    X = X[:, :n] if X.shape[1] >= n else np.hstack([X, np.zeros((len(X), n - X.shape[1]))])
+    a = (X - np.array(model["scaler_mean"])) / np.array(model["scaler_std"])
+    for i, (W, b) in enumerate(zip(model["weights"], model["biases"])):
+        z = a @ np.array(W) + np.array(b)
+        a = np.maximum(z, 0) if i < len(model["weights"]) - 1 else 1 / (1 + np.exp(-np.clip(z, -20, 20)))
+    return a[:, 0]
+
+
+def current_features(srs: dict, edits: dict, all_srs: dict) -> np.ndarray:
+    now = datetime.now(REVIEW_TZ).replace(tzinfo=None)
+    now_ms = time.time() * 1000
+    today = now.strftime("%Y-%m-%d")
+    snoozed = set()
+    for k, v in all_srs.items():
+        if k == "__snooze__":
+            for e in (v or {}).get("reviews") or []:
+                if (e.get("until") and today < e["until"]) or (e.get("until_t") or 0) > now_ms:
+                    snoozed.add(e.get("id"))
+    try:
+        owners = json.loads((OUTPUT_DIR / "srs_keys.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        owners = {}
+    rows = []
+    for word, data in srs.items():
+        reviews = data.get("reviews") or []
+        if data.get("retired") or not reviews or owners.get(word, word) in snoozed or word in snoozed:
+            continue
+        try:
+            last = datetime.fromisoformat(reviews[-1]["date"].replace("Z", ""))
+            first = datetime.fromisoformat(reviews[0]["date"].replace("Z", ""))
+        except (KeyError, ValueError):
+            continue
+        nc = sum(1 for r in reviews if r.get("passed"))
+        nw = len(reviews) - nc
+        rows.append([
+            math.log1p(max((now - last).total_seconds() / 86400, 0.01)), nc, nw, nc / len(reviews),
+            math.log1p(len(reviews)), math.log1p(max((now - first).total_seconds() / 86400, 0.01)),
+            *changed_between(edits.get(word, []), last, now),
+        ])
+    return np.array(rows, dtype=float)
+
+
+def write_model_shift(old_model: dict | None, new_model: dict, X: np.ndarray):
+    if old_model is None or not len(X):
+        return
+    before = int((forward(X, old_model) < 0.9).sum())
+    after = int((forward(X, new_model) < 0.9).sum())
+    SHIFT_FILE.write_text(json.dumps({"at": datetime.now(REVIEW_TZ).isoformat(timespec="minutes"),
+                                      "due_before": before, "due_after": after, "shift": after - before}))
+    print(f"  model shift: {before} due under the old model, {after} under the new ({after - before:+d})")
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
@@ -305,6 +368,11 @@ def main():
             failed = True
             continue
 
+        try:
+            old_model = json.loads(output_path.read_text()) if output_path.exists() else None
+            write_model_shift(old_model, model, current_features(srs, edits, all_srs))
+        except Exception as e:  # never blocks saving the model
+            print(f"  couldn't measure the model shift ({e})")
         output_path.write_text(json.dumps(model))  # compact: 10 members
         print(f"  wrote {output_path.name}")
 

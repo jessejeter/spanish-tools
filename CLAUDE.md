@@ -113,7 +113,8 @@ script.google.com to inject test data, and stub the Chart.js CDN, which the sand
 blocks. Don't push test data to the real sync store.
 
 ## Holding cards back
-`__snooze__` sync record: entries `{id, until: "YYYY-MM-DD"}`. Before that date the app
+`__snooze__` sync record: entries `{id, until: "YYYY-MM-DD"}` (set by Claude) or
+`{id, until_t: ms}` (the app's ⏰ Snooze button, 5 min to 4 h). Until then the app
 doesn't pick the card or count it as due (index.html `isSnoozed`, stats.html). Use it when
 the learner asks to hold cards out until a day; the whole record is replaced on write.
 

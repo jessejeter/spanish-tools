@@ -272,6 +272,11 @@ a.stat-card:active { opacity: 0.6; }
       <div class="stat-value" id="s-low-recall">—</div>
       <div class="stat-label">P(recall) &lt; 90%</div>
     </a>
+    <div class="stat-card" title="Cards due under the previous model vs the new one, when the model last retrained">
+      <div class="stat-value" id="s-shift">—</div>
+      <div class="stat-label">Model shift (last run)</div>
+      <div id="s-shift-sub" style="font-size:10px;color:var(--text-dim);opacity:0.7;margin-top:2px;"></div>
+    </div>
     <div class="stat-card">
       <div class="stat-value" id="s-time-today">—</div>
       <div class="stat-label">Time Today</div>
@@ -2183,6 +2188,15 @@ async function main() {
 }
 
 main();
+</script>
+<script>
+// Model shift: cards due (<90%) under the old vs the new model at the last retrain (retrain.py)
+fetch('model_shift.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(m => {
+  if (!m) return;
+  document.getElementById('s-shift').textContent = (m.shift > 0 ? '+' : '') + m.shift;
+  const when = new Date(m.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  document.getElementById('s-shift-sub').textContent = `${m.due_before} → ${m.due_after} due · ${when}`;
+}).catch(() => {});
 </script>
 </body>
 </html>

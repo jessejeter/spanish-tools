@@ -70,6 +70,7 @@ jobs:
           fi
           git add vocab_model.json model_version.json
           if [ -f forecast.json ]; then git add forecast.json; fi
+          if [ -f model_shift.json ]; then git add model_shift.json; fi
           git diff --cached --quiet && exit 0
           git commit -m "Update SRS model weights and review forecast"
           # Other bot workflows (version stamp, vocab sync) may have pushed meanwhile

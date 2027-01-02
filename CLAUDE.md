@@ -26,6 +26,11 @@ Read it before writing cards. The rules people forget most:
   al borde de (algo) / on the verge of (something).
 - Subtext (the note under the English) is English only, one meaning, no "(also)".
   "(general)" = the broad word, "esp. ..." = a narrower specialty, "only ..." = a strict limit.
+- Narrower than the English (reclamo for "complaint", carretera for "road", a regional or
+  vulgar word): the subtext says so, and propose the general word (queja, calle) as a card.
+  Watch for it when a card is added or reviewed with a thin subtext. The nightly subtext
+  writer does this for new cards: it tightens the subtext and puts "Add the general word: …"
+  on the learner's to-do list.
 - Parentheses in the English are only for slots to fill; hints, register and nuance go in
   the subtext (pasar / to go by, not "to go by (time)").
 - An intransitive -se verb whose English verb could also take an object shows the subject:

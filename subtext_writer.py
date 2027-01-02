@@ -96,6 +96,11 @@ Write the new card's subtext in the learner's style:
 - No literal meanings, etymology or explanations: only what helps pick the right word.
 - One meaning only: it clarifies the card's meaning, never adds another. No "(also) ...",
   no second sense after ";" or "or".
+- Narrower than the English? If this Spanish word is not the general, everyday translation
+  of the English (it's narrower, regional, formal, informal or vulgar), the subtext must say
+  so, or the learner will reach for it whenever they mean the English word: e.g. reclamo
+  "a formal claim, to a company or an authority" (the general word for complaint is queja);
+  carretera "between towns: a highway" (road in general is calle / camino).
 - Empty string if the English is already unambiguous and there are no similar cards.
 Examples of subtexts the learner liked: "cut into chunks, or an excerpt" vs "broken,
 torn, or just a bit of"; "about how hard it hits: evidence, arguments, blows" vs "about
@@ -105,7 +110,44 @@ how absolute it is: refusals, denials"; "(formal) lack, deficiency, or shortage"
 Then, for each similar card whose subtext would no longer tell it apart from the new card,
 suggest a new subtext for it in the same style. Only when it's really needed.
 
-Return JSON: {{"subtext": "...", "sibling_changes": [{{"id": "...", "subtext": "...", "reason": "one short sentence"}}]}}"""
+Finally, if the new card's word is narrower than its English and the general everyday word
+isn't among the similar cards above, name it as a card the learner could add, in the same
+style (Spanish with its article for nouns, English, English-only subtext starting
+"(general)"); otherwise null.
+
+Return JSON: {{"subtext": "...", "sibling_changes": [{{"id": "...", "subtext": "...", "reason": "one short sentence"}}],
+  "general_word": {{"spanish": "...", "english": "...", "subtext": "...", "why": "one short sentence"}} or null}}"""
+
+
+def propose_general_words(general_words, cards):
+    """A new card whose word is narrower than its English (reclamo for "complaint"): propose
+    the general word as a card, as an item on the learner's to-do list (home page), unless
+    the deck or the list already has it."""
+    have = {base(c["spanish"]) for c in cards}
+    try:
+        remote = json.load(urllib.request.urlopen(APPS_SCRIPT_URL))
+        items = (remote.get("__todo__") or {}).get("reviews") or []
+        listed = " ".join((x.get("title") or x.get("text") or "").lower() for x in items)
+        t = int(time.time() * 1000)
+        added = 0
+        for i, (card, gw) in enumerate(general_words):
+            sp = gw["spanish"].strip()
+            if base(sp) in have or sp.lower() in listed:
+                continue
+            note = f'{sp} = {gw["english"].strip()}. Note under the English: {(gw.get("subtext") or "").strip()}'
+            items.append({"id": f"td{t + i:x}", "t": t + i, "done": False,
+                          "title": f"Add the general word: {sp} = {gw['english'].strip()}",
+                          "detail": f"Your new card {card['spanish']} = {card['english']} is a narrower word. "
+                                    f"{(gw.get('why') or '').strip()}\n\nSuggested card (Inbox form): {note}"})
+            added += 1
+        if added:
+            body = [{"word": "__todo__", "reviews": items, "lastReview": date.today().isoformat(), "retired": False}]
+            req = urllib.request.Request(APPS_SCRIPT_URL, data=json.dumps(body, ensure_ascii=False).encode(),
+                                         headers={"Content-Type": "text/plain"}, method="POST")
+            urllib.request.urlopen(req).read()
+        print(f"General words proposed on the to-do list: {added}")
+    except Exception as e:  # never blocks the rest of the run
+        print(f"  Couldn't add general-word proposals ({e})")
 
 
 def main():
@@ -179,7 +221,7 @@ def main():
     ids = {c["id"]: c for c in cards}
 
     now = int(time.time() * 1000)
-    new_subtexts, suggestions = {}, []
+    new_subtexts, suggestions, general_words = {}, [], []
     # Every noun shows its article in both languages (el umbral / the threshold)
     new_articles = {}
     for c in todo:
@@ -219,12 +261,19 @@ def main():
                 print(f"      suggest {ids[sid]['spanish']}: {ids[sid]['sense']!r} -> {st!r}")
                 suggestions.append({"id": sid, "t": now + n, "sense": st, "counts": True, "siblings": [c["id"]],
                                     "reason": (ch.get("reason") or f"New similar card: {c['spanish']}.").strip()})
+        gw = out.get("general_word")
+        if isinstance(gw, dict) and gw.get("spanish") and gw.get("english"):
+            general_words.append((c, gw))
+            print(f"      general word to add: {gw['spanish']} = {gw['english']}")
         done.add(c["id"])
         time.sleep(RATE_LIMIT_DELAY)
 
     if dry_run:
-        print(f"Dry run: {len(new_subtexts)} subtexts, {len(suggestions)} suggestions; nothing written")
+        print(f"Dry run: {len(new_subtexts)} subtexts, {len(suggestions)} suggestions, "
+              f"{len(general_words)} general words; nothing written")
         return
+    if general_words:
+        propose_general_words(general_words, cards)
     if new_articles:
         for cid, (sp, en) in new_articles.items():
             e = edits.get(cid)

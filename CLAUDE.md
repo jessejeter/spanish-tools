@@ -112,6 +112,12 @@ Serve the repo locally and drive it with Playwright: preinstalled, no install ne
 script.google.com to inject test data, and stub the Chart.js CDN, which the sandbox
 blocks. Don't push test data to the real sync store.
 
+## The "<90%" counts
+The Cards top line ("<90%→3:30"), the Stats tile and the Search "low recall" list all count
+cards projected to be under 90% at the next ~3:30 AM retrain (`nextRetrainTime()` in each
+page), leaving out retired and snoozed cards; keep the three in step. Each card's own
+P(recall) line and the card ordering still use the current probability.
+
 ## Holding cards back
 `__snooze__` sync record: entries `{id, until: "YYYY-MM-DD"}` (set by Claude) or
 `{id, until_t: ms}` (the app's ⏰ Snooze button, 5 min to 4 h). Until then the app

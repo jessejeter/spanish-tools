@@ -270,7 +270,7 @@ a.stat-card:active { opacity: 0.6; }
   <div class="stats-grid stats-today">
     <a href="search.html?filter=low-recall" class="stat-card highlight">
       <div class="stat-value" id="s-low-recall">—</div>
-      <div class="stat-label">P(recall) &lt; 90%</div>
+      <div class="stat-label">P(recall) &lt; 90% → 3:30 AM</div>
     </a>
     <div class="stat-card" title="Cards due under the previous model vs the new one, when the model last retrained">
       <div class="stat-value" id="s-shift">—</div>
@@ -498,6 +498,14 @@ function buildEditTimes(cards, srs) {
   } catch {}
   editsByKey = {};
   for (const c of cards) if (edits[c.id]?.length) editsByKey[c.key] = edits[c.id];
+}
+
+// The next nightly retrain, about 3:30 AM on the phone's clock (Eastern): the "<90%" counts
+// are projected to then, so they show what's left to review before the model retrains
+function nextRetrainTime() {
+  const d = new Date(), t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 3, 30);
+  if (d >= t) t.setDate(t.getDate() + 1);
+  return t.getTime();
 }
 
 function getPRecallAt(data, refTime, key = null) {
@@ -1208,6 +1216,7 @@ async function main() {
     const today = todayStr();
 
     let lowRecall = 0, sheetsToday = 0, newInApp = 0, activeCount = 0, retiredCount = 0;
+    const retrainAt = nextRetrainTime();
     for (const card of reviewed) {
       const data = srs[card.key];
       if (data?.retired) { retiredCount++; continue; }
@@ -1224,7 +1233,8 @@ async function main() {
       const last = data.reviews[data.reviews.length - 1];
       const sinceLast = Date.now() - new Date(last.date).getTime();
       if (!last.passed && sinceLast < 2 * 60 * 1000) continue;
-      const p = !last.passed && sinceLast < 3600 * 1000 ? 0 : getPRecall(data, card.key);
+      // Projected to the next retrain (~3:30 AM), same as the flashcard page's "<90%→3:30"
+      const p = getPRecallAt(data, new Date(retrainAt), card.key);
       if (p !== null && p < 0.9) lowRecall++;
     }
 

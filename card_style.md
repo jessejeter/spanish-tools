@@ -70,6 +70,11 @@ CARD STYLE (how this learner's flashcards are written; follow it exactly):
    - Register in parentheses first: "(formal)", "(informal)", "(vulgar)", "(colloquial)".
    - A region tag only when the word really is regional, and as precisely as is true
      ("(Southern Cone)", "(much of Latin America)"); don't assume Mexico.
+5b. Narrower than the English: when the Spanish word isn't the general, everyday translation
+   of its English (narrower, regional, formal, informal or vulgar), the subtext says so:
+       el reclamo / the complaint (subtext: a formal claim, to a company or an authority)
+       la carretera / the road (subtext: between towns: a highway)
+   and the general word (queja, calle / camino) is worth proposing as its own card.
 6. English: one meaning only, never two joined by ";". "(someone)"/"(something)" go where
    natural English puts them: to run (someone) over.
    Parentheses in the English are only for slots the learner fills ("(something)",

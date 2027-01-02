@@ -1,1 +1,22 @@
-[]
+[
+ {
+  "id": "comprobar: to prove",
+  "spanish": "comprobar",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Card changed to \"to check (something)\": to verify it is true or right. Both halves rewritten to match."
+ },
+ {
+  "id": "alucinante: hallucinatory",
+  "spanish": "alucinante",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "Card changed to \"mind-blowing\" (informal, amazing), its everyday meaning. Both halves rewritten to match."
+ }
+]

@@ -41,6 +41,9 @@ Read it before writing cards. The rules people forget most:
   subtext_writer adds it to new cards each night, and Inbox notes should include it.
   SpanishDict sometimes tags a noun phrase as "phrase" (ritmo cardíaco, media naranja), which
   the nightly rule skips: when you see one, add the article by hand (format-only).
+  SpanishDict also tags some person nouns with one gender (alcalde, nieto): when a new card is
+  a person with a form for the other gender, show both ("el alcalde / la alcaldesa") and add
+  it to BOTH_FORMS in noun_article.py. Gendered English (niece, widow) keeps one form.
   New noun analyses get a "Gender:" section with the reason and a mnemonic (always).
 
 ## Where the data lives

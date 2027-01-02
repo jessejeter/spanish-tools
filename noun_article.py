@@ -16,6 +16,10 @@ import re
 FIXED_ARTICLE = {"coliflor": "la", "portátil": "el"}
 # Tagged one-form in the sheet but they do change: show both forms
 CHANGES_FORM = {"gruñón"}
+# Person nouns SpanishDict tags with one gender that have a form for the other
+BOTH_FORMS = {"alcalde": "el alcalde / la alcaldesa", "nieto": "el nieto / la nieta",
+              "sacerdote": "el sacerdote / la sacerdotisa", "azafata": "la azafata / el azafato",
+              "sicario": "el sicario / la sicaria"}
 _HAS_ES = re.compile(r"^(el|la|los|las|el/la|lo)\s", re.I)
 _HAS_ES_ART = _HAS_ES
 _HAS_EN = re.compile(r"^(the|a|an)\s", re.I)
@@ -68,6 +72,8 @@ def with_article(spanish, pos):
     s = (spanish or "").strip()
     if not is_noun(pos) or not s or _HAS_ES.match(s):
         return s
+    if s.lower() in BOTH_FORMS:
+        return BOTH_FORMS[s.lower()]
     art = spanish_article(s, pos)
     if not art:
         return s

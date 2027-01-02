@@ -847,6 +847,14 @@ function isAnalysisKey(k) { return k === ANALYSIS_SYNC_KEY || String(k).startsWi
 function getAnalysisUpdates() {
   try { return JSON.parse(localStorage.getItem(ANALYSIS_UPDATES_KEY)) || {}; } catch { return {}; }
 }
+// The next nightly retrain, about 3:30 AM on the phone's clock (Eastern): the "<90%" counts
+// are projected to then, so they show what's left to review before the model retrains
+function nextRetrainTime() {
+  const d = new Date(), t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 3, 30);
+  if (d >= t) t.setDate(t.getDate() + 1);
+  return t.getTime();
+}
+
 // ---- Snoozed cards ----
 // Cards held back ("__snooze__" sync record): { id, until: "YYYY-MM-DD" } (set by Claude at the
 // learner's request) or { id, until_t: ms } (the ⏰ Snooze button, minutes). Not picked and
@@ -1859,8 +1867,10 @@ function updateCounter() {
   const now = Date.now();
   const inHoldout = c => recentFails[c.key] && now - recentFails[c.key] < 2 * 60 * 1000;
   const holdout = allCards.filter(inHoldout).length;
-  const under90 = allCards.filter(c => !srs[c.key]?.retired && !isSnoozed(c) && c.dateReviewed !== todayStr() && srs[c.key]?.reviews?.length > 0 && !inHoldout(c) && getPRecall(srs[c.key], false, c.key) < 0.9).length;
-  parts.push(`<90%: ${under90}`);
+  // Projected to the next retrain (~3:30 AM); each card still shows, and is picked by, its current P
+  const at = nextRetrainTime();
+  const under90 = allCards.filter(c => !srs[c.key]?.retired && !isSnoozed(c) && c.dateReviewed !== todayStr() && srs[c.key]?.reviews?.length > 0 && !inHoldout(c) && computePFromHistory(srs[c.key].reviews, at, c.key) < 0.9).length;
+  parts.push(`<90%→3:30: ${under90}`);
   parts.push(`Holdout: ${holdout}`);
   // Daily WAA stays hidden (greyed) so it can't be played to; a tap shows it
   // until the next card is graded.

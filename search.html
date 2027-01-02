@@ -872,22 +872,32 @@ async function loadData() {
 let activeFilter = null;
 
 const FILTER_LABELS = {
-  'low-recall': 'P(recall) < 90%',
+  'low-recall': 'P(recall) < 90% → 3:30 AM',
   'new':        'No reviews yet',
   'retired':    'Retired',
 };
+
+// The next nightly retrain, about 3:30 AM on the phone's clock (Eastern): the "<90%" counts
+// are projected to then, so they show what's left to review before the model retrains
+function nextRetrainTime() {
+  const d = new Date(), t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 3, 30);
+  if (d >= t) t.setDate(t.getDate() + 1);
+  return t.getTime();
+}
 
 function applyFilter(cards) {
   if (!activeFilter) return cards;
 
   if (activeFilter === 'low-recall') {
-    const now = Date.now();
+    // Projected to the next retrain (~3:30 AM), like the flashcard and stats pages; snoozed left out
+    const at = nextRetrainTime(), today = new Date().toLocaleDateString('en-CA');
+    const snoozed = id => (srs.__snooze__?.reviews || []).some(x => x.id === id && ((x.until && today < x.until) || x.until_t > Date.now()));
     return cards
       .filter(c => {
         const data = srs[c.key];
-        return data && !data.retired && (data.reviews || []).length > 0;
+        return data && !data.retired && (data.reviews || []).length > 0 && !snoozed(c.id);
       })
-      .map(c => ({ c, p: computeP(srs[c.key].reviews, Date.now(), c.key) }))
+      .map(c => ({ c, p: computeP(srs[c.key].reviews, at, c.key) }))
       .filter(({ p }) => p !== null && p < 0.9)
       .sort((a, b) => a.p - b.p)
       .map(({ c }) => c);

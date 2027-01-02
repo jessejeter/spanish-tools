@@ -394,6 +394,9 @@ body {
   padding: 20px;
 }
 #edit-modal.visible { display: flex; }
+.btn-snooze { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: none; background: none;
+  font-size: 20px; line-height: 44px; padding: 0; cursor: pointer; opacity: 0.55; border-radius: 50%; }
+.btn-snooze:hover, .btn-snooze:focus-visible { opacity: 1; background: rgba(255,255,255,0.08); }
 #snooze-modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 100;
   align-items: center; justify-content: center; padding: 20px; }
 #snooze-modal.visible { display: flex; }
@@ -558,6 +561,7 @@ body {
   <div class="card-container" id="card-container">
     <div class="card" id="card">
       <div class="card-face card-front">
+        <button class="btn-snooze" onclick="event.stopPropagation(); openSnooze();" title="Snooze this card" aria-label="Snooze this card">💤</button>
         <div class="card-label" id="front-label"></div>
         <div class="card-word" id="front-word"></div>
         <div class="card-sense" id="front-sense"></div>
@@ -574,7 +578,6 @@ body {
         <div class="card-actions">
           <button onclick="event.stopPropagation(); askClaude();" title="Open a Claude chat about this card">💬 Ask Claude</button>
           <button id="btn-notes" onclick="event.stopPropagation(); openNotes();" title="Your notes on this card">📝 Notes</button>
-          <button onclick="event.stopPropagation(); openSnooze();" title="Skip this card for a while">⏰ Snooze</button>
         </div>
         <div id="review-timeline" style="width:100%;margin:10px 0 0;"></div>
         <div id="timeline-stats" style="width:100%;font-size:11px;color:var(--text-dim);opacity:0.6;margin-bottom:2px;text-align:right;"></div>

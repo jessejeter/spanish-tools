@@ -1,5 +1,125 @@
 [
  {
+  "id": "carretera: road",
+  "spanish": "carretera",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "English front made more precise (narrower than the old front); both halves rewritten to match."
+ },
+ {
+  "id": "brocha: brush",
+  "spanish": "brocha",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "English front made more precise (narrower than the old front); both halves rewritten to match."
+ },
+ {
+  "id": "fogón: stove",
+  "spanish": "fogón",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "English front made more precise (narrower than the old front); both halves rewritten to match."
+ },
+ {
+  "id": "caverna: cave",
+  "spanish": "caverna",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "English front made more precise (narrower than the old front); both halves rewritten to match."
+ },
+ {
+  "id": "atraco: robbery",
+  "spanish": "atraco",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "English front made more precise (narrower than the old front); both halves rewritten to match."
+ },
+ {
+  "id": "concurso: competition",
+  "spanish": "concurso",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "English front made more precise (narrower than the old front); both halves rewritten to match."
+ },
+ {
+  "id": "simulacro: simulation",
+  "spanish": "simulacro",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "English front made more precise (narrower than the old front); both halves rewritten to match."
+ },
+ {
+  "id": "guinda: cherry",
+  "spanish": "guinda",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "English front made more precise (narrower than the old front); both halves rewritten to match."
+ },
+ {
+  "id": "agredir: to attack",
+  "spanish": "agredir",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "English front made more precise (narrower than the old front); both halves rewritten to match."
+ },
+ {
+  "id": "encontrarse con: to find",
+  "spanish": "encontrarse con",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "English front made more precise (narrower than the old front); both halves rewritten to match."
+ },
+ {
+  "id": "antelación: notice",
+  "spanish": "antelación",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "English front made more precise (narrower than the old front); both halves rewritten to match."
+ },
+ {
+  "id": "de aquí en adelante: from now on",
+  "spanish": "de aquí en adelante",
+  "row": 0,
+  "parts": [
+   "analysis",
+   "other"
+  ],
+  "summary": "English front made more precise (narrower than the old front); both halves rewritten to match."
+ },
+ {
   "id": "comprobar: to prove",
   "spanish": "comprobar",
   "row": 0,
